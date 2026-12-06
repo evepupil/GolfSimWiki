@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build & Next.js / Static export outputs
+.next/
+out/
+dist/
+build/
+
+# Testing & Coverage
+coverage/
+artifacts/
+
+# Local env & OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
+# Fleet & temporary scratch
+.fleet/
+*.tsbuildinfo
