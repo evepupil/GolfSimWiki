@@ -19,6 +19,11 @@ artifacts/
 .DS_Store
 Thumbs.db
 
+# Workspace private data (SQLite master DB, fleet inbox, backups, research seeds)
+workspace-data/
+apps/site/src/data/
+apps/site/public/catalog-images/
+
 # Fleet & temporary scratch
 .fleet/
 *.tsbuildinfo
