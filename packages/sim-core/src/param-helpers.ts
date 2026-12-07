@@ -1,3 +1,4 @@
+import { formatFullProductName } from "@golfsim/catalog";
 import type { AspectRatioId, CatalogProduct, MissingReason, ParameterValueRecord, UnitSystem } from "@golfsim/catalog";
 import type { RoomPreset, RoomSpec, SafetyStatus } from "./types";
 
@@ -204,12 +205,7 @@ export function formatNonZeroOffsetByUnit(mm: number, unitSystem: UnitSystem = "
 }
 
 export function formatProductDisplayName(product: CatalogProduct): string {
-  const brand = product.brandName.trim();
-  const model = product.modelName.trim();
-  if (brand === "" || model.toLowerCase().startsWith(brand.toLowerCase())) {
-    return model;
-  }
-  return `${brand} ${model}`;
+  return formatFullProductName(product.brandName, product.modelName);
 }
 
 export function formatUsd(amount: number): string {

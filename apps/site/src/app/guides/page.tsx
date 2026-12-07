@@ -1,25 +1,42 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
 import { getAllCategories, getGuides } from "@/lib/catalog-data";
 import { CategoryIcon } from "@/components/catalog/category-wireframe-svg";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Golf Simulator Scenario & Garage Clearance Buying Guides",
-  description:
-    "Data-filtered hardware guides for 9-foot low ceilings, 10-foot narrow single-car garages, zero-subscription launch monitors, 4K short-throw projectors, and elbow-friendly mats.",
-  alternates: {
-    canonical: "/guides/",
-  },
-};
+const GUIDES_INDEX_DESCRIPTION =
+  "Data-filtered hardware guides for 9-foot low ceilings, 10-foot narrow single-car garages, zero-subscription launch monitors, 4K short-throw projectors, and elbow-friendly mats.";
+
+export const metadata = buildPageMetadata({
+  title: "Golf Simulator Room & Buying Guides",
+  description: GUIDES_INDEX_DESCRIPTION,
+  canonicalPath: "/guides/",
+});
 
 export default function GuidesIndexPage() {
   const guides = getGuides();
   const categories = getAllCategories();
   const catById = new Map(categories.map((c) => [c.id, c]));
 
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Guides", path: "/guides/" },
+    ]),
+    buildItemListJsonLd({
+      name: "Golf Simulator Room & Ownership Buying Guides",
+      description: GUIDES_INDEX_DESCRIPTION,
+      items: guides.map((guide) => ({
+        name: guide.title,
+        path: `/guides/${guide.slug}/`,
+      })),
+    }),
+  ];
+
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

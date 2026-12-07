@@ -10,9 +10,9 @@ import {
   getProductsByCategory,
 } from "@/lib/catalog-data";
 import { formatFullModelName } from "@/components/catalog/catalog-links";
+import { JsonLd } from "@/components/seo/json-ld";
 import { CategoryCatalogView } from "@/features/filter-list/category-catalog-view";
-
-const SITE_ORIGIN = "https://golfsimwiki.com";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams(): { category: string }[] {
   const categories = getAllCategories();
@@ -35,13 +35,11 @@ export async function generateMetadata({
       robots: { index: false, follow: false },
     };
   }
-  return {
-    title: `${category.pluralName} — Verified Specs, Room Thresholds & 3-Year Cost`,
+  return buildPageMetadata({
+    title: `${category.pluralName}: Specs, Room Size & 3-Yr Cost`,
     description: category.description,
-    alternates: {
-      canonical: `/${category.routeSlug}/`,
-    },
-  };
+    canonicalPath: `/${category.routeSlug}/`,
+  });
 }
 
 export default async function CategoryListPage({ params }: { readonly params: Promise<{ category: string }> }) {
@@ -61,23 +59,24 @@ export default async function CategoryListPage({ params }: { readonly params: Pr
   const categoryVsPairs = getCuratedVsPairs().filter((pair) => pair.category === category.id);
   const categoryGuides = getGuides().filter((guide) => guide.category === category.id);
 
-  const itemListJsonLd = {
-    "@context": "https://schema.org",
-    "@type": "ItemList",
-    name: category.pluralName,
-    description: category.description,
-    numberOfItems: products.length,
-    itemListElement: products.map((product, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: formatFullModelName(product),
-      url: `${SITE_ORIGIN}/${category.routeSlug}/${product.slug}/`,
-    })),
-  };
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: category.pluralName, path: `/${category.routeSlug}/` },
+    ]),
+    buildItemListJsonLd({
+      name: category.pluralName,
+      description: category.description,
+      items: products.map((product) => ({
+        name: formatFullModelName(product),
+        path: `/${category.routeSlug}/${product.slug}/`,
+      })),
+    }),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
+      <JsonLd data={structuredData} />
 
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">

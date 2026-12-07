@@ -1,4 +1,10 @@
-import { STANDARD_PARAM_KEYS, type CatalogProduct, type CategoryDefinition, type CategoryId } from "@golfsim/catalog";
+import {
+  STANDARD_PARAM_KEYS,
+  formatFullProductName,
+  type CatalogProduct,
+  type CategoryDefinition,
+  type CategoryId,
+} from "@golfsim/catalog";
 import {
   ROOM_PRESETS,
   encodeShareState,
@@ -10,12 +16,7 @@ import {
 import { getAllCategories, getCategoryById } from "@/lib/catalog-data";
 
 export function formatFullModelName(product: Pick<CatalogProduct, "brandName" | "modelName">): string {
-  const brand = product.brandName.trim();
-  const model = product.modelName.trim();
-  if (brand.length === 0 || model.toLowerCase().startsWith(brand.toLowerCase())) {
-    return model;
-  }
-  return `${brand} ${model}`;
+  return formatFullProductName(product.brandName, product.modelName);
 }
 
 export function getCategoryRouteSlug(

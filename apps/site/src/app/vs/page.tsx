@@ -1,25 +1,42 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon, ScaleIcon } from "lucide-react";
 import { getAllCategories, getCuratedVsPairs } from "@/lib/catalog-data";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Curated Head-to-Head Hardware Matchups",
-  description:
-    "Side-by-side golf launch monitor, short-throw projector, hitting mat, enclosure, and simulator software matchups.",
-  alternates: {
-    canonical: "/vs/",
-  },
-};
+const VS_INDEX_DESCRIPTION =
+  "Side-by-side golf launch monitor, short-throw projector, hitting mat, enclosure, and simulator software matchups with room clearances and 3-year costs.";
+
+export const metadata = buildPageMetadata({
+  title: "Golf Simulator Head-to-Head Comparisons",
+  description: VS_INDEX_DESCRIPTION,
+  canonicalPath: "/vs/",
+});
 
 export default function CuratedVsIndexPage() {
   const pairs = getCuratedVsPairs();
   const categories = getAllCategories();
   const catMap = new Map(categories.map((c) => [c.id, c]));
 
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Head-to-Head Matchups", path: "/vs/" },
+    ]),
+    buildItemListJsonLd({
+      name: "Golf Simulator Head-to-Head Comparisons",
+      description: VS_INDEX_DESCRIPTION,
+      items: pairs.map((pair) => ({
+        name: pair.headline,
+        path: `/vs/${pair.slug}/`,
+      })),
+    }),
+  ];
+
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

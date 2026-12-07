@@ -14,6 +14,16 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { HomeQuickChecker } from "@/features/calculator/home-quick-checker";
 import { HomeModelsDirectory, type DirectoryCategoryGroup } from "@/features/calculator/home-models-directory";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildOrganizationJsonLd, buildPageMetadata, buildWebSiteJsonLd } from "@/lib/seo";
+
+export const metadata = buildPageMetadata({
+  title: "GolfSimWiki — Golf Simulator Specs, Room Calculator & 3-Yr Cost",
+  absoluteTitle: true,
+  description:
+    "Neutral, citation-backed indoor golf simulator specs across 6 categories, millimeter-accurate 2D garage swing & projector throw planner, and 3-year Total Cost of Ownership builder.",
+  canonicalPath: "/",
+});
 
 function CategoryIcon({ categoryId }: { readonly categoryId: CategoryId }) {
   switch (categoryId) {
@@ -49,6 +59,7 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-10 px-5 py-6 sm:px-6 lg:py-8">
+      <JsonLd data={[buildWebSiteJsonLd(), buildOrganizationJsonLd()]} />
       {/* 1. Above-the-Fold Interactive Garage Fit & Offset Quick Checker */}
       <HomeQuickChecker bundle={bundle} />
 
@@ -112,12 +123,22 @@ export default function HomePage() {
           <h2 id="matchups-heading" className="text-xl leading-7 font-semibold text-foreground">
             Head-to-Head Hardware Matchups
           </h2>
-          <Button variant="outline" size="xs" asChild>
-            <Link href="/compare/">
-              <Scale className="size-3.5" aria-hidden="true" />
-              Custom Side-by-Side Compare
-            </Link>
-          </Button>
+          <div className="flex flex-wrap items-center gap-3">
+            {curatedPairs.length > 0 && (
+              <Link
+                href="/vs/"
+                className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+              >
+                All {curatedPairs.length} Matchups →
+              </Link>
+            )}
+            <Button variant="outline" size="xs" asChild>
+              <Link href="/compare/">
+                <Scale className="size-3.5" aria-hidden="true" />
+                Custom Side-by-Side Compare
+              </Link>
+            </Button>
+          </div>
         </div>
 
         {curatedPairs.length > 0 ? (
@@ -220,6 +241,12 @@ export default function HomePage() {
             <h2 id="guides-heading" className="text-xl leading-7 font-semibold text-foreground">
               Garage Clearance &amp; Buying Guides
             </h2>
+            <Link
+              href="/guides/"
+              className="text-xs font-medium text-muted-foreground hover:text-foreground hover:underline"
+            >
+              All Guides →
+            </Link>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

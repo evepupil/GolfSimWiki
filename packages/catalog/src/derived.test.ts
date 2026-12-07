@@ -1,7 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildProductSummaryFact, computeGenerationDiff, computeParameterPercentile } from "./derived";
+import {
+  buildProductSummaryFact,
+  computeGenerationDiff,
+  computeParameterPercentile,
+  formatFullProductName,
+  resolveProductSummaryFact,
+} from "./derived";
 import { categoryDefinitionSchema } from "./schema";
 import { STANDARD_PARAM_KEYS } from "./types";
 import type { CatalogProduct, CategoryDefinition, SourceCitation } from "./types";
@@ -324,5 +330,48 @@ describe("derived.ts - summary facts, percentiles, and generation diffs", () => 
 
     // Cross-category inputs throw clear error
     expect(() => computeGenerationDiff(softV2, originalSkyTrak, softwareCategory)).toThrow();
+  });
+
+  it("deduplicates repeated brand prefixes in display names without dropping valid brands", () => {
+    expect(formatFullProductName("Carl's Place", "Carl's Safety Baffles (Ceiling Sky-Shot Protection)")).toBe(
+      "Carl's Safety Baffles (Ceiling Sky-Shot Protection)",
+    );
+    expect(formatFullProductName("Foresight Sports", "Foresight Falcon")).toBe("Foresight Falcon");
+    expect(formatFullProductName("ProTee United", "ProTee VX")).toBe("ProTee VX");
+    expect(formatFullProductName("Foresight Sports", "GC3")).toBe("Foresight Sports GC3");
+    expect(formatFullProductName("The SportScreen", "Vanish 11 Retractable Golf Studio")).toBe(
+      "The SportScreen Vanish 11 Retractable Golf Studio",
+    );
+    expect(formatFullProductName("Carl's Place", "Pro Golf Simulator Enclosure (9x12)")).toBe(
+      "Carl's Place Pro Golf Simulator Enclosure (9x12)",
+    );
+  });
+
+  it("reflects paid third-party unlock fees in summary facts and prefers curated summaryFact", () => {
+    const blp = createMonitor("bushnell-launch-pro", 3048);
+    const rules = [
+      {
+        launchMonitorSlug: "bushnell-launch-pro",
+        softwareSlug: "gspro",
+        supportLevel: "native" as const,
+        requiredVendorTierName: "Foresight+ Gold",
+        requiredVendorAnnualUsd: 599,
+        oneTimeUnlockUsd: 0,
+        source: OFFICIAL_SOURCE,
+      },
+    ];
+
+    const autoFact = buildProductSummaryFact(blp, launchMonitorCategory, rules);
+    expect(autoFact).not.toContain("$0 mandatory annual hardware fees");
+    expect(autoFact).toContain("third-party sim software unlocks start at $599/yr");
+
+    const withCurated: CatalogProduct = {
+      ...blp,
+      summaryFact: "Curated verified summary mentioning $599/yr Foresight+ Gold for GSPro.",
+    };
+    expect(resolveProductSummaryFact(withCurated, launchMonitorCategory, rules)).toBe(
+      "Curated verified summary mentioning $599/yr Foresight+ Gold for GSPro.",
+    );
+    expect(resolveProductSummaryFact(blp, launchMonitorCategory, rules)).toBe(autoFact);
   });
 });

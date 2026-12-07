@@ -10,8 +10,12 @@ export {
   formatCsvDocument,
   generateOpenDataAndSeoFiles,
   htmlHasNoindexMeta,
+  isValidIndexNowKey,
+  submitIndexNowUrls,
   type GenerateOpenDataOptions,
   type GenerateOpenDataResult,
+  type SubmitIndexNowOptions,
+  type SubmitIndexNowResult,
 } from "./open-data.js";
 export {
   DEFAULT_REQUIRED_OUT_FILES,

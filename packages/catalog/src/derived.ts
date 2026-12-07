@@ -8,6 +8,7 @@ import type {
   MetricMethod,
   ParameterDefinition,
   ParameterPrimitiveValue,
+  SoftwareCompatibilityRule,
   UnitSystem,
 } from "./types";
 import { formatParameterValue, formatUsd } from "./units";
@@ -79,12 +80,38 @@ const HERO_PARAM_KEYS_BY_CATEGORY: Readonly<Record<CategoryId, readonly string[]
   ],
 };
 
-function formatFullProductName(brandName: string, modelName: string): string {
+const GENERIC_LEADING_BRAND_WORDS = new Set(["the", "a", "an", "real", "shop", "full"]);
+
+/**
+ * Formats a product's canonical display name without duplicating the brand prefix
+ * (e.g. "Carl's Place" + "Carl's Safety Baffles" -> "Carl's Safety Baffles",
+ * "Foresight Sports" + "Foresight Falcon" -> "Foresight Falcon").
+ */
+export function formatFullProductName(brandName: string, modelName: string): string {
   const trimmedBrand = brandName.trim();
   const trimmedModel = modelName.trim();
-  if (trimmedModel.toLowerCase().startsWith(trimmedBrand.toLowerCase())) {
+  if (trimmedBrand.length === 0) {
     return trimmedModel;
   }
+
+  const lowerBrand = trimmedBrand.toLowerCase();
+  const lowerModel = trimmedModel.toLowerCase();
+  if (lowerModel.startsWith(lowerBrand)) {
+    return trimmedModel;
+  }
+
+  const brandTokens = trimmedBrand.split(/\s+/).filter(Boolean);
+  const firstToken = brandTokens[0];
+  if (
+    brandTokens.length >= 2 &&
+    firstToken !== undefined &&
+    firstToken.length >= 4 &&
+    !GENERIC_LEADING_BRAND_WORDS.has(firstToken.toLowerCase()) &&
+    lowerModel.startsWith(`${firstToken.toLowerCase()} `)
+  ) {
+    return trimmedModel;
+  }
+
   return `${trimmedBrand} ${trimmedModel}`;
 }
 
@@ -99,7 +126,10 @@ function formatAvailabilityLabel(availability: AvailabilityStatus): string {
   }
 }
 
-function formatPricingClause(product: CatalogProduct): string {
+function formatPricingClause(
+  product: CatalogProduct,
+  softwareCompatibility?: readonly SoftwareCompatibilityRule[],
+): string {
   if (product.category === "software") {
     if (product.softwareBillingMode === "free") {
       return "available free of charge";
@@ -127,6 +157,24 @@ function formatPricingClause(product: CatalogProduct): string {
     return `${msrpPart} plus a ${formatUsd(product.baseVendorAnnualUsd)}/yr base vendor subscription`;
   }
   if (product.category === "launch-monitor") {
+    const paidSimRules = (softwareCompatibility ?? []).filter(
+      (rule) =>
+        rule.launchMonitorSlug === product.slug &&
+        rule.supportLevel !== "unsupported" &&
+        (rule.requiredVendorAnnualUsd > 0 || rule.oneTimeUnlockUsd > 0),
+    );
+    if (paidSimRules.length > 0) {
+      const positiveAnnualFees = paidSimRules.map((rule) => rule.requiredVendorAnnualUsd).filter((fee) => fee > 0);
+      const positiveOneTimeFees = paidSimRules.map((rule) => rule.oneTimeUnlockUsd).filter((fee) => fee > 0);
+      if (positiveAnnualFees.length > 0) {
+        const minAnnual = Math.min(...positiveAnnualFees);
+        return `${msrpPart} with $0 base device fee (third-party sim software unlocks start at ${formatUsd(minAnnual)}/yr)`;
+      }
+      if (positiveOneTimeFees.length > 0) {
+        const minOneTime = Math.min(...positiveOneTimeFees);
+        return `${msrpPart} with $0 base annual fee (third-party sim unlock starts at ${formatUsd(minOneTime)} one-time)`;
+      }
+    }
     return `${msrpPart} with $0 mandatory annual hardware fees`;
   }
   return msrpPart;
@@ -145,7 +193,7 @@ function extractNormalizedDomain(rawUrl: string): string | null {
   }
 }
 
-function countUniqueProductSourceDomains(product: CatalogProduct): number {
+export function countUniqueProductSourceDomains(product: CatalogProduct): number {
   const domains = new Set<string>();
 
   const registerUrl = (url: string): void => {
@@ -214,11 +262,15 @@ function collectKeySpecHighlights(product: CatalogProduct, categoryDef: Category
  * including brand/model, availability, MSRP/subscription facts, key positioning specs,
  * verification date, and deduplicated official/retailer domain count.
  */
-export function buildProductSummaryFact(product: CatalogProduct, categoryDef: CategoryDefinition): string {
+export function buildProductSummaryFact(
+  product: CatalogProduct,
+  categoryDef: CategoryDefinition,
+  softwareCompatibility?: readonly SoftwareCompatibilityRule[],
+): string {
   const fullName = formatFullProductName(product.brandName, product.modelName);
   const availabilityLabel = formatAvailabilityLabel(product.availability);
   const categoryLabel = categoryDef.singularName.toLowerCase();
-  const pricingClause = formatPricingClause(product);
+  const pricingClause = formatPricingClause(product, softwareCompatibility);
   const highlights = collectKeySpecHighlights(product, categoryDef);
   const verifiedDate = product.lastVerifiedAt.slice(0, 10);
   const domainCount = countUniqueProductSourceDomains(product);
@@ -227,6 +279,22 @@ export function buildProductSummaryFact(product: CatalogProduct, categoryDef: Ca
   const highlightClause = highlights.length > 0 ? `, featuring ${highlights.join(", ")}` : "";
 
   return `${fullName} is a ${availabilityLabel} ${categoryLabel} ${pricingClause}${highlightClause}. Verified on ${verifiedDate} across ${String(domainCount)} official/retailer ${sourceNoun}.`;
+}
+
+/**
+ * Prefers a curated per-product summary fact when available, falling back to the
+ * compatibility-aware auto-generated summary fact sentence.
+ */
+export function resolveProductSummaryFact(
+  product: CatalogProduct,
+  categoryDef: CategoryDefinition,
+  softwareCompatibility?: readonly SoftwareCompatibilityRule[],
+): string {
+  const curated = product.summaryFact?.trim();
+  if (curated !== undefined && curated.length > 0) {
+    return curated;
+  }
+  return buildProductSummaryFact(product, categoryDef, softwareCompatibility);
 }
 
 function formatOrdinal(n: number): string {

@@ -1,18 +1,23 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "FTC Affiliate Disclosure",
   description: "GolfSimWiki FTC 16 CFR Part 255 affiliate commission disclosure and editorial independence policy.",
-  alternates: {
-    canonical: "/disclosure/",
-  },
-};
+  canonicalPath: "/disclosure/",
+});
 
 export default function AffiliateDisclosurePage() {
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Affiliate Disclosure", path: "/disclosure/" },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

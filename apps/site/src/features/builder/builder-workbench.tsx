@@ -183,7 +183,7 @@ export function BuilderWorkbench() {
   const activeCurrentSlug = activePickerSlot !== null ? selection[activePickerSlot.slotKey] : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-6 pb-24 sm:px-6 lg:py-8 lg:pb-8">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-4 pb-24 sm:px-6 lg:py-5 lg:pb-8">
       {/* Gentle Recovery Notice when partial/corrupted shared URL parameters were restored */}
       {showRecoveryBanner && (
         <div
@@ -204,13 +204,6 @@ export function BuilderWorkbench() {
           </button>
         </div>
       )}
-
-      {/* Page Heading */}
-      <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
-        <h1 className="text-[22px] leading-7 font-bold text-foreground">
-          Golf Simulator Rig Builder &amp; 3-Year TCO Audit
-        </h1>
-      </div>
 
       {/* Main 2-Column Layout: Left 6-Slot List + Right 380px Sticky Compatibility & TCO Sidebar */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">

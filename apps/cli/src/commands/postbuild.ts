@@ -24,11 +24,13 @@ export async function runPostbuildCommand(ctx: CliContext, args: ParsedCliArgs):
     bundle = exported.bundle;
   }
 
+  const rawIndexNowKey = process.env["INDEXNOW_KEY"]?.trim();
   const openData = await generateOpenDataAndSeoFiles({
     bundle,
     siteUrl: ctx.siteUrl,
     outDir: ctx.siteOutDir,
     previewMode: args.preview,
+    indexNowKey: rawIndexNowKey !== undefined && rawIndexNowKey.length > 0 ? rawIndexNowKey : undefined,
   });
 
   ctx.writeOut(

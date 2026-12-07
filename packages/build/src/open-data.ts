@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
-import { CATEGORY_IDS, STANDARD_PARAM_KEYS } from "@golfsim/catalog";
+import { CATEGORY_IDS, STANDARD_PARAM_KEYS, formatFullProductName } from "@golfsim/catalog";
 import type {
   CatalogBundle,
   CatalogProduct,
@@ -18,12 +18,36 @@ export interface GenerateOpenDataOptions {
   readonly outDir: string;
   /** 预览构建模式：在 _headers 对全路径追加 X-Robots-Tag: noindex 防搜索引擎重复收录 */
   readonly previewMode?: boolean;
+  /** 可选 IndexNow 密钥：提供时会在静态输出根目录写出 <key>.txt 供 Bing/Yandex/ChatGPT 搜索校验 */
+  readonly indexNowKey?: string | undefined;
 }
 
 export interface GenerateOpenDataResult {
   readonly outDir: string;
   readonly writtenFiles: readonly string[];
   readonly sitemapUrlsCount: number;
+  readonly sitemapUrls: readonly string[];
+  readonly indexNowKeyFile?: string;
+}
+
+export interface SubmitIndexNowOptions {
+  readonly siteUrl: string;
+  readonly indexNowKey: string;
+  readonly urls: readonly string[];
+  readonly fetchImpl?: typeof fetch;
+}
+
+export interface SubmitIndexNowResult {
+  readonly submitted: boolean;
+  readonly status?: number;
+  readonly urlCount: number;
+  readonly message: string;
+}
+
+const INDEXNOW_KEY_PATTERN = /^[a-zA-Z0-9-]{8,128}$/;
+
+export function isValidIndexNowKey(key: string | undefined): key is string {
+  return key !== undefined && INDEXNOW_KEY_PATTERN.test(key.trim());
 }
 
 const DEFAULT_CATEGORY_LABELS: Readonly<
@@ -213,9 +237,14 @@ function buildLlmsTxt(
   }
 
   if (activeVsPairs.length > 0) {
+    const productBySlug = new Map(bundle.products.map((p) => [p.slug, p]));
     lines.push("", "## Curated Head-to-Head Comparisons", "");
     for (const pair of activeVsPairs) {
-      lines.push(`- [${pair.productASlug} vs ${pair.productBSlug}](${origin}/vs/${pair.slug}/): ${pair.headline}`);
+      const prodA = productBySlug.get(pair.productASlug);
+      const prodB = productBySlug.get(pair.productBSlug);
+      const labelA = prodA !== undefined ? formatFullProductName(prodA.brandName, prodA.modelName) : pair.productASlug;
+      const labelB = prodB !== undefined ? formatFullProductName(prodB.brandName, prodB.modelName) : pair.productBSlug;
+      lines.push(`- [${labelA} vs. ${labelB}](${origin}/vs/${pair.slug}/): ${pair.headline}`);
     }
   }
 
@@ -339,7 +368,8 @@ function buildLlmsFullTxt(
 
     for (const product of catProducts) {
       const threeYearBase = computeThreeYearStandaloneUsd(product);
-      lines.push(`### ${product.brandName} ${product.modelName} (\`${product.slug}\`)`);
+      const displayName = formatFullProductName(product.brandName, product.modelName);
+      lines.push(`### ${displayName} (\`${product.slug}\`)`);
       lines.push(`- Canonical URL: ${origin}/${routeSlug}/${product.slug}/`);
       lines.push(`- Markdown Dossier: ${origin}/md/${product.category}/${product.slug}.md`);
       lines.push(
@@ -408,8 +438,9 @@ function buildProductMarkdownDossier(
   routeSlug: string,
 ): string {
   const threeYearBase = computeThreeYearStandaloneUsd(product);
+  const displayName = formatFullProductName(product.brandName, product.modelName);
   const lines: string[] = [
-    `# ${product.brandName} ${product.modelName}`,
+    `# ${displayName}`,
     "",
     `- **Slug**: \`${product.slug}\``,
     `- **Category**: \`${product.category}\``,
@@ -753,12 +784,84 @@ async function discoverExportedIndexableHtmlPaths(
   });
 }
 
-function buildSitemapXml(origin: string, paths: readonly string[], lastModDate: string): string {
+function normalizeIsoDate(raw: string | undefined, fallback: string): string {
+  if (raw !== undefined && /^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  return fallback;
+}
+
+function buildRouteLastModMap(
+  bundle: CatalogBundle,
+  categoryMap: ReadonlyMap<CategoryId, CategoryDefinition>,
+  outDir: string,
+): { readonly byRoute: ReadonlyMap<string, string>; readonly fallbackDate: string } {
+  const generatedFallback = normalizeIsoDate(bundle.generatedAt, "2026-01-01");
+  const byRoute = new Map<string, string>();
+  const categoryMaxDate = new Map<CategoryId, string>();
+  const brandMaxDate = new Map<string, string>();
+  const productDateBySlug = new Map<string, string>();
+  let catalogMaxDate = "";
+
+  const bumpMax = (map: Map<string, string>, key: string, date: string): void => {
+    const prev = map.get(key);
+    if (prev === undefined || date > prev) {
+      map.set(key, date);
+    }
+  };
+
+  for (const product of bundle.products) {
+    const verifiedDate = normalizeIsoDate(product.lastVerifiedAt, generatedFallback);
+    productDateBySlug.set(product.slug, verifiedDate);
+    if (verifiedDate > catalogMaxDate) {
+      catalogMaxDate = verifiedDate;
+    }
+    const routeSlug = resolveCategoryRouteSlug(product.category, categoryMap, outDir);
+    byRoute.set(`/${routeSlug}/${product.slug}/`, verifiedDate);
+
+    const prevCat = categoryMaxDate.get(product.category);
+    if (prevCat === undefined || verifiedDate > prevCat) {
+      categoryMaxDate.set(product.category, verifiedDate);
+    }
+    bumpMax(brandMaxDate, product.brandSlug, verifiedDate);
+  }
+
+  const fallbackDate = catalogMaxDate !== "" ? catalogMaxDate : generatedFallback;
+
+  for (const catId of CATEGORY_IDS) {
+    const routeSlug = resolveCategoryRouteSlug(catId, categoryMap, outDir);
+    byRoute.set(`/${routeSlug}/`, categoryMaxDate.get(catId) ?? fallbackDate);
+  }
+
+  for (const brand of bundle.brands) {
+    byRoute.set(`/brands/${brand.slug}/`, brandMaxDate.get(brand.slug) ?? fallbackDate);
+  }
+
+  for (const pair of bundle.curatedVsPairs) {
+    const dateA = productDateBySlug.get(pair.productASlug) ?? "";
+    const dateB = productDateBySlug.get(pair.productBSlug) ?? "";
+    const best = dateA >= dateB ? dateA : dateB;
+    byRoute.set(`/vs/${pair.slug}/`, best !== "" ? best : fallbackDate);
+  }
+
+  for (const guide of bundle.guides) {
+    byRoute.set(`/guides/${guide.slug}/`, categoryMaxDate.get(guide.category) ?? fallbackDate);
+  }
+
+  return { byRoute, fallbackDate };
+}
+
+function buildSitemapXml(
+  origin: string,
+  paths: readonly string[],
+  lastModByRoute: ReadonlyMap<string, string>,
+  fallbackDate: string,
+): string {
   const uniquePaths = [...new Set(paths)];
-  const entries = uniquePaths.map(
-    (routePath) =>
-      `  <url>\n    <loc>${escapeXml(`${origin}${routePath}`)}</loc>\n    <lastmod>${escapeXml(lastModDate)}</lastmod>\n  </url>`,
-  );
+  const entries = uniquePaths.map((routePath) => {
+    const routeLastMod = lastModByRoute.get(routePath) ?? fallbackDate;
+    return `  <url>\n    <loc>${escapeXml(`${origin}${routePath}`)}</loc>\n    <lastmod>${escapeXml(routeLastMod)}</lastmod>\n  </url>`;
+  });
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -766,6 +869,48 @@ function buildSitemapXml(origin: string, paths: readonly string[], lastModDate: 
     "</urlset>",
     "",
   ].join("\n");
+}
+
+/**
+ * 生产环境部署完成后向 IndexNow 推送本次上线的公开页面清单，加速 Bing 与 AI 搜索引擎收录。
+ */
+export async function submitIndexNowUrls(options: SubmitIndexNowOptions): Promise<SubmitIndexNowResult> {
+  const trimmedKey = options.indexNowKey.trim();
+  if (!isValidIndexNowKey(trimmedKey)) {
+    return {
+      submitted: false,
+      urlCount: 0,
+      message: "Invalid IndexNow key format (expected 8-128 alphanumeric or hyphen characters).",
+    };
+  }
+  const uniqueUrls = [...new Set(options.urls)].slice(0, 10_000);
+  if (uniqueUrls.length === 0) {
+    return { submitted: false, urlCount: 0, message: "No sitemap URLs to submit to IndexNow." };
+  }
+
+  const originUrl = new URL(options.siteUrl.trim().replace(/\/+$/, ""));
+  const fetchFn = options.fetchImpl ?? fetch;
+  const payload = {
+    host: originUrl.host,
+    key: trimmedKey,
+    keyLocation: `${originUrl.origin}/${trimmedKey}.txt`,
+    urlList: uniqueUrls,
+  };
+
+  const response = await fetchFn("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify(payload),
+  });
+
+  return {
+    submitted: response.ok,
+    status: response.status,
+    urlCount: uniqueUrls.length,
+    message: response.ok
+      ? `Submitted ${String(uniqueUrls.length)} URLs to IndexNow (HTTP ${String(response.status)}).`
+      : `IndexNow returned HTTP ${String(response.status)}.`,
+  };
 }
 
 function buildRobotsTxt(origin: string): string {
@@ -855,18 +1000,28 @@ export async function generateOpenDataAndSeoFiles(options: GenerateOpenDataOptio
   await writeOutFile("data/products.csv", buildProductsCsv(bundle));
   await writeOutFile("data/sources.csv", buildSourcesCsv(bundle));
 
-  // 4. Sitemap routes: strictly limit to actual exported non-noindex HTML files in outDir
+  // 4. Sitemap routes: strictly limit to actual exported non-noindex HTML files in outDir with per-URL lastmod
   const sitemapRoutes = await discoverExportedIndexableHtmlPaths(outDir, bundle.curatedVsPairs, activeVsSlugs);
-  const lastModDate = bundle.generatedAt.slice(0, 10);
-  await writeOutFile("sitemap.xml", buildSitemapXml(origin, sitemapRoutes, lastModDate));
+  const { byRoute: lastModByRoute, fallbackDate } = buildRouteLastModMap(bundle, categoryMap, outDir);
+  await writeOutFile("sitemap.xml", buildSitemapXml(origin, sitemapRoutes, lastModByRoute, fallbackDate));
+  const sitemapUrls = sitemapRoutes.map((routePath) => `${origin}${routePath}`);
 
-  // 5. robots.txt & _headers
+  // 5. robots.txt, _headers & optional IndexNow verification key file
   await writeOutFile("robots.txt", buildRobotsTxt(origin));
   await writeOutFile("_headers", buildCloudflareHeadersContent({ previewMode: options.previewMode === true }));
+
+  let indexNowKeyFile: string | undefined;
+  const rawIndexNowKey = options.indexNowKey?.trim();
+  if (isValidIndexNowKey(rawIndexNowKey)) {
+    indexNowKeyFile = `${rawIndexNowKey}.txt`;
+    await writeOutFile(indexNowKeyFile, `${rawIndexNowKey}\n`);
+  }
 
   return {
     outDir,
     writtenFiles,
     sitemapUrlsCount: sitemapRoutes.length,
+    sitemapUrls,
+    ...(indexNowKeyFile !== undefined ? { indexNowKeyFile } : {}),
   };
 }

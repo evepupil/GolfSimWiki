@@ -3,15 +3,19 @@ import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
 import {
   getAllCategories,
+  getAllProducts,
   getCategoryById,
   getGuideBySlug,
   getGuides,
   getProductsByCategory,
   getSoftwareCompatibility,
 } from "@/lib/catalog-data";
-import { getCategoryHref } from "@/components/catalog/catalog-links";
+import { matchesGuidePreset } from "@/lib/guide-matching";
+import { formatFullModelName, getCategoryHref, getProductHref } from "@/components/catalog/catalog-links";
 import { GuideDetailClient } from "@/components/catalog/guide-detail-client";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Button } from "@/components/ui/button";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams(): { slug: string }[] {
   const guides = getGuides();
@@ -30,13 +34,11 @@ export async function generateMetadata({ params }: { readonly params: Promise<{ 
       robots: { index: false, follow: false },
     };
   }
-  return {
+  return buildPageMetadata({
     title: guide.title,
     description: guide.description,
-    alternates: {
-      canonical: `/guides/${guide.slug}/`,
-    },
-  };
+    canonicalPath: `/guides/${guide.slug}/`,
+  });
 }
 
 export default async function GuideDetailPage({ params }: { readonly params: Promise<{ slug: string }> }) {
@@ -58,11 +60,32 @@ export default async function GuideDetailPage({ params }: { readonly params: Pro
 
   const category = getCategoryById(guide.category) ?? allCategories[0]!;
   const categoryProducts = getProductsByCategory(guide.category);
+  const allProducts = getAllProducts();
   const compatibilityRules = getSoftwareCompatibility();
+  const matchedProducts = categoryProducts.filter((product) =>
+    matchesGuidePreset(product, category, guide, compatibilityRules, allProducts),
+  );
   const relatedGuides = allGuides.filter((item) => item.slug !== guide.slug).slice(0, 4);
+
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Guides", path: "/guides/" },
+      { name: guide.title, path: `/guides/${guide.slug}/` },
+    ]),
+    buildItemListJsonLd({
+      name: guide.title,
+      description: guide.description,
+      items: matchedProducts.map((product) => ({
+        name: formatFullModelName(product),
+        path: getProductHref(product, allCategories),
+      })),
+    }),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

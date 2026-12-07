@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon, ExternalLinkIcon } from "lucide-react";
 import { getAllBrands, getAllCategories, getBrandBySlug, getProductsByBrand } from "@/lib/catalog-data";
+import { formatFullModelName, getProductHref } from "@/components/catalog/catalog-links";
 import { ProductCard } from "@/components/catalog/product-card";
 import { extractDomainLabel, isValidHttpsUrl } from "@/components/catalog/safe-outbound-links";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata, formatBrandSeoTitle } from "@/lib/seo";
 
 export function generateStaticParams(): { slug: string }[] {
   const brands = getAllBrands();
@@ -24,13 +27,11 @@ export async function generateMetadata({ params }: { readonly params: Promise<{ 
       robots: { index: false, follow: false },
     };
   }
-  return {
-    title: `${brand.name} Golf Simulator Hardware & Specs`,
+  return buildPageMetadata({
+    title: formatBrandSeoTitle(brand),
     description: `Verified specifications, minimum garage room dimensions, and 3-year ownership costs for ${brand.name} indoor golf products.`,
-    alternates: {
-      canonical: `/brands/${brand.slug}/`,
-    },
-  };
+    canonicalPath: `/brands/${brand.slug}/`,
+  });
 }
 
 export default async function BrandDetailPage({ params }: { readonly params: Promise<{ slug: string }> }) {
@@ -57,9 +58,25 @@ export default async function BrandDetailPage({ params }: { readonly params: Pro
     }))
     .filter((group) => group.items.length > 0);
   const hasSafeWebsiteUrl = isValidHttpsUrl(brand.websiteUrl);
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Brands", path: "/brands/" },
+      { name: brand.name, path: `/brands/${brand.slug}/` },
+    ]),
+    buildItemListJsonLd({
+      name: `${brand.name} Indexed Models`,
+      description: `Verified ${brand.name} indoor golf simulator products indexed on GolfSimWiki.`,
+      items: brandProducts.map((product) => ({
+        name: formatFullModelName(product),
+        path: getProductHref(product, categories),
+      })),
+    }),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

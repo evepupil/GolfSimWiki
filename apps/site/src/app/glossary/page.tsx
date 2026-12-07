@@ -1,24 +1,32 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
 import { getAllCategories, getAllProducts } from "@/lib/catalog-data";
 import { GlossaryClient } from "@/components/catalog/glossary-client";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildDefinedTermSetJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Indoor Golf Simulator Specification Glossary",
+export const metadata = buildPageMetadata({
+  title: "Golf Simulator Specification Glossary",
   description:
     "Plain-English definitions and peer numeric distributions for launch monitor tracking, projector throw ratios, impact enclosure footprints, hitting mat thickness, and 3-year TCO.",
-  alternates: {
-    canonical: "/glossary/",
-  },
-};
+  canonicalPath: "/glossary/",
+});
 
 export default function GlossaryPage() {
   const categories = getAllCategories();
   const products = getAllProducts();
 
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Glossary", path: "/glossary/" },
+    ]),
+    buildDefinedTermSetJsonLd(categories),
+  ];
+
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

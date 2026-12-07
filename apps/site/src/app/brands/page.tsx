@@ -1,18 +1,19 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
 import { getAllBrands, getAllCategories, getAllProducts } from "@/lib/catalog-data";
 import { extractDomainLabel } from "@/components/catalog/safe-outbound-links";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Golf Simulator Hardware & Software Brands Directory",
-  description:
-    "Directory of indoor golf launch monitor, projector, impact enclosure, hitting mat, and simulator software manufacturers indexed on GolfSimWiki.",
-  alternates: {
-    canonical: "/brands/",
-  },
-};
+const BRANDS_DESCRIPTION =
+  "Directory of indoor golf launch monitor, projector, impact enclosure, hitting mat, and simulator software manufacturers indexed on GolfSimWiki.";
+
+export const metadata = buildPageMetadata({
+  title: "Golf Simulator Hardware & Software Brands",
+  description: BRANDS_DESCRIPTION,
+  canonicalPath: "/brands/",
+});
 
 export default function BrandsDirectoryPage() {
   const brands = getAllBrands();
@@ -21,9 +22,24 @@ export default function BrandsDirectoryPage() {
   const catNameById = new Map(categories.map((c) => [c.id, c.pluralName]));
 
   const sortedBrands = [...brands].sort((a, b) => a.name.localeCompare(b.name));
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Brands", path: "/brands/" },
+    ]),
+    buildItemListJsonLd({
+      name: "Golf Simulator Hardware & Software Brands",
+      description: BRANDS_DESCRIPTION,
+      items: sortedBrands.map((brand) => ({
+        name: brand.name,
+        path: `/brands/${brand.slug}/`,
+      })),
+    }),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

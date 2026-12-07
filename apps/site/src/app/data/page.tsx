@@ -1,18 +1,17 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon, DatabaseIcon, DownloadIcon, FileSpreadsheetIcon, FileTextIcon } from "lucide-react";
 import { getCatalogBundle } from "@/lib/catalog-data";
+import { JsonLd } from "@/components/seo/json-ld";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { buildBreadcrumbJsonLd, buildDatasetJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Open Data, CSV Downloads & Verified Citations",
+export const metadata = buildPageMetadata({
+  title: "Open Golf Simulator Specs Dataset (CSV & JSON)",
   description:
     "Download GolfSimWiki's normalized hardware specifications, per-claim official citations CSV, JSON catalog bundle, and LLM-ready plain-text datasets.",
-  alternates: {
-    canonical: "/data/",
-  },
-};
+  canonicalPath: "/data/",
+});
 
 const DATASET_CARDS = [
   {
@@ -65,9 +64,17 @@ const DATASET_CARDS = [
 export default function OpenDataPage() {
   const bundle = getCatalogBundle();
   const generatedDate = bundle.generatedAt.slice(0, 10);
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: "Open Data", path: "/data/" },
+    ]),
+    buildDatasetJsonLd(bundle),
+  ];
 
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

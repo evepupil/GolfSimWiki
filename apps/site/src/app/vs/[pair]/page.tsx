@@ -11,6 +11,8 @@ import {
 import { formatFullModelName, getCategoryHref, getProductHref } from "@/components/catalog/catalog-links";
 import { CompareMatrix } from "@/features/compare/compare-matrix";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
 export function generateStaticParams(): { pair: string }[] {
   const pairs = getCuratedVsPairs();
@@ -31,13 +33,16 @@ export async function generateMetadata({ params }: { readonly params: Promise<{ 
       robots: { index: false, follow: false },
     };
   }
-  return {
-    title: match.headline,
+  const nameA = formatFullModelName(productA);
+  const nameB = formatFullModelName(productB);
+  const shortPairTitle = `${nameA} vs. ${nameB}: Specs & 3-Yr Cost`;
+  const seoTitle = match.headline.length <= 52 ? match.headline : shortPairTitle;
+
+  return buildPageMetadata({
+    title: seoTitle,
     description: `${match.headline}. Compare minimum room dimensions, verified specifications, and 3-year ownership cost side-by-side.`,
-    alternates: {
-      canonical: `/vs/${match.slug}/`,
-    },
-  };
+    canonicalPath: `/vs/${match.slug}/`,
+  });
 }
 
 export default async function CuratedVsPairPage({ params }: { readonly params: Promise<{ pair: string }> }) {
@@ -96,8 +101,25 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
     .filter((item) => item.slug !== matchedPair.slug && item.category === matchedPair.category)
     .slice(0, 4);
 
+  const structuredData = [
+    buildBreadcrumbJsonLd([
+      { name: "Home", path: "/" },
+      { name: category.pluralName, path: getCategoryHref(category) },
+      { name: `${productA.modelName} vs. ${productB.modelName}`, path: `/vs/${matchedPair.slug}/` },
+    ]),
+    buildItemListJsonLd({
+      name: matchedPair.headline,
+      description: `Side-by-side comparison of ${formatFullModelName(productA)} and ${formatFullModelName(productB)}.`,
+      items: [
+        { name: formatFullModelName(productA), path: getProductHref(productA, allCategories) },
+        { name: formatFullModelName(productB), path: getProductHref(productB, allCategories) },
+      ],
+    }),
+  ];
+
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

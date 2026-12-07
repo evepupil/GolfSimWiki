@@ -335,7 +335,7 @@ export async function exportCatalogSiteAssets(options?: ExportSiteAssetsOptions)
     const categoryDef = categoryById.get(productWithImages.category);
     const computedSummary =
       !hasManualSummary && categoryDef !== undefined
-        ? buildProductSummaryFact(productWithImages, categoryDef)
+        ? buildProductSummaryFact(productWithImages, categoryDef, softwareCompatibility)
         : productWithImages.summaryFact;
 
     return {

@@ -154,25 +154,15 @@ export function DynamicCompareView() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header & Clear Action */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div className="flex flex-col gap-1">
-          <h1 className="font-heading text-[24px] leading-[30px] font-bold text-foreground sm:text-[28px] sm:leading-[34px]">
-            Side-by-Side Hardware Comparison
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Compare 2 to 4 models within the same category across room clearance thresholds, verified specs, and 3-year
-            ownership cost.
-          </p>
-        </div>
-
-        {allRequestedProducts.length > 0 && (
+      {/* Clear Selection Action */}
+      {allRequestedProducts.length > 0 && (
+        <div className="flex justify-end">
           <Button type="button" variant="outline" size="sm" onClick={handleResetAll}>
             <RotateCcwIcon className="size-3.5" />
             <span>Clear selection</span>
           </Button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Category Isolation Switcher when URL contains mixed categories */}
       {presentCategories.length > 1 && (

@@ -190,7 +190,7 @@ export function CalculatorWorkbench() {
   }, [bundle, room, selection, unitSystem]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-4 sm:px-6 lg:py-5">
       {/* Gentle Recovery Notice when partial/corrupted shared URL parameters were restored */}
       {showRecoveryBanner && (
         <div
@@ -214,32 +214,28 @@ export function CalculatorWorkbench() {
         </div>
       )}
 
-      {/* Top Page Header Row */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <h1 className="text-[22px] leading-7 font-bold text-foreground">Golf Simulator Space &amp; Optics Planner</h1>
+      {/* Top Action Toolbar Row */}
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        <Button variant="outline" size="sm" onClick={handleCopyShareLink}>
+          {copiedLink ? (
+            <>
+              <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
+              Blueprint Link Copied
+            </>
+          ) : (
+            <>
+              <Share2 className="size-3.5" aria-hidden="true" />
+              Share Build URL
+            </>
+          )}
+        </Button>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={handleCopyShareLink}>
-            {copiedLink ? (
-              <>
-                <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
-                Blueprint Link Copied
-              </>
-            ) : (
-              <>
-                <Share2 className="size-3.5" aria-hidden="true" />
-                Share Build URL
-              </>
-            )}
-          </Button>
-
-          <Button variant="brand" size="sm" asChild>
-            <Link href={`/builder/?${roomQuery}`}>
-              Open in Sim Builder
-              <ArrowRight className="size-3.5" aria-hidden="true" />
-            </Link>
-          </Button>
-        </div>
+        <Button variant="brand" size="sm" asChild>
+          <Link href={`/builder/?${roomQuery}`}>
+            Open in Sim Builder
+            <ArrowRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </Button>
       </div>
 
       {copyError !== null && (

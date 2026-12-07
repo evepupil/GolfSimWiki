@@ -1,19 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { AlertTriangleIcon, ChevronRightIcon } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Swing & Garage Structural Safety Disclaimer",
+export const metadata = buildPageMetadata({
+  title: "Swing & Garage Safety Disclaimer",
   description:
     "Important physical clearance, golf ball ricochet, ceiling height, and garage door torsion-spring safety notices for home golf simulator installations.",
-  alternates: {
-    canonical: "/disclaimer/",
-  },
-};
+  canonicalPath: "/disclaimer/",
+});
 
 export default function SafetyDisclaimerPage() {
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Swing Safety Disclaimer", path: "/disclaimer/" },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

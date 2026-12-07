@@ -18,6 +18,7 @@ import {
   escapeCsvCell,
   exportCatalogSiteAssets,
   generateOpenDataAndSeoFiles,
+  submitIndexNowUrls,
   verifyStaticExportDir,
 } from "./index.js";
 
@@ -443,9 +444,12 @@ describe("@golfsim/build static asset export, GEO open data, and output verifier
       siteUrl: "https://golfsimwiki.com",
       outDir,
       previewMode: true,
+      indexNowKey: "golfsim-indexnow-key-2026",
     });
 
     expect(result.sitemapUrlsCount).toBe(5);
+    expect(result.indexNowKeyFile).toBe("golfsim-indexnow-key-2026.txt");
+    expect(await readFile(join(outDir, "golfsim-indexnow-key-2026.txt"), "utf8")).toBe("golfsim-indexnow-key-2026\n");
 
     const llmsTxt = await readFile(join(outDir, "llms.txt"), "utf8");
     expect(llmsTxt).toContain("https://golfsimwiki.com/launch-monitors/");
@@ -458,13 +462,33 @@ describe("@golfsim/build static asset export, GEO open data, and output verifier
     const sitemapXml = await readFile(join(outDir, "sitemap.xml"), "utf8");
     expect(sitemapXml).toContain("<loc>https://golfsimwiki.com/</loc>");
     expect(sitemapXml).toContain("<loc>https://golfsimwiki.com/calculator/</loc>");
-    expect(sitemapXml).toContain("<loc>https://golfsimwiki.com/launch-monitors/foresight-gc3/</loc>");
+    expect(sitemapXml).toContain(
+      "<loc>https://golfsimwiki.com/launch-monitors/foresight-gc3/</loc>\n    <lastmod>2026-12-01</lastmod>",
+    );
     expect(sitemapXml).toContain("<loc>https://golfsimwiki.com/vs/foresight-gc3-vs-garmin-r50/</loc>");
     expect(sitemapXml).toContain("<loc>https://golfsimwiki.com/guides/low-ceiling-launch-monitors/</loc>");
     // Excluded: noindex page, un-ingested VS model pair, and unexported /builder/
     expect(sitemapXml).not.toContain("/compare/");
     expect(sitemapXml).not.toContain("foresight-gc3-vs-unseeded-model");
     expect(sitemapXml).not.toContain("/builder/");
+
+    // IndexNow payload submission helper posts structured JSON to IndexNow endpoint
+    let capturedBody: Record<string, unknown> | undefined;
+    const mockFetch: typeof fetch = (_input, init) => {
+      const rawBody = typeof init?.body === "string" ? init.body : "{}";
+      capturedBody = JSON.parse(rawBody) as Record<string, unknown>;
+      return Promise.resolve(new Response(null, { status: 200 }));
+    };
+    const indexNowRes = await submitIndexNowUrls({
+      siteUrl: "https://golfsimwiki.com",
+      indexNowKey: "golfsim-indexnow-key-2026",
+      urls: result.sitemapUrls,
+      fetchImpl: mockFetch,
+    });
+    expect(indexNowRes.submitted).toBe(true);
+    expect(indexNowRes.urlCount).toBe(5);
+    expect(capturedBody?.["host"]).toBe("golfsimwiki.com");
+    expect(capturedBody?.["keyLocation"]).toBe("https://golfsimwiki.com/golfsim-indexnow-key-2026.txt");
 
     // Running verifyStaticExportDir on this generated outDir must pass with 0 errors
     const verifyReport = await verifyStaticExportDir(outDir);
