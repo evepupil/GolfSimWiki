@@ -8,5 +8,6 @@
     "light": "#15803D",
     "dark": "#22C55E"
   },
-  "stalePriceThresholdDays": 30
+  "stalePriceThresholdDays": 30,
+  "turnstileSiteKey": "0x4AAAAAAGkbKdJktXTqY4vo"
 }

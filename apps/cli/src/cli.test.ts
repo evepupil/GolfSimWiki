@@ -8,6 +8,7 @@ import { STANDARD_PARAM_KEYS } from "@golfsim/catalog";
 import type { CategoryDefinition } from "@golfsim/catalog";
 import { openCatalogDatabase, type DatabaseStatusSummary } from "@golfsim/storage";
 import { runCli, type CliIoOptions } from "./main.js";
+import { buildDeployWranglerConfig } from "./commands/deploy.js";
 
 interface CapturedRun {
   readonly code: number;
@@ -709,5 +710,40 @@ describe("@golfsim/cli end-to-end subcommands", () => {
     const unconfirmedDeploy = await execTestCli(["deploy"], baseIo);
     expect(unconfirmedDeploy.code).toBe(1);
     expect(unconfirmedDeploy.stderr).toContain("Refusing automatic live deployment");
+  });
+
+  it("builds Wrangler config with Worker contact route, send_email binding, and non-local Turnstile hostnames", async () => {
+    const workerEntry = join(tempRoot, "apps", "worker", "src", "index.ts");
+    await mkdir(join(tempRoot, "apps", "worker", "src"), { recursive: true });
+    await writeFile(workerEntry, "export default {};\n", "utf8");
+
+    const prodConfig = buildDeployWranglerConfig({
+      workerName: "golfsim-wiki",
+      siteUrl: "https://golfsimwiki.com",
+      siteOutDir: join(tempRoot, "apps", "site", "out"),
+      workerMainPath: workerEntry,
+      preview: false,
+      contactFromEmail: "noreply@golfsimwiki.com",
+      contactToEmail: "owner@example.com",
+    });
+
+    expect(prodConfig.main).toBe(workerEntry);
+    expect(prodConfig.assets.binding).toBe("ASSETS");
+    expect(prodConfig.assets.run_worker_first).toEqual(["/api/*"]);
+    expect(prodConfig.send_email).toEqual([{ name: "EMAIL", destination_address: "owner@example.com" }]);
+    expect(prodConfig.vars?.TURNSTILE_HOSTNAMES).toBe(
+      "golfsimwiki.com,www.golfsimwiki.com,golfsim-wiki.yeton92479.workers.dev",
+    );
+    expect(prodConfig.vars?.TURNSTILE_HOSTNAMES).not.toContain("localhost");
+    expect(prodConfig.vars?.TURNSTILE_HOSTNAMES).not.toContain("127.0.0.1");
+
+    const previewConfig = buildDeployWranglerConfig({
+      workerName: "golfsim-wiki",
+      siteUrl: "https://golfsimwiki.com",
+      siteOutDir: join(tempRoot, "apps", "site", "out"),
+      workerMainPath: workerEntry,
+      preview: true,
+    });
+    expect(previewConfig.vars?.TURNSTILE_HOSTNAMES).toContain("preview-golfsim-wiki.yeton92479.workers.dev");
   });
 });

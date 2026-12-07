@@ -280,6 +280,25 @@ function buildScenes(fixtures) {
     "data-desktop": { context: desktop, path: "/data/", fullPage: true },
     "data-mobile": { context: mobile, path: "/data/", fullPage: true },
     "data-dark": { context: dark, path: "/data/" },
+
+    // 8. Contact & Spec Corrections Page
+    "contact-desktop": {
+      context: desktop,
+      path: "/contact/?reason=spec-correction&model=garmin-approach-r50",
+      fullPage: true,
+      waitUntil: "load",
+    },
+    "contact-mobile": {
+      context: mobile,
+      path: "/contact/?reason=spec-correction&model=garmin-approach-r50",
+      fullPage: true,
+      waitUntil: "load",
+    },
+    "contact-dark": {
+      context: dark,
+      path: "/contact/?reason=spec-correction&model=garmin-approach-r50",
+      waitUntil: "load",
+    },
   };
 }
 
@@ -341,8 +360,12 @@ try {
       }
     });
 
-    await page.goto(`${baseOrigin}${scene.path}`, { waitUntil: "networkidle" });
+    const waitUntilMode = scene.waitUntil ?? "networkidle";
+    await page.goto(`${baseOrigin}${scene.path}`, { waitUntil: waitUntilMode });
     await page.evaluate(() => document.fonts.ready);
+    if (waitUntilMode === "load") {
+      await page.waitForTimeout(800);
+    }
 
     if (scene.act) {
       await scene.act(page);
@@ -356,7 +379,9 @@ try {
         }
         window.scrollTo(0, 0);
       });
-      await page.waitForLoadState("networkidle");
+      if (waitUntilMode === "networkidle") {
+        await page.waitForLoadState("networkidle");
+      }
     }
 
     const imagesReady = await page.evaluate(async () => {

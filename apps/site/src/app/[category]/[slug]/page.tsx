@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon, ShieldCheckIcon } from "lucide-react";
-import { buildProductSummaryFact } from "@golfsim/catalog";
+import { countUniqueProductSourceDomains, resolveProductSummaryFact } from "@golfsim/catalog";
 import {
   getAllCategories,
   getAllProducts,
@@ -24,6 +24,7 @@ import { ProductJsonLd } from "@/components/catalog/product-json-ld";
 import { ProductSpecTable } from "@/components/catalog/product-spec-table";
 import { TcoAffiliateCard } from "@/components/catalog/tco-affiliate-card";
 import { Button } from "@/components/ui/button";
+import { buildPageMetadata, formatProductSeoTitle } from "@/lib/seo";
 
 export function generateStaticParams(): { category: string; slug: string }[] {
   const products = getAllProducts();
@@ -58,13 +59,23 @@ export async function generateMetadata({
   }
   const { product, category } = resolved;
   const fullName = formatFullModelName(product);
-  const summaryFact = product.summaryFact ?? buildProductSummaryFact(product, category);
+  const softwareCompatibility = getSoftwareCompatibility();
+  const summaryFact = resolveProductSummaryFact(product, category, softwareCompatibility);
+  const primaryImage = product.images[0]?.publicPath;
+  const baseMeta = buildPageMetadata({
+    title: formatProductSeoTitle(product),
+    description: summaryFact,
+    canonicalPath: `/${category.routeSlug}/${product.slug}/`,
+    ...(primaryImage !== undefined ? { ogImagePath: primaryImage, ogImageAlt: fullName } : { ogImageAlt: fullName }),
+  });
 
   return {
-    title: `${fullName} Specs, Min Room Size & 3-Year True Cost`,
-    description: summaryFact,
+    ...baseMeta,
     alternates: {
-      canonical: `/${category.routeSlug}/${product.slug}/`,
+      ...baseMeta.alternates,
+      types: {
+        "text/markdown": `/md/${product.category}/${product.slug}.md`,
+      },
     },
   };
 }
@@ -101,11 +112,14 @@ export default async function ProductDetailPage({
 
   const { product, category } = resolved;
   const fullName = formatFullModelName(product);
-  const summaryFact = buildProductSummaryFact(product, category);
   const brand = getBrandBySlug(product.brandSlug);
   const categoryProducts = getProductsByCategory(category.id);
   const retailers = getRetailers();
   const softwareCompatibility = getSoftwareCompatibility();
+  const summaryFact = resolveProductSummaryFact(product, category, softwareCompatibility);
+  const verifiedDate = product.lastVerifiedAt.slice(0, 10);
+  const sourceDomainCount = countUniqueProductSourceDomains(product);
+  const mdDossierHref = `/md/${product.category}/${product.slug}.md`;
 
   const predecessor = product.predecessorSlug !== null ? getProductBySlug(product.predecessorSlug) : undefined;
   const successor = categoryProducts.find((item) => item.predecessorSlug === product.slug);
@@ -178,7 +192,18 @@ export default async function ProductDetailPage({
           {/* Verified Summary Fact Sentence */}
           <div className="flex items-start gap-3 rounded-xl border border-border bg-card p-5">
             <ShieldCheckIcon className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden="true" />
-            <p className="text-base leading-[26px] text-foreground">{summaryFact}</p>
+            <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <p className="text-base leading-[26px] text-foreground">{summaryFact}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                <span className="tabular-nums">
+                  Verified {verifiedDate} across {String(sourceDomainCount)} official/retailer{" "}
+                  {sourceDomainCount === 1 ? "source" : "sources"}
+                </span>
+                <a href={mdDossierHref} className="font-medium underline underline-offset-3 hover:text-foreground">
+                  Plain-text spec dossier (.md)
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* Generation Upgrade Diff Table (when predecessor or successor exists) */}
@@ -186,6 +211,17 @@ export default async function ProductDetailPage({
 
           {/* Grouped Specification Tables */}
           <ProductSpecTable product={product} category={category} categoryProducts={categoryProducts} />
+
+          {/* Lightweight Spec Correction Link */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">
+            <span>Spot an outdated dimension, missing citation, or firmware change?</span>
+            <Link
+              href={`/contact/?reason=spec-correction&model=${encodeURIComponent(product.slug)}`}
+              className="font-medium text-foreground underline underline-offset-3 hover:text-brand"
+            >
+              Report a spec correction →
+            </Link>
+          </div>
 
           {/* Curated Head-to-Head Matchups Involving This Product */}
           {relatedVsPairs.length > 0 && (

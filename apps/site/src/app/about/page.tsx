@@ -1,19 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About GolfSimWiki & Verification Methodology",
+export const metadata = buildPageMetadata({
+  title: "About & Verification Methodology",
   description:
     "How GolfSimWiki verifies indoor golf simulator hardware specifications, models millimeter-level swing and optical geometry, and calculates 3-year ownership costs.",
-  alternates: {
-    canonical: "/about/",
-  },
-};
+  canonicalPath: "/about/",
+});
 
 export default function AboutPage() {
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "About & Methodology", path: "/about/" },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home
@@ -71,6 +76,9 @@ export default function AboutPage() {
         </section>
 
         <div className="flex flex-wrap gap-4 border-t border-border pt-4 text-sm font-medium">
+          <Link href="/contact/" className="text-foreground underline underline-offset-3">
+            Contact &amp; Corrections
+          </Link>
           <Link href="/data/" className="text-foreground underline underline-offset-3">
             Download Open Datasets
           </Link>

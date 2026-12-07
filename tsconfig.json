@@ -22,6 +22,6 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["packages/*/src/**/*.ts", "apps/cli/src/**/*.ts", "vitest.config.ts"],
+  "include": ["packages/*/src/**/*.ts", "apps/cli/src/**/*.ts", "apps/worker/src/**/*.ts", "vitest.config.ts"],
   "exclude": ["node_modules", "apps/site", "artifacts", "docs", "workspace-data"]
 }

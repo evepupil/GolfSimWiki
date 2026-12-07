@@ -13,7 +13,7 @@
     "dev": "pnpm --filter @golfsim/site dev",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "eslint packages apps/cli && pnpm --filter @golfsim/site run lint",
+    "lint": "eslint packages apps/cli apps/worker && pnpm --filter @golfsim/site run lint",
     "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @golfsim/site run typecheck",
     "test": "vitest run",
     "build": "pnpm --filter @golfsim/site run build",

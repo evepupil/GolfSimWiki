@@ -1,19 +1,24 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { ChevronRightIcon } from "lucide-react";
+import { JsonLd } from "@/components/seo/json-ld";
+import { buildBreadcrumbJsonLd, buildPageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
+export const metadata = buildPageMetadata({
   title: "Privacy Policy",
   description:
     "GolfSimWiki privacy policy covering static zero-account browsing, local browser preferences, URL share links, and third-party retailer referrals.",
-  alternates: {
-    canonical: "/privacy/",
-  },
-};
+  canonicalPath: "/privacy/",
+});
 
 export default function PrivacyPolicyPage() {
   return (
     <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: "Home", path: "/" },
+          { name: "Privacy Policy", path: "/privacy/" },
+        ])}
+      />
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home
@@ -85,6 +90,21 @@ export default function PrivacyPolicyPage() {
             metadata (such as IP address and user-agent headers) for security and aggregate traffic delivery. When you
             click an external retailer link, the destination store&apos;s own privacy and cookie policies govern your
             session on their site.
+          </p>
+        </section>
+
+        <section className="flex flex-col gap-2">
+          <h2 className="font-heading text-lg font-semibold text-foreground">
+            4. Contact Form &amp; Automated Abuse Verification
+          </h2>
+          <p className="text-sm leading-6 text-muted-foreground">
+            When you voluntarily submit the{" "}
+            <Link href="/contact/" className="font-medium text-foreground underline underline-offset-3">
+              Contact
+            </Link>{" "}
+            form, your submission is screened by Cloudflare Turnstile to block automated spam. Valid inquiries are
+            routed directly to the site maintainer solely to review spec corrections, bug reports, or official
+            partnership requests and are never stored in a public database or shared with third-party marketers.
           </p>
         </section>
       </article>

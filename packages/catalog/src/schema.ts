@@ -42,6 +42,7 @@ export interface SiteConfig {
   readonly defaultUnitSystem: UnitSystem;
   readonly brandColors: SiteBrandColors;
   readonly stalePriceThresholdDays: number;
+  readonly turnstileSiteKey?: string;
 }
 
 export interface ValidationIssueResult {
@@ -132,6 +133,10 @@ export const siteConfigSchema = z.object({
     dark: z.string().regex(HEX_COLOR_RE, "Must be a 6-digit hex color"),
   }),
   stalePriceThresholdDays: z.number().int().positive(),
+  turnstileSiteKey: z
+    .string()
+    .regex(/^[0-9a-zA-Z_-]{8,128}$/, "Must be a valid Turnstile sitekey")
+    .exactOptional(),
 }) satisfies z.ZodType<SiteConfig>;
 
 export const sourceCitationSchema = z.object({

@@ -35,6 +35,7 @@ describe("schema.ts & real content/*.json validation", () => {
       light: "#15803D",
       dark: "#22C55E",
     });
+    expect(parsed.turnstileSiteKey).toBe("0x4AAAAAAGkbKdJktXTqY4vo");
   });
 
   it("validates all 6 content/categories/*.json files and verifies 100% STANDARD_PARAM_KEYS coverage", () => {

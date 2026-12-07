@@ -23,6 +23,24 @@ export function SiteFooter() {
       {/* Footer Navigation Links */}
       <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-8 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+          <Link href="/calculator/" className="font-medium text-foreground/85 transition-colors hover:text-foreground">
+            Space Calculator
+          </Link>
+          <Link href="/builder/" className="font-medium text-foreground/85 transition-colors hover:text-foreground">
+            Sim Builder
+          </Link>
+          <Link href="/compare/" className="font-medium text-foreground/85 transition-colors hover:text-foreground">
+            Compare
+          </Link>
+          <Link href="/vs/" className="font-medium text-foreground/85 transition-colors hover:text-foreground">
+            Head-to-Head Matchups
+          </Link>
+          <Link href="/guides/" className="font-medium text-foreground/85 transition-colors hover:text-foreground">
+            Guides
+          </Link>
+          <span className="hidden text-border sm:inline" aria-hidden="true">
+            |
+          </span>
           {categories.map((cat) => (
             <Link
               key={cat.id}
@@ -38,6 +56,9 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
             <Link href="/about/" className="transition-colors hover:text-foreground">
               About &amp; Methodology
+            </Link>
+            <Link href="/contact/" className="transition-colors hover:text-foreground">
+              Contact
             </Link>
             <Link href="/data/" className="transition-colors hover:text-foreground">
               Open Data
