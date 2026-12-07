@@ -1,0 +1,420 @@
+"use client";
+
+import { useState } from "react";
+import type { AspectRatioId, UnitSystem } from "@golfsim/catalog";
+import {
+  DEFAULT_OVERHEAD_OPENER_DROP_MM,
+  ROOM_PRESETS,
+  presetToRoomSpec,
+  type Handedness,
+  type RoomPreset,
+  type RoomPresetId,
+  type RoomSpec,
+} from "@golfsim/sim-core";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
+import { formatBlueprintDimension } from "@/components/blueprint/blueprint-helpers";
+import { cn } from "@/lib/utils";
+import { DimensionField } from "./dimension-field";
+
+const PRESET_ORDER: readonly RoomPresetId[] = ["single-garage", "double-garage", "basement", "spare-room"];
+
+const HANDEDNESS_OPTIONS: readonly { readonly value: Handedness; readonly label: string }[] = [
+  { value: "right", label: "Right" },
+  { value: "left", label: "Left" },
+  { value: "both", label: "Both" },
+];
+
+const ASPECT_RATIO_OPTIONS: readonly AspectRatioId[] = ["4:3", "16:9", "16:10", "1:1"];
+
+function matchesPreset(room: RoomSpec, preset: RoomPreset): boolean {
+  return (
+    Math.abs(room.widthMm - preset.widthMm) <= 15 &&
+    Math.abs(room.depthMm - preset.depthMm) <= 15 &&
+    Math.abs(room.ceilingMm - preset.ceilingMm) <= 15 &&
+    room.obstacles.hasOverheadGarageOpener === preset.obstacles.hasOverheadGarageOpener
+  );
+}
+
+export interface RoomControlsPanelProps {
+  readonly room: RoomSpec;
+  readonly unitSystem: UnitSystem;
+  readonly onChangeRoom: (next: RoomSpec) => void;
+}
+
+export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomControlsPanelProps) {
+  const hasNonZeroSideClearance = room.obstacles.sideClearanceLeftMm > 0 || room.obstacles.sideClearanceRightMm > 0;
+  const [sideClearanceToggle, setSideClearanceToggle] = useState<boolean>(hasNonZeroSideClearance);
+
+  // If external URL or preset introduces non-zero side clearance, ensure panel opens
+  if (hasNonZeroSideClearance && !sideClearanceToggle) {
+    setSideClearanceToggle(true);
+  }
+
+  const hasBeam = room.obstacles.lowBeamHeightMm !== null;
+
+  return (
+    <aside
+      aria-label="Room dimensions and obstacles controls"
+      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24"
+    >
+      {/* 1. Room Presets */}
+      <div className="flex flex-col gap-2">
+        <span className="text-xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
+          Quick Garage Presets
+        </span>
+        <div className="grid grid-cols-2 gap-2">
+          {PRESET_ORDER.map((presetId) => {
+            const preset = ROOM_PRESETS[presetId];
+            const isActive = matchesPreset(room, preset);
+            const dimLabel = `${formatBlueprintDimension(preset.widthMm, unitSystem)} × ${formatBlueprintDimension(preset.depthMm, unitSystem)} × ${formatBlueprintDimension(preset.ceilingMm, unitSystem)}`;
+
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => {
+                  const nextSpec = presetToRoomSpec(preset);
+                  setSideClearanceToggle(
+                    nextSpec.obstacles.sideClearanceLeftMm > 0 || nextSpec.obstacles.sideClearanceRightMm > 0,
+                  );
+                  onChangeRoom(nextSpec);
+                }}
+                className={cn(
+                  "flex flex-col items-start rounded-xl border px-3 py-2 text-left transition-colors duration-150",
+                  isActive
+                    ? "border-foreground bg-foreground text-background shadow-pill"
+                    : "border-input bg-card text-foreground hover:border-foreground",
+                )}
+              >
+                <span className="text-xs leading-4 font-semibold">{preset.label}</span>
+                <span
+                  className={cn(
+                    "text-[11px] leading-[14px] tabular-nums",
+                    isActive ? "text-background/80" : "text-muted-foreground",
+                  )}
+                >
+                  {dimLabel}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* 2. Interior Dimensions & Golfer */}
+      <div className="flex flex-col gap-4">
+        <span className="text-xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
+          Interior Dimensions &amp; Golfer
+        </span>
+
+        <DimensionField
+          id="calc-width"
+          label="Room Width"
+          valueMm={room.widthMm}
+          minMm={1829}
+          maxMm={8534}
+          stepMm={25}
+          unitSystem={unitSystem}
+          onChangeMm={(widthMm) => onChangeRoom({ ...room, widthMm })}
+        />
+
+        <DimensionField
+          id="calc-depth"
+          label="Room Depth"
+          valueMm={room.depthMm}
+          minMm={2438}
+          maxMm={9144}
+          stepMm={25}
+          unitSystem={unitSystem}
+          onChangeMm={(depthMm) => onChangeRoom({ ...room, depthMm })}
+        />
+
+        <DimensionField
+          id="calc-ceiling"
+          label="Ceiling Height"
+          valueMm={room.ceilingMm}
+          minMm={2134}
+          maxMm={4572}
+          stepMm={25}
+          unitSystem={unitSystem}
+          onChangeMm={(ceilingMm) =>
+            onChangeRoom({
+              ...room,
+              ceilingMm,
+              obstacles: {
+                ...room.obstacles,
+                lowBeamHeightMm:
+                  room.obstacles.lowBeamHeightMm !== null ? Math.min(room.obstacles.lowBeamHeightMm, ceilingMm) : null,
+              },
+            })
+          }
+        />
+
+        <DimensionField
+          id="calc-golfer"
+          label="Golfer Height"
+          valueMm={room.golferHeightMm}
+          minMm={1473}
+          maxMm={2083}
+          stepMm={13}
+          unitSystem={unitSystem}
+          onChangeMm={(golferHeightMm) => onChangeRoom({ ...room, golferHeightMm })}
+        />
+
+        {/* Handedness Segmented Capsules */}
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm leading-5 font-medium text-foreground">Golfer Handedness</span>
+          <div
+            role="radiogroup"
+            aria-label="Golfer Handedness"
+            className="grid grid-cols-3 rounded-full border border-input bg-secondary p-1"
+          >
+            {HANDEDNESS_OPTIONS.map((opt) => {
+              const selected = room.handedness === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => onChangeRoom({ ...room, handedness: opt.value })}
+                  className={cn(
+                    "h-7 rounded-full text-xs font-medium transition-all duration-150",
+                    selected
+                      ? "bg-card font-semibold text-foreground shadow-pill"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <Separator />
+
+      {/* 3. Screen Aspect Ratio & Mat Thickness */}
+      <div className="flex flex-col gap-4">
+        <span className="text-xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
+          Screen &amp; Mat Profile
+        </span>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-sm leading-5 font-medium text-foreground">Screen Aspect Ratio</span>
+          <div
+            role="radiogroup"
+            aria-label="Screen Aspect Ratio"
+            className="grid grid-cols-4 rounded-full border border-input bg-secondary p-1"
+          >
+            {ASPECT_RATIO_OPTIONS.map((ratio) => {
+              const selected = room.targetAspectRatio === ratio;
+              return (
+                <button
+                  key={ratio}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => onChangeRoom({ ...room, targetAspectRatio: ratio })}
+                  className={cn(
+                    "h-7 rounded-full text-xs font-medium tabular-nums transition-all duration-150",
+                    selected
+                      ? "bg-card font-semibold text-foreground shadow-pill"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {ratio}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <DimensionField
+          id="calc-mat"
+          label="Hitting Mat Thickness"
+          valueMm={room.matThicknessMm}
+          minMm={12}
+          maxMm={90}
+          stepMm={3}
+          scale="small"
+          unitSystem={unitSystem}
+          onChangeMm={(matThicknessMm) => onChangeRoom({ ...room, matThicknessMm })}
+        />
+      </div>
+
+      <Separator />
+
+      {/* 4. Real Garage & Basement Obstacles */}
+      <div className="flex flex-col gap-3.5">
+        <span className="text-xs leading-4 font-semibold tracking-wide text-muted-foreground uppercase">
+          Garage &amp; Ceiling Obstacles
+        </span>
+
+        {/* Overhead Garage Door Opener */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/60 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="obs-opener" className="text-sm leading-5 font-medium text-foreground">
+              Overhead Garage Opener
+            </label>
+            <Switch
+              id="obs-opener"
+              checked={room.obstacles.hasOverheadGarageOpener}
+              onCheckedChange={(checked) =>
+                onChangeRoom({
+                  ...room,
+                  obstacles: {
+                    ...room.obstacles,
+                    hasOverheadGarageOpener: checked,
+                    ...(checked && room.obstacles.openerDropMm === undefined
+                      ? { openerDropMm: DEFAULT_OVERHEAD_OPENER_DROP_MM }
+                      : {}),
+                  },
+                })
+              }
+            />
+          </div>
+          {room.obstacles.hasOverheadGarageOpener && (
+            <DimensionField
+              id="obs-opener-drop"
+              label="Motor / Rail Drop"
+              valueMm={room.obstacles.openerDropMm ?? DEFAULT_OVERHEAD_OPENER_DROP_MM}
+              minMm={100}
+              maxMm={762}
+              stepMm={13}
+              scale="small"
+              showSlider={false}
+              unitSystem={unitSystem}
+              onChangeMm={(openerDropMm) =>
+                onChangeRoom({
+                  ...room,
+                  obstacles: {
+                    ...room.obstacles,
+                    openerDropMm,
+                  },
+                })
+              }
+            />
+          )}
+        </div>
+
+        {/* Low Beam / HVAC Duct */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/60 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="obs-beam" className="text-sm leading-5 font-medium text-foreground">
+              Low Beam / HVAC Duct
+            </label>
+            <Switch
+              id="obs-beam"
+              checked={hasBeam}
+              onCheckedChange={(checked) =>
+                onChangeRoom({
+                  ...room,
+                  obstacles: {
+                    ...room.obstacles,
+                    lowBeamHeightMm: checked ? Math.max(1829, room.ceilingMm - 254) : null,
+                  },
+                })
+              }
+            />
+          </div>
+          {hasBeam && room.obstacles.lowBeamHeightMm !== null && (
+            <DimensionField
+              id="obs-beam-height"
+              label="Floor-to-Beam Height"
+              valueMm={Math.min(room.obstacles.lowBeamHeightMm, room.ceilingMm)}
+              minMm={1829}
+              maxMm={room.ceilingMm}
+              stepMm={25}
+              scale="major"
+              showSlider={false}
+              unitSystem={unitSystem}
+              onChangeMm={(lowBeamHeightMm) =>
+                onChangeRoom({
+                  ...room,
+                  obstacles: {
+                    ...room.obstacles,
+                    lowBeamHeightMm: Math.min(lowBeamHeightMm, room.ceilingMm),
+                  },
+                })
+              }
+            />
+          )}
+        </div>
+
+        {/* Side Door / Wall Clearance (independent toggle state so setting left wall to 0 does not collapse panel) */}
+        <div className="flex flex-col gap-2.5 rounded-xl border border-border bg-background/60 p-3">
+          <div className="flex items-center justify-between gap-2">
+            <label htmlFor="obs-side" className="text-sm leading-5 font-medium text-foreground">
+              Side Door Clearance
+            </label>
+            <Switch
+              id="obs-side"
+              checked={sideClearanceToggle}
+              onCheckedChange={(checked) => {
+                setSideClearanceToggle(checked);
+                onChangeRoom({
+                  ...room,
+                  obstacles: {
+                    ...room.obstacles,
+                    sideClearanceLeftMm: checked ? 457 : 0,
+                    sideClearanceRightMm: 0,
+                  },
+                });
+              }}
+            />
+          </div>
+          {sideClearanceToggle && (
+            <div className="flex flex-col gap-2">
+              <DimensionField
+                id="obs-side-left"
+                label="Left Wall Clearance"
+                valueMm={room.obstacles.sideClearanceLeftMm}
+                minMm={0}
+                maxMm={1829}
+                stepMm={25}
+                scale="small"
+                showSlider={false}
+                unitSystem={unitSystem}
+                onChangeMm={(sideClearanceLeftMm) =>
+                  onChangeRoom({
+                    ...room,
+                    obstacles: {
+                      ...room.obstacles,
+                      sideClearanceLeftMm,
+                    },
+                  })
+                }
+              />
+              <DimensionField
+                id="obs-side-right"
+                label="Right Wall Clearance"
+                valueMm={room.obstacles.sideClearanceRightMm}
+                minMm={0}
+                maxMm={1829}
+                stepMm={25}
+                scale="small"
+                showSlider={false}
+                unitSystem={unitSystem}
+                onChangeMm={(sideClearanceRightMm) =>
+                  onChangeRoom({
+                    ...room,
+                    obstacles: {
+                      ...room.obstacles,
+                      sideClearanceRightMm,
+                    },
+                  })
+                }
+              />
+            </div>
+          )}
+        </div>
+      </div>
+    </aside>
+  );
+}

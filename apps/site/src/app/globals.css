@@ -1,0 +1,281 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/figtree/400.css";
+@import "@fontsource/figtree/500.css";
+@import "@fontsource/figtree/600.css";
+@import "@fontsource/figtree/700.css";
+
+/* 支持系统深色偏好与显式 .dark 类切换（兼顾日常浏览与自动化深色截图验收） */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree, "Figtree"), "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-figtree, "Figtree"), "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* 1.1 明暗双主题基础色彩令牌 */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-tile: var(--tile);
+  --color-tile-inverse: var(--tile-inverse);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* 果岭绿品牌主色 */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+
+  /* 1.2 空间几何与兼容体检三态语义色 + 投影光学光锥色 */
+  --color-status-safe-fg: var(--status-safe-fg);
+  --color-status-safe-bg: var(--status-safe-bg);
+  --color-status-safe-stroke: var(--status-safe-stroke);
+  --color-status-warn-fg: var(--status-warn-fg);
+  --color-status-warn-bg: var(--status-warn-bg);
+  --color-status-warn-stroke: var(--status-warn-stroke);
+  --color-status-danger-fg: var(--status-danger-fg);
+  --color-status-danger-bg: var(--status-danger-bg);
+  --color-status-danger-stroke: var(--status-danger-stroke);
+  --color-optics-fg: var(--optics-fg);
+  --color-optics-bg: var(--optics-bg);
+  --color-optics-stroke: var(--optics-stroke);
+  --color-blueprint-grid: var(--blueprint-grid);
+
+  /* 1.4 圆角与阴影阶梯（基准 --radius: 0.75rem = 12px，xl = 16px） */
+  --radius-sm: calc(var(--radius) * 0.5);
+  --radius-md: calc(var(--radius) * 0.6667);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 0.25rem);
+  --radius-2xl: calc(var(--radius) * 1.5);
+  --radius-3xl: calc(var(--radius) * 2);
+  --radius-4xl: calc(var(--radius) * 2.5);
+
+  --shadow-pill: var(--shadow-pill);
+  --shadow-float: var(--shadow-float);
+}
+
+:root {
+  --font-figtree: "Figtree";
+
+  /* 1.1 浅色模式（Light） */
+  --background: #f5f5f5;
+  --foreground: #222222;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --tile: #ffffff;
+  --tile-inverse: #222222;
+  --primary: #222222;
+  --primary-foreground: #ffffff;
+  --secondary: #ebebeb;
+  --secondary-foreground: #222222;
+  --muted: #ebebeb;
+  --muted-foreground: #6a6a6a;
+  --accent: #ebebeb;
+  --accent-foreground: #222222;
+  --destructive: #b91c1c;
+  --destructive-foreground: #ffffff;
+  --border: #e8e8e8;
+  --input: #dddddd;
+  --ring: #222222;
+
+  /* 品牌主色（果岭绿） */
+  --brand: #15803d;
+  --brand-foreground: #ffffff;
+
+  /* 1.2 空间几何与兼容体检语义色（Light） */
+  --status-safe-fg: #166534;
+  --status-safe-bg: #dcfce7;
+  --status-safe-stroke: #16a34a;
+
+  --status-warn-fg: #92400e;
+  --status-warn-bg: #fef3c7;
+  --status-warn-stroke: #d97706;
+
+  --status-danger-fg: #b91c1c;
+  --status-danger-bg: #fee2e2;
+  --status-danger-stroke: #dc2626;
+
+  --optics-fg: #1d4ed8;
+  --optics-bg: rgba(37, 99, 235, 0.1);
+  --optics-stroke: #2563eb;
+
+  /* 2D 蓝图点阵标尺线 */
+  --blueprint-grid: #ededed;
+
+  /* 1.4 圆角与阴影 */
+  --radius: 0.75rem;
+  --shadow-pill: 0 1px 2px rgb(0 0 0 / 0.08), 0 4px 12px rgb(0 0 0 / 0.05);
+  --shadow-float: 0 6px 20px rgb(0 0 0 / 0.12);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --background: #121212;
+    --foreground: #ededed;
+    --card: #1c1c1c;
+    --card-foreground: #ededed;
+    --popover: #1f1f1f;
+    --popover-foreground: #ededed;
+    --tile: #ececec;
+    --tile-inverse: #222222;
+    --primary: #ededed;
+    --primary-foreground: #121212;
+    --secondary: #2a2a2a;
+    --secondary-foreground: #ededed;
+    --muted: #2a2a2a;
+    --muted-foreground: #a3a3a3;
+    --accent: #2a2a2a;
+    --accent-foreground: #ededed;
+    --destructive: #f87171;
+    --destructive-foreground: #450a0a;
+    --border: #2b2b2b;
+    --input: #3d3d3d;
+    --ring: #ededed;
+
+    --brand: #22c55e;
+    --brand-foreground: #052e16;
+
+    --status-safe-fg: #4ade80;
+    --status-safe-bg: #052e16;
+    --status-safe-stroke: #22c55e;
+
+    --status-warn-fg: #fbbf24;
+    --status-warn-bg: #451a03;
+    --status-warn-stroke: #f59e0b;
+
+    --status-danger-fg: #f87171;
+    --status-danger-bg: #450a0a;
+    --status-danger-stroke: #ef4444;
+
+    --optics-fg: #93c5fd;
+    --optics-bg: rgba(96, 165, 250, 0.16);
+    --optics-stroke: #60a5fa;
+
+    --blueprint-grid: #242424;
+  }
+}
+
+.dark {
+  --background: #121212;
+  --foreground: #ededed;
+  --card: #1c1c1c;
+  --card-foreground: #ededed;
+  --popover: #1f1f1f;
+  --popover-foreground: #ededed;
+  --tile: #ececec;
+  --tile-inverse: #222222;
+  --primary: #ededed;
+  --primary-foreground: #121212;
+  --secondary: #2a2a2a;
+  --secondary-foreground: #ededed;
+  --muted: #2a2a2a;
+  --muted-foreground: #a3a3a3;
+  --accent: #2a2a2a;
+  --accent-foreground: #ededed;
+  --destructive: #f87171;
+  --destructive-foreground: #450a0a;
+  --border: #2b2b2b;
+  --input: #3d3d3d;
+  --ring: #ededed;
+
+  --brand: #22c55e;
+  --brand-foreground: #052e16;
+
+  --status-safe-fg: #4ade80;
+  --status-safe-bg: #052e16;
+  --status-safe-stroke: #22c55e;
+
+  --status-warn-fg: #fbbf24;
+  --status-warn-bg: #451a03;
+  --status-warn-stroke: #f59e0b;
+
+  --status-danger-fg: #f87171;
+  --status-danger-bg: #450a0a;
+  --status-danger-stroke: #ef4444;
+
+  --optics-fg: #93c5fd;
+  --optics-bg: rgba(96, 165, 250, 0.16);
+  --optics-stroke: #60a5fa;
+
+  --blueprint-grid: #242424;
+}
+
+/* 1.3 数字等宽对齐铁律 */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans antialiased;
+    color-scheme: light dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+  }
+
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* 5. 无障碍底线：键盘焦点 2px 实线框清晰可见 */
+  :where(a, button, input, select, textarea, [role="button"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* 5. 系统开启减少动态效果时，关闭一切缩放、位移过渡与动画 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-slot="button"]:active,
+  [data-slot="slider-thumb"]:hover,
+  [data-slot="slider-thumb"]:active {
+    translate: none !important;
+    scale: 1 !important;
+  }
+}

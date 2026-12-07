@@ -1,0 +1,71 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
+import { getAllCategories, getGuides } from "@/lib/catalog-data";
+import { CategoryIcon } from "@/components/catalog/category-wireframe-svg";
+
+export const metadata: Metadata = {
+  title: "Golf Simulator Scenario & Garage Clearance Buying Guides",
+  description:
+    "Data-filtered hardware guides for 9-foot low ceilings, 10-foot narrow single-car garages, zero-subscription launch monitors, 4K short-throw projectors, and elbow-friendly mats.",
+  alternates: {
+    canonical: "/guides/",
+  },
+};
+
+export default function GuidesIndexPage() {
+  const guides = getGuides();
+  const categories = getAllCategories();
+  const catById = new Map(categories.map((c) => [c.id, c]));
+
+  return (
+    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+      <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Link href="/" className="hover:text-foreground">
+          Home
+        </Link>
+        <ChevronRightIcon className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="font-medium text-foreground">Guides</span>
+      </nav>
+
+      <header className="mb-6 flex flex-col gap-1.5">
+        <h1 className="font-heading text-[28px] leading-[34px] font-bold text-foreground">
+          Room &amp; Ownership Buying Guides
+        </h1>
+        <p className="max-w-2xl text-sm leading-5 text-muted-foreground">
+          Every guide below filters verified manufacturer specifications directly—no paid placements or subjective
+          rankings.
+        </p>
+      </header>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        {guides.map((guide) => {
+          const cat = catById.get(guide.category);
+          return (
+            <Link
+              key={guide.slug}
+              href={`/guides/${guide.slug}/`}
+              className="group flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/40"
+            >
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
+                  <CategoryIcon category={guide.category} className="size-3.5 text-brand" />
+                  <span>{cat?.pluralName ?? guide.category}</span>
+                </div>
+                <h2 className="font-heading text-lg leading-6 font-semibold text-foreground group-hover:underline">
+                  {guide.title}
+                </h2>
+                <p className="text-sm leading-5 text-muted-foreground">{guide.description}</p>
+              </div>
+
+              <div className="flex items-center justify-between border-t border-border pt-3 text-xs font-medium text-foreground">
+                <span>View verified matching models</span>
+                <ArrowRightIcon className="size-4 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" />
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </main>
+  );
+}
