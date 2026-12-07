@@ -55,7 +55,7 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
     const sampleProducts = getAllProducts().slice(0, 6);
 
     return (
-      <main className="mx-auto w-full max-w-[1168px] px-5 py-10 sm:px-6">
+      <main className="mx-auto w-full max-w-[1280px] px-5 py-10 sm:px-6">
         <div className="flex flex-col items-center justify-center gap-5 rounded-xl border border-border bg-card px-6 py-12 text-center">
           <ScaleIcon className="size-8 text-brand" aria-hidden="true" />
           <div className="flex flex-col gap-1.5">
@@ -97,7 +97,7 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
     .slice(0, 4);
 
   return (
-    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

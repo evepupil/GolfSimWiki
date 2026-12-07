@@ -80,7 +80,7 @@ export default async function ProductDetailPage({
   if (resolved === undefined) {
     const fallbackCategory = getCategoryByRouteSlug(routeSlug) ?? getCategoryById("launch-monitor");
     return (
-      <main className="mx-auto flex w-full max-w-[1168px] flex-col items-center justify-center gap-4 px-5 py-16 text-center sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-4 px-5 py-16 text-center sm:px-6">
         <h1 className="font-heading text-2xl font-bold text-foreground">Select a hardware model</h1>
         <p className="max-w-md text-sm text-muted-foreground">
           Browse verified specifications, minimum garage dimensions, and 3-year ownership costs across all categories.
@@ -118,7 +118,7 @@ export default async function ProductDetailPage({
     .slice(0, 3);
 
   return (
-    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <ProductJsonLd product={product} category={category} summaryFact={summaryFact} />
 
       {/* Breadcrumb Navigation */}

@@ -40,7 +40,7 @@ export default async function BrandDetailPage({ params }: { readonly params: Pro
 
   if (brand === undefined) {
     return (
-      <main className="mx-auto flex w-full max-w-[1168px] flex-col items-center justify-center gap-4 px-5 py-16 text-center sm:px-6">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-4 px-5 py-16 text-center sm:px-6">
         <h1 className="font-heading text-2xl font-bold text-foreground">Select a manufacturer</h1>
         <Button asChild variant="brand" size="pill">
           <Link href="/brands/">View All Brands</Link>
@@ -59,7 +59,7 @@ export default async function BrandDetailPage({ params }: { readonly params: Pro
   const hasSafeWebsiteUrl = isValidHttpsUrl(brand.websiteUrl);
 
   return (
-    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

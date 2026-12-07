@@ -3,7 +3,7 @@ import { InlineCatalogSearch } from "@/components/shell/global-search";
 
 export default function NotFoundPage() {
   return (
-    <main className="mx-auto flex w-full max-w-[1168px] flex-col items-center justify-center gap-6 px-5 py-20 text-center sm:px-6">
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col items-center justify-center gap-6 px-5 py-20 text-center sm:px-6">
       <h1 className="font-heading text-[28px] leading-[34px] font-bold text-foreground">Page not found</h1>
 
       <InlineCatalogSearch />

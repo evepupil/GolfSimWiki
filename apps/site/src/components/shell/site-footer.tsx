@@ -9,7 +9,7 @@ export function SiteFooter() {
     <footer className="mt-12 border-t border-border bg-card text-sm text-muted-foreground">
       {/* Top FTC Affiliate Disclosure Bar */}
       <div className="border-b border-border bg-secondary/45">
-        <div className="mx-auto max-w-[1168px] px-5 py-3.5 text-sm leading-5 sm:px-6">
+        <div className="mx-auto w-full max-w-[1280px] px-5 py-3.5 text-sm leading-5 sm:px-6">
           <strong className="font-semibold text-foreground">FTC Affiliate Disclosure:</strong> GolfSimWiki is
           reader-supported. When you purchase through retailer links on our site, we may earn an affiliate commission at
           no extra cost to you. Retail partnerships never alter our physical room-clearance formulas, 3-year ownership
@@ -21,7 +21,7 @@ export function SiteFooter() {
       </div>
 
       {/* Footer Navigation Links */}
-      <div className="mx-auto flex max-w-[1168px] flex-col gap-6 px-5 py-8 sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-8 sm:px-6">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
           {categories.map((cat) => (
             <Link

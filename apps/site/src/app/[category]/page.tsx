@@ -51,7 +51,7 @@ export default async function CategoryListPage({ params }: { readonly params: Pr
 
   if (category === undefined) {
     return (
-      <main className="mx-auto w-full max-w-[1168px] px-5 py-12 sm:px-6">
+      <main className="mx-auto w-full max-w-[1280px] px-5 py-12 sm:px-6">
         <h1 className="font-heading text-2xl font-bold">Hardware Categories</h1>
       </main>
     );
@@ -76,7 +76,7 @@ export default async function CategoryListPage({ params }: { readonly params: Pr
   };
 
   return (
-    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
 
       {/* Breadcrumb */}

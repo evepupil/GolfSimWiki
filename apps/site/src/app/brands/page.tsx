@@ -23,7 +23,7 @@ export default function BrandsDirectoryPage() {
   const sortedBrands = [...brands].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
-    <main className="mx-auto w-full max-w-[1168px] px-5 py-6 sm:px-6 sm:py-8">
+    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
           Home

@@ -48,7 +48,7 @@ export default function HomePage() {
   }));
 
   return (
-    <div className="mx-auto flex w-full max-w-[1168px] flex-col gap-10 px-5 py-6 sm:px-6 lg:py-8">
+    <main className="mx-auto flex w-full max-w-[1280px] flex-col gap-10 px-5 py-6 sm:px-6 lg:py-8">
       {/* 1. Above-the-Fold Interactive Garage Fit & Offset Quick Checker */}
       <HomeQuickChecker bundle={bundle} />
 
@@ -255,6 +255,6 @@ export default function HomePage() {
 
       {/* 5. All Models Directory (Full Static DOM Index Across All 6 Categories) */}
       <HomeModelsDirectory groups={directoryGroups} />
-    </div>
+    </main>
   );
 }
