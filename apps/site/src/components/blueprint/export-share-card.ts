@@ -7,6 +7,7 @@ import {
   type RoomEvaluationResult,
   type SafetyStatus,
 } from "@golfsim/sim-core";
+import { BRAND_LOGO_ARC_PATH, BRAND_LOGO_BALL, BRAND_LOGO_G_PATH } from "@/components/shell/brand-logo-mark";
 import {
   computeGridLines,
   formatBlueprintDimension,
@@ -1008,16 +1009,31 @@ export async function exportBlueprintShareCard({
   ctx.font = `700 13px ${FONT_STACK}`;
   const badgeW = ctx.measureText(overallText).width + 32;
   const badgeX = 1568 - 24 - badgeW;
-  const maxHeaderTextW = Math.max(320, badgeX - 104);
+  const maxHeaderTextW = Math.max(320, badgeX - 140);
 
-  // Brand dot + Title
+  // Unified GolfSimWiki Geometric G Monogram Badge (52x52)
+  const logoSize = 52;
+  const logoX = 56;
+  const logoY = 48;
   ctx.fillStyle = palette.brand;
-  drawRoundedRect(ctx, 56, 49, 12, 48, 6);
+  drawRoundedRect(ctx, logoX, logoY, logoSize, logoSize, 12);
   ctx.fill();
+  ctx.save();
+  ctx.translate(logoX, logoY);
+  ctx.scale(logoSize / 64, logoSize / 64);
+  ctx.fillStyle = palette.brandForeground;
+  if (typeof Path2D !== "undefined") {
+    ctx.fill(new Path2D(BRAND_LOGO_G_PATH));
+    ctx.fill(new Path2D(BRAND_LOGO_ARC_PATH));
+  }
+  ctx.beginPath();
+  ctx.arc(BRAND_LOGO_BALL.cx, BRAND_LOGO_BALL.cy, BRAND_LOGO_BALL.r, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
 
   ctx.fillStyle = palette.foreground;
   ctx.font = `700 26px ${FONT_STACK}`;
-  ctx.fillText(truncateCanvasText(ctx, "Golf Simulator Room & Build Blueprint", maxHeaderTextW), 82, 71);
+  ctx.fillText(truncateCanvasText(ctx, "Golf Simulator Room & Build Blueprint", maxHeaderTextW), 124, 71);
 
   // Room dimensions & golfer subtitle (width-guarded)
   const roomSubtitle = [
@@ -1029,7 +1045,7 @@ export async function exportBlueprintShareCard({
 
   ctx.fillStyle = palette.mutedForeground;
   ctx.font = `500 15px ${FONT_STACK}`;
-  ctx.fillText(truncateCanvasText(ctx, roomSubtitle, maxHeaderTextW), 82, 98);
+  ctx.fillText(truncateCanvasText(ctx, roomSubtitle, maxHeaderTextW), 124, 98);
 
   // Draw overall status pill on top-right
   ctx.font = `700 13px ${FONT_STACK}`;

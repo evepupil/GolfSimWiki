@@ -7,6 +7,7 @@ import { ChevronDownIcon, MenuIcon } from "lucide-react";
 import { getAllCategories, getAllProducts } from "@/lib/catalog-data";
 import { CategoryIcon } from "@/components/catalog/category-wireframe-svg";
 import { getCategoryHref } from "@/components/catalog/catalog-links";
+import { BrandLogoMark } from "@/components/shell/brand-logo-mark";
 import { GlobalSearch } from "@/components/shell/global-search";
 import { UnitToggle } from "@/components/shell/unit-toggle";
 import { Button } from "@/components/ui/button";
@@ -51,24 +52,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-full w-full max-w-[1280px] items-center justify-between gap-3 px-5 sm:px-6">
         {/* Brand Logo */}
         <Link href="/" className="flex shrink-0 items-center gap-2.5 rounded-lg py-1">
-          <span
-            className="flex size-8 items-center justify-center rounded-lg bg-brand text-brand-foreground shadow-xs"
-            aria-hidden="true"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="size-4.5"
-            >
-              <path d="M7 20V4" />
-              <path d="M7 4l10 3.5L7 11" fill="currentColor" fillOpacity="0.25" />
-              <ellipse cx="11" cy="20" rx="6" ry="1.8" />
-            </svg>
-          </span>
+          <BrandLogoMark />
           <span className="font-heading text-[22px] leading-7 font-bold tracking-tight text-foreground">
             GolfSimWiki
           </span>

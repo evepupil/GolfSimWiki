@@ -4,9 +4,24 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
-const OUT_PATH = resolve(SCRIPT_DIR, "../apps/site/public/og-default.png");
+const OG_OUT_PATH = resolve(SCRIPT_DIR, "../apps/site/public/og-default.png");
+const BRAND_512_PATH = resolve(SCRIPT_DIR, "../apps/site/public/brand-logo-512.png");
+const APPLE_ICON_PATH = resolve(SCRIPT_DIR, "../apps/site/src/app/apple-icon.png");
 
-const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+const LOGO_G_PATH =
+  "M 46.55 20.07 A 21 21 0 1 0 50.98 34.0 L 34.8 34.0 Q 33.4 34.0 33.4 35.4 L 33.4 39.8 L 42.58 39.8 A 14.3 14.3 0 1 1 41.27 24.20 Z";
+const LOGO_ARC_PATH = "M 19.6 41.6 C 24.8 32.8, 33.0 26.8, 44.3 24.6 L 45.3 28.4 C 35.8 29.6, 27.6 34.2, 19.6 41.6 Z";
+
+function buildSquareLogoSvg(size) {
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${String(size)}" height="${String(size)}" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="14.5" fill="#15803D"/>
+  <path d="${LOGO_G_PATH}" fill="#FFFFFF"/>
+  <path d="${LOGO_ARC_PATH}" fill="#FFFFFF"/>
+  <circle cx="51.6" cy="23.6" r="4.8" fill="#FFFFFF"/>
+</svg>`;
+}
+
+const ogSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
   <defs>
     <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
       <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1E293B" stroke-width="1"/>
@@ -39,12 +54,15 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   </g>
 
   <g transform="translate(76, 108)">
-    <rect x="0" y="0" width="54" height="54" rx="14" fill="#15803D"/>
-    <path d="M18 41 V13" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/>
-    <path d="M18 13 L38 20 L18 28 Z" fill="#FFFFFF" fill-opacity="0.35" stroke="#FFFFFF" stroke-width="2.8" stroke-linejoin="round"/>
-    <ellipse cx="25" cy="41" rx="12" ry="3.2" fill="none" stroke="#FFFFFF" stroke-width="2.5"/>
+    <!-- Unified GolfSimWiki Geometric G Monogram Badge (56x56) -->
+    <g transform="scale(0.875)">
+      <rect x="0" y="0" width="64" height="64" rx="14.5" fill="#15803D"/>
+      <path d="${LOGO_G_PATH}" fill="#FFFFFF"/>
+      <path d="${LOGO_ARC_PATH}" fill="#FFFFFF"/>
+      <circle cx="51.6" cy="23.6" r="4.8" fill="#FFFFFF"/>
+    </g>
 
-    <text x="72" y="38" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.5">GolfSimWiki</text>
+    <text x="74" y="39" fill="#F8FAFC" font-family="Segoe UI, Arial, sans-serif" font-size="34" font-weight="800" letter-spacing="-0.5">GolfSimWiki</text>
 
     <text x="0" y="138" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800">Indoor Golf Hardware</text>
     <text x="0" y="202" fill="#FFFFFF" font-family="Segoe UI, Arial, sans-serif" font-size="52" font-weight="800">Specs &amp; Room Planner</text>
@@ -67,6 +85,20 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" v
   </g>
 </svg>`;
 
-await mkdir(dirname(OUT_PATH), { recursive: true });
-await sharp(Buffer.from(svg)).png({ compressionLevel: 9 }).toFile(OUT_PATH);
-process.stdout.write(`Generated OpenGraph image: ${OUT_PATH}\n`);
+await Promise.all([
+  mkdir(dirname(OG_OUT_PATH), { recursive: true }),
+  mkdir(dirname(BRAND_512_PATH), { recursive: true }),
+  mkdir(dirname(APPLE_ICON_PATH), { recursive: true }),
+]);
+
+await Promise.all([
+  sharp(Buffer.from(ogSvg)).png({ compressionLevel: 9 }).toFile(OG_OUT_PATH),
+  sharp(Buffer.from(buildSquareLogoSvg(512)))
+    .png({ compressionLevel: 9 })
+    .toFile(BRAND_512_PATH),
+  sharp(Buffer.from(buildSquareLogoSvg(180)))
+    .png({ compressionLevel: 9 })
+    .toFile(APPLE_ICON_PATH),
+]);
+
+process.stdout.write(`Generated brand assets:\n- ${OG_OUT_PATH}\n- ${BRAND_512_PATH}\n- ${APPLE_ICON_PATH}\n`);

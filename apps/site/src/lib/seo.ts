@@ -10,6 +10,7 @@ import {
 export const SITE_ORIGIN = "https://golfsimwiki.com";
 export const SITE_NAME = "GolfSimWiki";
 export const DEFAULT_OG_IMAGE_PATH = "/og-default.png";
+export const BRAND_LOGO_PNG_PATH = "/brand-logo-512.png";
 export const DEFAULT_OG_IMAGE_WIDTH = 1200;
 export const DEFAULT_OG_IMAGE_HEIGHT = 630;
 
@@ -152,7 +153,7 @@ export function buildOrganizationJsonLd(): Record<string, unknown> {
     "@type": "Organization",
     name: SITE_NAME,
     url: `${SITE_ORIGIN}/`,
-    logo: toAbsoluteUrl(DEFAULT_OG_IMAGE_PATH),
+    logo: toAbsoluteUrl(BRAND_LOGO_PNG_PATH),
     description:
       "Independent indoor golf simulator specification encyclopedia, 2D garage room planner, and 3-year ownership cost calculator.",
   };
