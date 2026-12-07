@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { findWorkspaceRoot } from "@golfsim/build";
+import { loadProjectEnv } from "./env-loader.js";
 
 export { findWorkspaceRoot };
 
@@ -58,6 +59,7 @@ export interface CliContext {
   readonly workerName: string;
   readonly nowIsoDate: string;
   readonly allowLiveDeploy: boolean;
+  readonly env: Readonly<Record<string, string | undefined>>;
   readonly writeOut: (line: string) => void;
   readonly writeErr: (line: string) => void;
   readonly runSiteBuild?: (projectRoot: string) => Promise<void> | void;
@@ -257,6 +259,8 @@ export function resolveCliContext(args: ParsedCliArgs, ioOptions?: CliIoOptions)
         ? resolve(cwd, ioOptions.siteOutDir)
         : resolve(projectRoot, "apps/site/out");
 
+  const env = loadProjectEnv(projectRoot);
+
   return {
     cwd,
     projectRoot,
@@ -270,7 +274,8 @@ export function resolveCliContext(args: ParsedCliArgs, ioOptions?: CliIoOptions)
     siteUrl: (args.siteUrl ?? ioOptions?.siteUrl ?? siteDefaults.siteUrl).replace(/\/+$/, ""),
     workerName: ioOptions?.workerName ?? siteDefaults.workerName,
     nowIsoDate: ioOptions?.nowIsoDate ?? new Date().toISOString().slice(0, 10),
-    allowLiveDeploy: ioOptions?.allowLiveDeploy === true || process.env["GOLFSIM_ALLOW_DEPLOY"] === "1",
+    allowLiveDeploy: ioOptions?.allowLiveDeploy === true || env["GOLFSIM_ALLOW_DEPLOY"] === "1",
+    env,
     writeOut: (line: string) => {
       stdoutWriter(line.endsWith("\n") ? line : `${line}\n`);
     },

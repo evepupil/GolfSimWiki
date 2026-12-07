@@ -137,12 +137,12 @@ function resolveWranglerBin(): string {
   return join(dirname(pkgJsonPath), "bin", "wrangler.js");
 }
 
-function executeNextStaticBuild(projectRoot: string): void {
+function executeNextStaticBuild(projectRoot: string, projectEnv: Readonly<Record<string, string | undefined>>): void {
   const result = spawnSync("pnpm --filter @golfsim/site run build", {
     cwd: projectRoot,
     stdio: "inherit",
     shell: true,
-    env: { ...process.env, WIKI_RELEASE: "1" },
+    env: { ...projectEnv, WIKI_RELEASE: "1" },
   });
   if (result.status !== 0) {
     throw new Error(`Static site build failed with exit code ${String(result.status ?? 1)}`);
@@ -189,13 +189,13 @@ export async function runDeployCommand(ctx: CliContext, args: ParsedCliArgs): Pr
     await ctx.runSiteBuild(ctx.projectRoot);
   } else if (!args.skipBuild && existsSync(join(ctx.projectRoot, "apps", "site", "package.json"))) {
     ctx.writeOut("[2/4] Building static Next.js site (@golfsim/site)...");
-    executeNextStaticBuild(ctx.projectRoot);
+    executeNextStaticBuild(ctx.projectRoot, ctx.env);
   } else {
     ctx.writeOut("[2/4] Skipping Next.js build step (using existing siteOutDir).");
   }
 
   // 4. 生成 GEO/SEO 开放数据包并执行产物死链与体积体检
-  const rawIndexNowKey = process.env["INDEXNOW_KEY"]?.trim();
+  const rawIndexNowKey = ctx.env["INDEXNOW_KEY"]?.trim();
   const indexNowKey = rawIndexNowKey !== undefined && rawIndexNowKey !== "" ? rawIndexNowKey : undefined;
   const openData = await generateOpenDataAndSeoFiles({
     bundle: exported.bundle,

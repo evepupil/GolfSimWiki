@@ -24,7 +24,7 @@ export async function runPostbuildCommand(ctx: CliContext, args: ParsedCliArgs):
     bundle = exported.bundle;
   }
 
-  const rawIndexNowKey = process.env["INDEXNOW_KEY"]?.trim();
+  const rawIndexNowKey = ctx.env["INDEXNOW_KEY"]?.trim();
   const openData = await generateOpenDataAndSeoFiles({
     bundle,
     siteUrl: ctx.siteUrl,

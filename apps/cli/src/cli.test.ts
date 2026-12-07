@@ -9,6 +9,7 @@ import type { CategoryDefinition } from "@golfsim/catalog";
 import { openCatalogDatabase, type DatabaseStatusSummary } from "@golfsim/storage";
 import { runCli, type CliIoOptions } from "./main.js";
 import { buildDeployWranglerConfig } from "./commands/deploy.js";
+import { loadProjectEnv, parseDotEnvText } from "./env-loader.js";
 
 interface CapturedRun {
   readonly code: number;
@@ -745,5 +746,39 @@ describe("@golfsim/cli end-to-end subcommands", () => {
       preview: true,
     });
     expect(previewConfig.vars?.TURNSTILE_HOSTNAMES).toContain("preview-golfsim-wiki.yeton92479.workers.dev");
+  });
+
+  it("loads root .env and .env.local with shell precedence and wires INDEXNOW_KEY into postbuild", async () => {
+    const parsed = parseDotEnvText(
+      [
+        "# comment line",
+        "INDEXNOW_KEY=abc12345def67890",
+        'export QUOTED_VAL="hello=world"',
+        "SINGLE_VAL='single-quoted' ",
+        "INLINE_COMMENT=token123 # trailing note",
+      ].join("\n"),
+    );
+    expect(parsed).toEqual({
+      INDEXNOW_KEY: "abc12345def67890",
+      QUOTED_VAL: "hello=world",
+      SINGLE_VAL: "single-quoted",
+      INLINE_COMMENT: "token123",
+    });
+
+    await writeFile(join(tempRoot, ".env"), "INDEXNOW_KEY=from-dotenv-123456\nSHARED=from-dotenv\n", "utf8");
+    await writeFile(join(tempRoot, ".env.local"), "SHARED=from-local\n", "utf8");
+
+    const merged = loadProjectEnv(tempRoot, { SHARED: "from-shell" });
+    expect(merged["INDEXNOW_KEY"]).toBe("from-dotenv-123456");
+    expect(merged["SHARED"]).toBe("from-shell");
+
+    const outDir = join(tempRoot, "apps", "site", "out");
+    await mkdir(outDir, { recursive: true });
+    await writeFile(join(outDir, "index.html"), "<!doctype html><html><body>Home</body></html>", "utf8");
+
+    const postRes = await execTestCli(["postbuild"], baseIo);
+    expect(postRes.code).toBe(0);
+    expect(existsSync(join(outDir, "from-dotenv-123456.txt"))).toBe(true);
+    expect(await readFile(join(outDir, "from-dotenv-123456.txt"), "utf8")).toBe("from-dotenv-123456\n");
   });
 });
