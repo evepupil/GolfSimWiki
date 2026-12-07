@@ -1,0 +1,93 @@
+[
+  {
+    "slug": "skytrak-plus-vs-bushnell-launch-pro",
+    "category": "launch-monitor",
+    "productASlug": "skytrak-plus",
+    "productBSlug": "bushnell-launch-pro",
+    "headline": "SkyTrak+ vs. Bushnell Launch Pro: Floor Camera Accuracy & 3-Year Subscription Math"
+  },
+  {
+    "slug": "garmin-approach-r10-vs-rapsodo-mlm2pro",
+    "category": "launch-monitor",
+    "productASlug": "garmin-approach-r10",
+    "productBSlug": "rapsodo-mlm2pro",
+    "headline": "Garmin Approach R10 vs. Rapsodo MLM2PRO: Entry Radar vs. Dual-Camera Spin Tracking"
+  },
+  {
+    "slug": "uneekor-eye-mini-lite-vs-bushnell-launch-pro",
+    "category": "launch-monitor",
+    "productASlug": "uneekor-eye-mini-lite",
+    "productBSlug": "bushnell-launch-pro",
+    "headline": "Uneekor EYE MINI Lite vs. Bushnell Launch Pro: PC-Tethered Value vs. Tour Photometrics"
+  },
+  {
+    "slug": "uneekor-eye-mini-vs-foresight-gc3",
+    "category": "launch-monitor",
+    "productASlug": "uneekor-eye-mini",
+    "productBSlug": "foresight-gc3",
+    "headline": "Uneekor EYE MINI vs. Foresight Sports GC3: Portable Camera Specs & Unlocked Ownership Cost"
+  },
+  {
+    "slug": "square-golf-he-vs-rapsodo-mlm2pro",
+    "category": "launch-monitor",
+    "productASlug": "square-golf-he",
+    "productBSlug": "rapsodo-mlm2pro",
+    "headline": "Square Golf HE vs. Rapsodo MLM2PRO: Tight Indoor Footprint vs. Outdoor Range Use"
+  },
+  {
+    "slug": "flightscope-mevo-plus-vs-skytrak-plus",
+    "category": "launch-monitor",
+    "productASlug": "flightscope-mevo-plus",
+    "productBSlug": "skytrak-plus",
+    "headline": "FlightScope Mevo+ vs. SkyTrak+: Garage Depth Requirements & Zero-Subscription Ownership"
+  },
+  {
+    "slug": "uneekor-eye-xo-vs-protee-vx",
+    "category": "launch-monitor",
+    "productASlug": "uneekor-eye-xo",
+    "productBSlug": "protee-vx",
+    "headline": "Uneekor EYE XO vs. ProTee VX: Overhead Hitting Zone Size, Marked Balls & Annual Fees"
+  },
+  {
+    "slug": "foresight-falcon-vs-trackman-io",
+    "category": "launch-monitor",
+    "productASlug": "foresight-falcon",
+    "productBSlug": "trackman-io",
+    "headline": "Foresight Falcon vs. Trackman iO: Flagship Ceiling-Mounted Launch Monitors Compared"
+  },
+  {
+    "slug": "benq-ah700st-vs-benq-ak700st",
+    "category": "projector",
+    "productASlug": "benq-ah700st",
+    "productBSlug": "benq-ak700st",
+    "headline": "BenQ AH700ST vs. BenQ AK700ST: 1080p vs. 4K UHD Laser Short-Throw Golf Sim Projectors"
+  },
+  {
+    "slug": "benq-tk710sti-vs-optoma-gt2100hdr",
+    "category": "projector",
+    "productASlug": "benq-tk710sti",
+    "productBSlug": "optoma-gt2100hdr",
+    "headline": "BenQ TK710STi vs. Optoma GT2100HDR: Short-Throw Laser Brightness & Shadow-Free Mounting"
+  },
+  {
+    "slug": "sigpro-softy-vs-fiberbuilt-grass-series-hourglass-pro",
+    "category": "mat",
+    "productASlug": "sigpro-softy",
+    "productBSlug": "fiberbuilt-grass-series-hourglass-pro",
+    "headline": "SIGPRO Softy vs. Fiberbuilt Grass Series Hourglass Pro: Joint Cushioning & Ceiling Height Loss"
+  },
+  {
+    "slug": "carls-pro-enclosure-9x12-vs-sig10-enclosure",
+    "category": "enclosure",
+    "productASlug": "carls-pro-enclosure-9x12",
+    "productBSlug": "sig10-enclosure",
+    "headline": "Carl's Place Pro 9x12 vs. SIG10 Enclosure: Frame Footprint, Screen Layers & Bounce-Back"
+  },
+  {
+    "slug": "gspro-vs-e6-connect",
+    "category": "software",
+    "productASlug": "gspro",
+    "productBSlug": "e6-connect",
+    "headline": "GSPro vs. E6 Connect: Course Library, PC GPU Requirements & 3-Year Licensing Cost"
+  }
+]

@@ -1,0 +1,130 @@
+{
+  "id": "enclosure",
+  "name": "Enclosures & Impact Screens",
+  "singularName": "Enclosure",
+  "pluralName": "Enclosures & Impact Screens",
+  "routeSlug": "enclosures",
+  "description": "Freestanding golf simulator enclosures, DIY EMT kits, and retractable impact screens separating total outer frame footprint from viewable image dimensions.",
+  "groups": [
+    {
+      "key": "frame_footprint",
+      "label": "Outer Frame Footprint"
+    },
+    {
+      "key": "screen_surface",
+      "label": "Viewable Screen & Acoustics"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "enclosure_type",
+      "label": "Enclosure Style",
+      "description": "Structural configuration of the impact screen and surrounding ball-containment frame.",
+      "group": "frame_footprint",
+      "type": "enum",
+      "unit": null,
+      "options": ["full_enclosure", "diy_kit", "retractable", "net_screen", "screen_only"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "outer_width_mm",
+      "label": "Outer Frame Width",
+      "description": "Total exterior width including metal framing, corner fittings, and protective foam Valances.",
+      "group": "frame_footprint",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "outer_depth_mm",
+      "label": "Outer Frame Depth",
+      "description": "Front-to-back depth of the side enclosure walls extending toward the hitting area.",
+      "group": "frame_footprint",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "outer_height_mm",
+      "label": "Outer Frame Height",
+      "description": "Total exterior height from floor to top of frame, must clear ceiling joists and garage tracks.",
+      "group": "frame_footprint",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "rear_wall_buffer_mm",
+      "label": "Min Rear Wall Buffer",
+      "description": "Required empty air gap behind the impact screen so high-speed ball deflection never strikes the wall.",
+      "group": "frame_footprint",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "viewable_width_mm",
+      "label": "Viewable Screen Width",
+      "description": "Interior white projection surface width inside the black border flaps.",
+      "group": "screen_surface",
+      "type": "number",
+      "unit": "mm",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "viewable_height_mm",
+      "label": "Viewable Screen Height",
+      "description": "Interior white projection surface height available for projected image fill.",
+      "group": "screen_surface",
+      "type": "number",
+      "unit": "mm",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "aspect_ratio",
+      "label": "Screen Aspect Ratio",
+      "description": "Closest native aspect ratio of the viewable impact screen opening.",
+      "group": "screen_surface",
+      "type": "enum",
+      "unit": null,
+      "options": ["4:3", "16:9", "16:10", "1:1"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "screen_layers",
+      "label": "Fabric Layers",
+      "description": "Number of woven polyester/spacer-mesh impact layers absorbing ball energy.",
+      "group": "screen_surface",
+      "type": "number",
+      "unit": "count",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "noise_rating",
+      "label": "Impact Noise Rating",
+      "description": "Relative acoustic dampening tier when struck by high-ball-speed driver shots.",
+      "group": "screen_surface",
+      "type": "enum",
+      "unit": null,
+      "options": ["quiet", "moderate", "standard"],
+      "filterable": true,
+      "sortable": false
+    }
+  ]
+}

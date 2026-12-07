@@ -1,0 +1,12 @@
+{
+  "siteName": "GolfSimWiki",
+  "siteUrl": "https://golfsimwiki.com",
+  "workerName": "golfsim-wiki",
+  "locale": "en-US",
+  "defaultUnitSystem": "imperial",
+  "brandColors": {
+    "light": "#15803D",
+    "dark": "#22C55E"
+  },
+  "stalePriceThresholdDays": 30
+}

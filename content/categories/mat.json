@@ -1,0 +1,81 @@
+{
+  "id": "mat",
+  "name": "Hitting Mats",
+  "singularName": "Hitting Mat",
+  "pluralName": "Hitting Mats",
+  "routeSlug": "mats",
+  "description": "Full-stance golf simulator hitting mats and divot-action strips with exact total height deductions for ceiling clearance and elbow-protection ratings.",
+  "groups": [
+    {
+      "key": "dimensions_profile",
+      "label": "Dimensions & Height Profile"
+    },
+    {
+      "key": "feel_ergonomics",
+      "label": "Joint Protection & Modularity"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "mat_width_mm",
+      "label": "Mat Width",
+      "description": "Overall width across the golfer's stance and hitting surface.",
+      "group": "dimensions_profile",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "key": "mat_length_mm",
+      "label": "Mat Length",
+      "description": "Overall length along the target line.",
+      "group": "dimensions_profile",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "key": "total_thickness_mm",
+      "label": "Total Mat Thickness",
+      "description": "Combined turf + foam base height subtracted directly from effective room ceiling clearance.",
+      "group": "dimensions_profile",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true
+    },
+    {
+      "key": "joint_protection",
+      "label": "Elbow & Wrist Protection",
+      "description": "Shock-absorption rating on steep iron swings to prevent golfer's elbow and wrist strain.",
+      "group": "feel_ergonomics",
+      "type": "enum",
+      "unit": null,
+      "options": ["high", "medium", "low"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "replaceable_hitting_strip",
+      "label": "Replaceable Hitting Strip",
+      "description": "Uses a modular drop-in hitting insert so worn turf can be swapped without replacing the entire stance mat.",
+      "group": "feel_ergonomics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "stance_ambidextrous",
+      "label": "Ambidextrous Stance Layout",
+      "description": "Symmetric or dual-slot mat layout supporting both right-handed and left-handed golfers without rotating.",
+      "group": "feel_ergonomics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    }
+  ]
+}

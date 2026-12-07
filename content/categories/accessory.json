@@ -1,0 +1,66 @@
+{
+  "id": "accessory",
+  "name": "Garage Space Upgrades & Accessories",
+  "singularName": "Space Upgrade Accessory",
+  "pluralName": "Garage Space Upgrades & Accessories",
+  "routeSlug": "accessories",
+  "description": "Wall-mounted jackshaft garage door openers, high-lift track kits, ceiling baffles, and protective mounts engineered to clear overhead simulator obstructions.",
+  "groups": [
+    {
+      "key": "obstacle_clearance",
+      "label": "Obstacle Resolution & Clearance"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "accessory_kind",
+      "label": "Accessory Type",
+      "description": "Category of structural garage modification or protective simulator hardware.",
+      "group": "obstacle_clearance",
+      "type": "enum",
+      "unit": null,
+      "options": [
+        "jackshaft_opener",
+        "high_lift_track",
+        "ceiling_baffle",
+        "side_netting",
+        "projector_mount",
+        "enclosure_kit"
+      ],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "solves_obstacle",
+      "label": "Solves Room Obstacle",
+      "description": "Primary garage or basement obstruction eliminated or protected by this upgrade.",
+      "group": "obstacle_clearance",
+      "type": "enum",
+      "unit": null,
+      "options": [
+        "overhead_garage_opener",
+        "overhead_opener",
+        "center_garage_opener",
+        "low_beam_or_duct",
+        "low_beam_duct",
+        "side_clearance_squeeze",
+        "ball_ricochet",
+        "side_shank",
+        "floor_mount_hazard"
+      ],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "required_side_clearance_mm",
+      "label": "Required Side Clearance",
+      "description": "Minimum horizontal wall clearance beside the torsion bar or enclosure needed for installation.",
+      "group": "obstacle_clearance",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    }
+  ]
+}

@@ -3,30 +3,13 @@
  * 物理长度统一以整数毫米（mm）存储，重量统一以克（g）存储，金额统一以美元（USD）存储。
  */
 
-export const CATEGORY_IDS = [
-  "launch-monitor",
-  "projector",
-  "enclosure",
-  "mat",
-  "software",
-  "accessory",
-] as const;
+export const CATEGORY_IDS = ["launch-monitor", "projector", "enclosure", "mat", "software", "accessory"] as const;
 
 export type CategoryId = (typeof CATEGORY_IDS)[number];
 
 export type UnitSystem = "imperial" | "metric";
 
-export type CanonicalUnit =
-  | "mm"
-  | "g"
-  | "usd"
-  | "lumens"
-  | "ratio"
-  | "hours"
-  | "year"
-  | "db"
-  | "count"
-  | null;
+export type CanonicalUnit = "mm" | "g" | "usd" | "lumens" | "ratio" | "hours" | "year" | "db" | "count" | null;
 
 /** 缺失参数三分法：官方未公开 / 多处官方说法不一 / 该机型不适用 */
 export type MissingReason = "not_disclosed" | "conflicting" | "not_applicable";

@@ -1,0 +1,62 @@
+{
+  "id": "software",
+  "name": "Simulation Software",
+  "singularName": "Simulation Software",
+  "pluralName": "Simulation Software",
+  "routeSlug": "software",
+  "description": "Golf course simulation software packages with verified annual/lifetime licensing, PC GPU tiers, and off-center aiming offset support.",
+  "groups": [
+    {
+      "key": "system_compatibility",
+      "label": "Platform & Hardware Requirements"
+    },
+    {
+      "key": "gameplay_calibration",
+      "label": "Courses & Bay Calibration"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "supported_platforms",
+      "label": "Supported Platforms",
+      "description": "Operating systems natively supported without unofficial screen mirroring.",
+      "group": "system_compatibility",
+      "type": "multi_enum",
+      "unit": null,
+      "options": ["windows", "windows_pc", "ios", "ipados", "macos", "android"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "min_gpu_tier",
+      "label": "Minimum GPU Tier",
+      "description": "Baseline graphics hardware tier or GPU model required for smooth 1080p/4K course rendering.",
+      "group": "system_compatibility",
+      "type": "text",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "supports_offset_aim",
+      "label": "In-Game Offset Aiming",
+      "description": "Shifts the rendered crosshair/target line to match an off-center hitting strip in narrow garages.",
+      "group": "gameplay_calibration",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "course_count",
+      "label": "Included / Available Courses",
+      "description": "Approximate number of playable 18-hole courses available in the base or community library.",
+      "group": "gameplay_calibration",
+      "type": "number",
+      "unit": "count",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "higher"
+    }
+  ]
+}

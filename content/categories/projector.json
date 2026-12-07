@@ -1,0 +1,130 @@
+{
+  "id": "projector",
+  "name": "Projectors",
+  "singularName": "Projector",
+  "pluralName": "Projectors",
+  "routeSlug": "projectors",
+  "description": "Short-throw and laser golf simulator projectors with verified throw ratio ranges, ANSI/ISO brightness, native aspect ratios, and optical lens shift capabilities.",
+  "groups": [
+    {
+      "key": "optics_throw",
+      "label": "Optics & Throw Geometry"
+    },
+    {
+      "key": "image_brightness",
+      "label": "Resolution & Brightness"
+    },
+    {
+      "key": "alignment_mounting",
+      "label": "Alignment & Mounting"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "throw_ratio_min",
+      "label": "Min Throw Ratio",
+      "description": "Shortest throw distance divided by image width at maximum optical zoom.",
+      "group": "optics_throw",
+      "type": "number",
+      "unit": "ratio",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "throw_ratio_max",
+      "label": "Max Throw Ratio",
+      "description": "Longest throw distance divided by image width at minimum optical zoom (equals min for fixed lenses).",
+      "group": "optics_throw",
+      "type": "number",
+      "unit": "ratio",
+      "filterable": false,
+      "sortable": true
+    },
+    {
+      "key": "brightness_lumens",
+      "label": "Brightness",
+      "description": "Manufacturer-rated ANSI or ISO light output in lumens for ambient garage lighting.",
+      "group": "image_brightness",
+      "type": "number",
+      "unit": "lumens",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "native_resolution",
+      "label": "Native Resolution",
+      "description": "True displayed pixel resolution prior to software scaling.",
+      "group": "image_brightness",
+      "type": "enum",
+      "unit": null,
+      "options": ["4K UHD", "1080p", "WUXGA", "WXGA", "XGA"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "native_aspect_ratio",
+      "label": "Native Aspect Ratio",
+      "description": "Native imaging chip aspect ratio before custom PC display cropping.",
+      "group": "image_brightness",
+      "type": "enum",
+      "unit": null,
+      "options": ["16:9", "16:10", "4:3", "1:1"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "light_source",
+      "label": "Light Source",
+      "description": "Illumination engine governing instant power-on, color stability, and bulb replacement intervals.",
+      "group": "image_brightness",
+      "type": "enum",
+      "unit": null,
+      "options": ["laser", "led", "lamp", "laser_led"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "supports_horizontal_lens_shift",
+      "label": "Horizontal Lens Shift",
+      "description": "Optically shifts the projected image left or right without digital keystone softness when off-center mounted.",
+      "group": "alignment_mounting",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "supports_vertical_lens_shift",
+      "label": "Vertical Lens Shift",
+      "description": "Optically shifts the projected image up or down to accommodate tight ceiling mounts.",
+      "group": "alignment_mounting",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "supports_corner_keystone",
+      "label": "4-Corner Keystone",
+      "description": "Supports independent four-corner geometric warping to square the image onto an impact screen.",
+      "group": "alignment_mounting",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "mount_types",
+      "label": "Supported Mount Positions",
+      "description": "Approved installation orientations for simulator bays.",
+      "group": "alignment_mounting",
+      "type": "multi_enum",
+      "unit": null,
+      "options": ["ceiling", "floor", "shelf", "wall"],
+      "filterable": true,
+      "sortable": false
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+[
+  {
+    "slug": "9ft-low-ceiling-launch-monitors",
+    "title": "Best Launch Monitors for 9-Foot Ceilings",
+    "description": "Photometric and radar launch monitors verified to operate in garages and basements with 9' 0\" (2,743 mm) floor-to-ceiling height.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "min_ceiling_height_mm": 2743
+    }
+  },
+  {
+    "slug": "10ft-narrow-garage-side-launch-monitors",
+    "title": "Side-Mounted Launch Monitors for 10-Foot Narrow Garages",
+    "description": "Floor-side camera launch monitors that fit 10-foot single-car bays and support off-center hitting offset calibration.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "placement": "side_floor",
+      "min_room_width_mm": 3048,
+      "supports_offset_calibration": true
+    }
+  },
+  {
+    "slug": "no-subscription-launch-monitors",
+    "title": "Launch Monitors With Zero Mandatory Annual Hardware Fees",
+    "description": "Golf launch monitors with $0 compulsory annual vendor unlock subscriptions for predictable 3-year ownership cost.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "baseVendorAnnualUsd": 0
+    }
+  },
+  {
+    "slug": "gspro-native-compatible-launch-monitors",
+    "title": "GSPro Native Compatible Launch Monitors",
+    "description": "Launch monitors supporting official direct GSPro integration with transparent vendor tier fee breakdowns.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "compatibleSoftware": "gspro",
+      "supportLevel": "native"
+    }
+  },
+  {
+    "slug": "4k-short-throw-golf-sim-projectors",
+    "title": "4K Short-Throw Projectors for Shadow-Free Golf Simulators",
+    "description": "4K UHD laser projectors with short throw ratios that mount ahead of the golfer's swing plane without casting body shadows.",
+    "category": "projector",
+    "filterPreset": {
+      "native_resolution": "4K UHD",
+      "throw_ratio_min": 0.85,
+      "light_source": "laser"
+    }
+  },
+  {
+    "slug": "elbow-friendly-shock-absorbing-golf-mats",
+    "title": "Elbow-Friendly Shock-Absorbing Golf Hitting Mats",
+    "description": "High-cushion hitting mats with replaceable hitting strips engineered to prevent elbow and wrist pain on steep iron shots.",
+    "category": "mat",
+    "filterPreset": {
+      "joint_protection": "high",
+      "replaceable_hitting_strip": true
+    }
+  },
+  {
+    "slug": "garage-overhead-opener-clearance-solutions",
+    "title": "Jackshaft Openers & Overhead Clearance Upgrades for Garage Simulators",
+    "description": "Side-mounted jackshaft garage door openers and ceiling protection upgrades that eliminate center-rail driver collisions.",
+    "category": "accessory",
+    "filterPreset": {
+      "solves_obstacle": "overhead_garage_opener"
+    }
+  }
+]

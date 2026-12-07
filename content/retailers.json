@@ -1,0 +1,50 @@
+[
+  {
+    "id": "carls-place",
+    "name": "Carl's Place",
+    "domains": ["carlofet.com", "shop.carlofet.com", "www.carlofet.com"],
+    "priority": 1,
+    "affiliateParamName": "aff",
+    "affiliateTag": ""
+  },
+  {
+    "id": "shop-indoor-golf",
+    "name": "Shop Indoor Golf",
+    "domains": ["shopindoorgolf.com", "www.shopindoorgolf.com"],
+    "priority": 2,
+    "affiliateParamName": "aff",
+    "affiliateTag": ""
+  },
+  {
+    "id": "rain-or-shine",
+    "name": "Rain or Shine Golf",
+    "domains": ["rainorshinegolf.com", "www.rainorshinegolf.com"],
+    "priority": 3,
+    "affiliateParamName": "aff",
+    "affiliateTag": ""
+  },
+  {
+    "id": "playbetter",
+    "name": "PlayBetter",
+    "domains": ["playbetter.com", "www.playbetter.com"],
+    "priority": 4,
+    "affiliateParamName": "aff",
+    "affiliateTag": ""
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "domains": ["amazon.com", "www.amazon.com"],
+    "priority": 5,
+    "affiliateParamName": "tag",
+    "affiliateTag": ""
+  },
+  {
+    "id": "official",
+    "name": "Official Store",
+    "domains": [],
+    "priority": 6,
+    "affiliateParamName": "utm_source",
+    "affiliateTag": ""
+  }
+]

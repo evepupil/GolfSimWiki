@@ -1,0 +1,268 @@
+{
+  "id": "launch-monitor",
+  "name": "Launch Monitors",
+  "singularName": "Launch Monitor",
+  "pluralName": "Launch Monitors",
+  "routeSlug": "launch-monitors",
+  "description": "Photometric camera, Doppler radar, and hybrid golf launch monitors with verified minimum room clearances, hitting zone dimensions, and measured vs. calculated metrics.",
+  "groups": [
+    {
+      "key": "tracking_placement",
+      "label": "Tracking & Placement"
+    },
+    {
+      "key": "space_clearances",
+      "label": "Room & Space Clearances"
+    },
+    {
+      "key": "setup_requirements",
+      "label": "Setup & Usability"
+    },
+    {
+      "key": "ball_club_metrics",
+      "label": "Ball & Club Metrics"
+    },
+    {
+      "key": "hardware_power",
+      "label": "Portability & Power"
+    }
+  ],
+  "parameters": [
+    {
+      "key": "tracking_tech",
+      "label": "Tracking Technology",
+      "description": "Primary optical, radar, or hybrid sensor architecture used to capture ball flight and club delivery.",
+      "group": "tracking_placement",
+      "type": "enum",
+      "unit": null,
+      "options": ["photometric", "camera", "radar", "hybrid", "infrared"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "placement",
+      "label": "Unit Placement",
+      "description": "Required mounting or floor position relative to the golf ball at address.",
+      "group": "tracking_placement",
+      "type": "enum",
+      "unit": null,
+      "options": ["behind_ball", "rear_floor", "side_floor", "beside_ball", "overhead"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "min_room_width_mm",
+      "label": "Min Room Width",
+      "description": "Minimum recommended interior room width for full swings and sensor field of view.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "min_room_depth_mm",
+      "label": "Min Room Depth",
+      "description": "Minimum total front-to-back room depth including screen buffer, ball flight, and sensor setback.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "min_ceiling_height_mm",
+      "label": "Min Ceiling Height",
+      "description": "Minimum finished floor-to-ceiling height required by the sensor mount or full swing envelope.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "ball_to_screen_min_mm",
+      "label": "Min Ball-to-Screen Distance",
+      "description": "Shortest ball-flight distance from impact point to the screen or net needed for accurate reads.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "unit_to_ball_min_mm",
+      "label": "Min Unit-to-Ball Distance",
+      "description": "Minimum setback distance from the launch monitor housing to the golf ball.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "hitting_zone_width_mm",
+      "label": "Hitting Zone Width",
+      "description": "Side-to-side width of the active ball-detection box before re-aiming or moving the unit.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "hitting_zone_length_mm",
+      "label": "Hitting Zone Length",
+      "description": "Front-to-back length of the active ball-detection box for tees, irons, and putting.",
+      "group": "space_clearances",
+      "type": "number",
+      "unit": "mm",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "higher"
+    },
+    {
+      "key": "both_hands_seamless",
+      "label": "Seamless Left/Right Play",
+      "description": "Allows right-handed and left-handed golfers to alternate shots without physically moving the unit.",
+      "group": "setup_requirements",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "supports_offset_calibration",
+      "label": "Supports Offset Calibration",
+      "description": "Supports off-center target alignment when the hitting strip is shifted away from the room centerline.",
+      "group": "setup_requirements",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "requires_marked_balls",
+      "label": "Requires Marked Balls",
+      "description": "Requires proprietary patterned balls or metallic dots to measure accurate indoor spin.",
+      "group": "setup_requirements",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "requires_club_stickers",
+      "label": "Requires Club Stickers",
+      "description": "Requires reflective fiducial stickers on the clubface or shaft to unlock club delivery metrics.",
+      "group": "setup_requirements",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "indoor_outdoor",
+      "label": "Indoor / Outdoor Environment",
+      "description": "Rated operating environment under indoor simulator lighting and outdoor sunlight.",
+      "group": "setup_requirements",
+      "type": "enum",
+      "unit": null,
+      "options": ["both", "indoor_only", "outdoor_only"],
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "requires_pc",
+      "label": "Requires Gaming PC",
+      "description": "Requires a Windows PC connection for core operation without standalone mobile or onboard mode.",
+      "group": "setup_requirements",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "measures_putting",
+      "label": "Putting Simulation Support",
+      "description": "Captures low-speed putts directly on the hitting mat for full-round simulator play.",
+      "group": "ball_club_metrics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false
+    },
+    {
+      "key": "spin_rate",
+      "label": "Total Spin Rate",
+      "description": "Whether total backspin/spin RPM is supported and directly measured by hardware sensors or algorithmically estimated.",
+      "group": "ball_club_metrics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false,
+      "supportsMeasurementMethod": true
+    },
+    {
+      "key": "spin_axis",
+      "label": "Spin Axis",
+      "description": "Whether ball spin tilt axis (draw/fade curvature) is supported and directly measured or calculated.",
+      "group": "ball_club_metrics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false,
+      "supportsMeasurementMethod": true
+    },
+    {
+      "key": "club_path",
+      "label": "Club Path",
+      "description": "Whether horizontal in-to-out / out-to-in clubhead path is supported and directly measured or calculated.",
+      "group": "ball_club_metrics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false,
+      "supportsMeasurementMethod": true
+    },
+    {
+      "key": "face_angle",
+      "label": "Clubface Angle",
+      "description": "Whether clubface orientation at impact is supported and directly measured by optical/radar sensors or estimated.",
+      "group": "ball_club_metrics",
+      "type": "boolean",
+      "unit": null,
+      "filterable": true,
+      "sortable": false,
+      "supportsMeasurementMethod": true
+    },
+    {
+      "key": "weight_g",
+      "label": "Unit Weight",
+      "description": "Weight of the standalone launch monitor unit excluding shipping packaging.",
+      "group": "hardware_power",
+      "type": "number",
+      "unit": "g",
+      "filterable": false,
+      "sortable": true,
+      "preferredDirection": "lower"
+    },
+    {
+      "key": "battery_hours",
+      "label": "Battery Life",
+      "description": "Rated cordless operating runtime on a full internal battery charge.",
+      "group": "hardware_power",
+      "type": "number",
+      "unit": "hours",
+      "filterable": true,
+      "sortable": true,
+      "preferredDirection": "higher"
+    }
+  ]
+}
