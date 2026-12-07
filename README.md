@@ -150,4 +150,10 @@ Hardware prices, firmware unlocks, and subscription tiers change frequently in i
 
 [Next.js](https://nextjs.org/) · [React](https://react.dev/) · [TypeScript](https://www.typescriptlang.org/) · [Tailwind CSS](https://tailwindcss.com/) · [Vitest](https://vitest.dev/) · [Cloudflare Workers](https://workers.cloudflare.com/)
 
+---
+
+## License
+
+This project is open-sourced under the [MIT License](./LICENSE).
+
 For methodology, open datasets, and full interactive tools, visit **[GolfSimWiki.com](https://golfsimwiki.com)**.
