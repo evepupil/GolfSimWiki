@@ -6,6 +6,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "test": "vitest run"
+  },
   "dependencies": {
     "@golfsim/catalog": "workspace:*",
     "better-sqlite3": "13.0.3",

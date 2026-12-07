@@ -6,9 +6,7 @@ node_modules/
 .next/
 out/
 dist/
-build/
-!packages/build/
-!packages/build/**
+/build/
 next-env.d.ts
 
 # Testing & Coverage
