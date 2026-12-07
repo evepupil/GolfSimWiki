@@ -1,0 +1,328 @@
+[
+  {
+    "slug": "liftmaster-98022-jackshaft-opener",
+    "category": "accessory",
+    "brandSlug": "liftmaster",
+    "brandName": "LiftMaster",
+    "modelName": "Elite Series 98022 Wall-Mount Jackshaft Garage Door Opener",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 949,
+    "msrpSource": {
+      "url": "https://www.liftmaster.com/elite-series-dc-battery-backup-wall-mount-wi-fi-garage-door-opener/p/98022",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "LiftMaster 98022 Elite Series Wall-Mount Wi-Fi Garage Door Opener $949.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Eliminates center-ceiling garage trolley rails by mounting directly onto the side torsion bar (requires 8 in / 203 mm side wall clearance), freeing full driver swing height.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "accessory_kind": {
+        "status": "present",
+        "value": "jackshaft_opener",
+        "rawText": "Direct-drive wall-mounted jackshaft garage door opener",
+        "source": {
+          "url": "https://www.liftmaster.com/elite-series-dc-battery-backup-wall-mount-wi-fi-garage-door-opener/p/98022",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Space-saving wall-mount design frees up ceiling space for overhead storage or golf simulators."
+        }
+      },
+      "solves_obstacle": {
+        "status": "present",
+        "value": "center_garage_opener",
+        "rawText": "Replaces center-hung ceiling motor and T-rail",
+        "source": {
+          "url": "https://www.liftmaster.com/elite-series-dc-battery-backup-wall-mount-wi-fi-garage-door-opener/p/98022",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mounts alongside the garage door opening to clear overhead ceiling rails."
+        }
+      },
+      "required_side_clearance_mm": {
+        "status": "present",
+        "value": 203,
+        "rawText": "8 in minimum side clearance from torsion bar end to wall",
+        "source": {
+          "url": "https://www.liftmaster.com/elite-series-dc-battery-backup-wall-mount-wi-fi-garage-door-opener/p/98022",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Requires minimum 8 inches of side clearance beside torsion bar and 3 inches above torsion bar center."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.liftmaster.com/elite-series-dc-battery-backup-wall-mount-wi-fi-garage-door-opener/p/98022",
+        "label": "LiftMaster Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "amazon",
+        "url": "https://www.amazon.com/dp/B0C29V3B4H",
+        "label": "Amazon",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "chamberlain-rjo101-wall-mount-opener",
+    "category": "accessory",
+    "brandSlug": "chamberlain",
+    "brandName": "Chamberlain",
+    "modelName": "RJO101 Ultra-Quiet Wall-Mount Garage Door Opener",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 549.99,
+    "msrpSource": {
+      "url": "https://www.chamberlain.com/wall-mount-ultra-quiet-garage-door-opener-with-battery-backup/p/RJO101MC",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Chamberlain RJO101 Wall-Mount Garage Door Opener $549.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "DIY-friendly retail jackshaft garage door opener clearing overhead center rails for driver swings and ceiling-mounted launch monitors (requires 8 in / 203 mm side clearance).",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "accessory_kind": {
+        "status": "present",
+        "value": "jackshaft_opener",
+        "rawText": "DIY wall-mounted jackshaft torsion-drive opener",
+        "source": {
+          "url": "https://www.chamberlain.com/wall-mount-ultra-quiet-garage-door-opener-with-battery-backup/p/RJO101MC",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Wall-mount design eliminates overhead rail to maximize ceiling clearance."
+        }
+      },
+      "solves_obstacle": {
+        "status": "present",
+        "value": "center_garage_opener",
+        "rawText": "Clears center-hung overhead garage door opener and rail",
+        "source": {
+          "url": "https://www.chamberlain.com/wall-mount-ultra-quiet-garage-door-opener-with-battery-backup/p/RJO101MC",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Frees up ceiling space by mounting on the wall beside the garage door."
+        }
+      },
+      "required_side_clearance_mm": {
+        "status": "present",
+        "value": 203,
+        "rawText": "8 in minimum side clearance",
+        "source": {
+          "url": "https://www.chamberlain.com/wall-mount-ultra-quiet-garage-door-opener-with-battery-backup/p/RJO101MC",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum 8 inches of side room required from torsion bar to adjacent wall."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.chamberlain.com/wall-mount-ultra-quiet-garage-door-opener-with-battery-backup/p/RJO101MC",
+        "label": "Chamberlain Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "amazon",
+        "url": "https://www.amazon.com/dp/B0C7W3K1F9",
+        "label": "Amazon",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-ceiling-safety-foam-baffles",
+    "category": "accessory",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Carl's Safety Baffles (Ceiling Sky-Shot Protection)",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 42.5,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's Safety Baffles $42.50"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Hanging fabric-and-foam ceiling baffles inside the simulator canopy that knock down high 60-degree wedge shots and shield overhead crossbars or low beams from ricochets.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "accessory_kind": {
+        "status": "present",
+        "value": "ceiling_baffle",
+        "rawText": "Hanging enclosure ceiling safety baffle strips",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Safety Baffles hang from the enclosure ceiling to absorb high wedge shots and prevent frame ricochets."
+        }
+      },
+      "solves_obstacle": {
+        "status": "present",
+        "value": "low_beam_duct",
+        "rawText": "Protects overhead crossbars, beams, and HVAC ducts from high wedge ricochets",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Knocks down high-launch shots before striking top framing or overhead ceiling obstacles."
+        }
+      },
+      "required_side_clearance_mm": {
+        "status": "missing",
+        "reason": "not_applicable",
+        "note": "Attaches inside top enclosure canopy with zero side wall clearance requirement"
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "floor-projector-armour-enclosure",
+    "category": "accessory",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Floor Mounted Projector Enclosure Shield",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 299.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/accessories/golf-simulator-projectors",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's Floor Mounted Projector Enclosure $299.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Turf-topped aluminum and polycarbonate protective floor shield allowing short-throw projectors to sit safely on the floor when ceiling beams or garage tracks block overhead mounts.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "accessory_kind": {
+        "status": "present",
+        "value": "projector_mount",
+        "rawText": "Protective turf-topped floor projector shield enclosure",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-simulator-projectors",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Heavy-duty aluminum and polycarbonate floor-mounted projector housing with turf top"
+        }
+      },
+      "solves_obstacle": {
+        "status": "present",
+        "value": "floor_mount_hazard",
+        "rawText": "Protects floor-placed short-throw projectors from low worm-burner shots and screen rebound",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-simulator-projectors",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Shields floor-mounted short-throw projectors when ceiling mounting is blocked."
+        }
+      },
+      "required_side_clearance_mm": {
+        "status": "missing",
+        "reason": "not_applicable",
+        "note": "Rests on floor ahead of or offset from hitting strip"
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-simulator-projectors",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/collections/projectors",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-side-net-extensions",
+    "category": "accessory",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Carl's Net Wall Extensions (Pair)",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 139.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's Net Wall Extensions (Pair) $139.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Weighted-base triangular side shank nets extending outward from 5-foot enclosures to protect garage windows, side doors, and drywall during off-center narrow-bay hitting.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "accessory_kind": {
+        "status": "present",
+        "value": "side_netting",
+        "rawText": "Hook-and-loop side shank net extensions with sandbag base sleeves",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Net Wall Extensions attach to enclosure sides to catch errant shanked shots."
+        }
+      },
+      "solves_obstacle": {
+        "status": "present",
+        "value": "side_shank",
+        "rawText": "Catches wide hosel shanks in narrow or offset hitting setups",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Protects adjacent walls, windows, and parked vehicles from errant wide shots."
+        }
+      },
+      "required_side_clearance_mm": {
+        "status": "missing",
+        "reason": "not_applicable",
+        "note": "Flexible netting drapes straight down or angles outward along enclosure sides"
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/enclosure-accessories",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/golf-nets",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  }
+]

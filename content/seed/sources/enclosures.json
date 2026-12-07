@@ -1,0 +1,1436 @@
+[
+  {
+    "slug": "carls-diy-c-series-8x8",
+    "category": "enclosure",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "DIY C-Series Golf Simulator Enclosure (8x8)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 999.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's DIY Golf Simulator Enclosure Kit (8x8) Starting at $999.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Compact 1:1 square DIY enclosure for tight single-car garages; outer 1-inch EMT frame spans 100 x 100 in (8'4\") around an 86 x 86 in viewable screen.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "diy_kit",
+        "rawText": "DIY 1-inch EMT conduit frame + black nylon surround + Premium impact screen",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DIY Golf Simulator Enclosure Kit with 1-inch EMT framing connectors"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "100.0 in (8 ft 4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x8 Actual Outer Frame Dimensions: 100\" W x 100\" H"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (~5 ft standard canopy depth)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Standard 5-foot enclosure depth"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "100.0 in (8 ft 4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x8 Actual Outer Frame Dimensions: 100\" W x 100\" H"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in minimum rear wall air buffer",
+        "source": {
+          "url": "https://www.carlofet.com/blog/how-much-space-do-you-need-for-an-indoor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 12 to 16 inches behind the impact screen so deflected shots never strike the back wall."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 2184,
+        "rawText": "86.0 in (7 ft 2 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x8 Viewable Screen Dimensions: 86\" W x 86\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2184,
+        "rawText": "86.0 in (7 ft 2 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x8 Viewable Screen Dimensions: 86\" W x 86\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "1:1",
+        "rawText": "1:1 Square",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 1:1"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer heavy-duty triple-layer Premium impact screen option",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carl's Premium Impact Screen: triple-layer heavy-duty polyester with sound-dampening spacer core."
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Sound-dampening 3-layer weave",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer construction significantly reduces ball impact noise and bounce-back."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-diy-c-series-8x10-5",
+    "category": "enclosure",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "DIY C-Series Golf Simulator Enclosure (8x10.5)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 1149.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's DIY Golf Simulator Enclosure Kit (8x10.5) $1,149.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Best-selling 4:3 DIY enclosure for 11–12 ft wide rooms with low 8.5–9 ft ceilings; outer frame measures 130.3\" W x 100.0\" H around a 116.3\" x 87.2\" viewable screen.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "diy_kit",
+        "rawText": "DIY 1-inch EMT frame enclosure kit",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DIY Golf Simulator Enclosure Kit (8x10.5)"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3310,
+        "rawText": "130.3 in (10 ft 10.3 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x10.5 Actual Outer Frame Dimensions: 130.3\" W x 100.0\" H"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Standard 5-foot enclosure depth"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "100.0 in (8 ft 4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x10.5 Actual Outer Frame Dimensions: 130.3\" W x 100.0\" H"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in minimum rear wall buffer",
+        "source": {
+          "url": "https://www.carlofet.com/blog/how-much-space-do-you-need-for-an-indoor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 12 inches behind the impact screen."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 2954,
+        "rawText": "116.3 in",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x10.5 Viewable Screen Dimensions: 116.3\" W x 87.2\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2215,
+        "rawText": "87.2 in",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8x10.5 Viewable Screen Dimensions: 116.3\" W x 87.2\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer Premium impact screen",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer heavy-duty Premium impact screen."
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Quiet 3-layer acoustic dampening",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer construction dampens ball strike sound."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-diy-c-series-9x12",
+    "category": "enclosure",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "DIY C-Series Golf Simulator Enclosure (9x12)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 1299.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's DIY Golf Simulator Enclosure Kit (9x12) $1,299.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Full-size 4:3 DIY enclosure requiring at least 9'6\" ceilings and 12'6\" width due to its 146.3\" W x 112.0\" H (12'2\" x 9'4\") outer metal frame footprint.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "diy_kit",
+        "rawText": "DIY 1-inch EMT frame enclosure kit",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DIY Golf Simulator Enclosure Kit (9x12)"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3716,
+        "rawText": "146.3 in (12 ft 2.3 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Actual Outer Frame Dimensions: 146.3\" W x 112.0\" H"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Standard 5-foot enclosure depth"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2845,
+        "rawText": "112.0 in (9 ft 4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Actual Outer Frame Dimensions: 146.3\" W x 112.0\" H"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in minimum rear wall buffer",
+        "source": {
+          "url": "https://www.carlofet.com/blog/how-much-space-do-you-need-for-an-indoor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 12 inches behind the impact screen."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 3360,
+        "rawText": "132.3 in (11 ft 0.3 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Viewable Screen Dimensions: 132.3\" W x 99.2\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2520,
+        "rawText": "99.2 in (8 ft 3.2 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Viewable Screen Dimensions: 132.3\" W x 99.2\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer Premium impact screen",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer heavy-duty Premium impact screen."
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Quiet 3-layer weave",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-impact-screens",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer construction dampens ball strike sound."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/diy-golf-simulator-enclosure",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-pro-enclosure-9x12",
+    "category": "enclosure",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Pro Golf Simulator Enclosure (9x12)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 3699.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's Pro Golf Simulator Enclosure Kit (9x12) $3,699.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Commercial-grade 2-inch EMT frame enclosure supporting overhead projector/launch-monitor mounting; outer frame spans 148.4\" W x 114.0\" H (12'4.4\" x 9'6\").",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "full_enclosure",
+        "rawText": "Commercial 2-inch EMT steel frame with BlackStop light-blocking surround",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Heavy-duty 2-inch EMT framing with BlackStop fabric"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3769,
+        "rawText": "148.4 in (12 ft 4.4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Pro Actual Outer Frame Dimensions: 148.4\" W x 114.0\" H"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft standard; 8 ft, 10 ft, 15 ft available)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Depth options: 5', 8', 10', or 15'"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2896,
+        "rawText": "114.0 in (9 ft 6 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Pro Actual Outer Frame Dimensions: 148.4\" W x 114.0\" H"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in minimum rear wall buffer",
+        "source": {
+          "url": "https://www.carlofet.com/blog/how-much-space-do-you-need-for-an-indoor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 12 inches behind the impact screen."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 3414,
+        "rawText": "134.4 in (11 ft 2.4 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Pro Viewable Screen Dimensions: 134.4\" W x 100.8\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2560,
+        "rawText": "100.8 in (8 ft 4.8 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "9x12 Pro Viewable Screen Dimensions: 134.4\" W x 100.8\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3 (168.0\" diagonal)"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer Premium impact screen standard",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes Carl's triple-layer Premium Impact Screen"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Quiet triple-layer screen + heavy BlackStop acoustic surround",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer impact fabric and heavy-duty surround minimize sound and light bleed."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-pro-enclosure-9x16",
+    "category": "enclosure",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Pro Golf Simulator Enclosure (9x16 Widescreen)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 4299.95,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's Pro Widescreen 16:9 Golf Simulator Enclosure Kit $4,299.95"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Native 16:9 widescreen double-car garage Pro enclosure with 2-inch steel frame; outer width reaches 194.0 in (16'2\") around a 180.0 x 101.3 in 4K viewable canvas.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "full_enclosure",
+        "rawText": "Commercial 2-inch EMT widescreen 16:9 full enclosure",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Pro Widescreen 16:9 Golf Simulator Enclosure"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 4928,
+        "rawText": "194.0 in (16 ft 2 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Outer frame adds 14 inches to viewable width (194\" outer width)"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft standard; up to 15 ft deep)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Standard 5-foot depth (8', 10', 15' options)"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2908,
+        "rawText": "114.5 in (9 ft 6.5 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Outer frame height ~114.5\" for 9x16 widescreen configuration"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in minimum rear wall buffer",
+        "source": {
+          "url": "https://www.carlofet.com/blog/how-much-space-do-you-need-for-an-indoor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 12 inches behind the impact screen."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 4572,
+        "rawText": "180.0 in (15 ft 0 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "16:9 Viewable Screen: 180\" W x 101.25\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2572,
+        "rawText": "101.25 in (8 ft 5.25 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "16:9 Viewable Screen: 180\" W x 101.25\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "16:9",
+        "rawText": "16:9 native widescreen",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 16:9"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer Premium impact screen",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer Carl's Premium Impact Screen"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Quiet 3-layer weave",
+        "source": {
+          "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Triple-layer construction dampens impact noise."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/golf-simulators/golf-enclosures-and-impact-screens/pro-golf-simulator-enclosure",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sig8-enclosure",
+    "category": "enclosure",
+    "brandSlug": "shop-indoor-golf",
+    "brandName": "Shop Indoor Golf",
+    "modelName": "SIG8 Golf Simulator Enclosure",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 1799.99,
+    "msrpSource": {
+      "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SIG8 Golf Simulator Enclosure $1,799.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Turnkey 1:1 square enclosure with powder-coated steel pipes included, 8'4\" W x 8'4\" H x 5'0\" D outer frame, and quiet 3-layer SIGPRO Premium impact screen.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "full_enclosure",
+        "rawText": "Complete freestanding pipe-and-surround enclosure with SIGPRO Premium screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes color-coded steel pipes, surround, protective foam padding, and SIGPRO Premium Screen"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "8 ft 4 in (100 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG8 Enclosure Dimensions: 8'4\" W x 8'4\" H x 5' D"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft 0 in (60 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG8 Enclosure Dimensions: 8'4\" W x 8'4\" H x 5' D"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "8 ft 4 in (100 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG8 Enclosure Dimensions: 8'4\" W x 8'4\" H x 5' D"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in recommended rear wall clearance",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Leave 12 inches of clearance behind the screen from any rigid wall."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 2311,
+        "rawText": "7 ft 7 in (91 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Screen Dimensions: 7'7\" W x 7'7\" H (128\" diagonal)"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2311,
+        "rawText": "7 ft 7 in (91 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Screen Dimensions: 7'7\" W x 7'7\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "1:1",
+        "rawText": "1:1 Square",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 1:1"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer SIGPRO Premium spacer-mesh impact screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIGPRO Premium 3-layer impact screen tested to 250 mph ball speed."
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Independent test-verified quietest 3-layer screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Reduced sound dB and minimal bounce-back."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/sig8-golf-simulator-enclosure",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sig10-enclosure",
+    "category": "enclosure",
+    "brandSlug": "shop-indoor-golf",
+    "brandName": "Shop Indoor Golf",
+    "modelName": "SIG10 Golf Simulator Enclosure",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 1999.99,
+    "msrpSource": {
+      "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SIG10 Golf Simulator Enclosure $1,999.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Flagship low-ceiling 4:3 complete enclosure fitting under 8'6\"–9' ceilings; outer frame is 10'10\" W x 8'4\" H x 5'0\" D with a 10'1\" x 7'7\" viewable screen.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "full_enclosure",
+        "rawText": "Complete freestanding enclosure with steel framing and SIGPRO Premium screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Complete SIG10 Enclosure with steel frame, vinyl surround, and SIGPRO Premium impact screen"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3302,
+        "rawText": "10 ft 10 in (130 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG10 Dimensions: 10'10\" W x 8'4\" H x 5' D"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft 0 in (60 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG10 Dimensions: 10'10\" W x 8'4\" H x 5' D"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2540,
+        "rawText": "8 ft 4 in (100 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG10 Dimensions: 10'10\" W x 8'4\" H x 5' D"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in recommended rear wall buffer",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow 12 inches behind the enclosure back edge for screen deflection."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 3073,
+        "rawText": "10 ft 1 in (121 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable Screen Area: 10'1\" W x 7'7\" H (151\" diagonal)"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2311,
+        "rawText": "7 ft 7 in (91 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable Screen Area: 10'1\" W x 7'7\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer SIGPRO Premium impact screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "3-layer heavy-knit polyester with spacer mesh core"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Low-dB quiet triple-layer screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Engineered for quiet indoor impact and low bounce-back."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/sig10-golf-simulator-enclosure",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sig12-enclosure",
+    "category": "enclosure",
+    "brandSlug": "shop-indoor-golf",
+    "brandName": "Shop Indoor Golf",
+    "modelName": "SIG12 Golf Simulator Enclosure",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 2499.99,
+    "msrpSource": {
+      "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SIG12 Golf Simulator Enclosure $2,499.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Large 12'2\" W x 9'4\" H x 5'0\" D turnkey 4:3 simulator enclosure delivering a massive 11'5\" x 8'7\" (171-inch diagonal) viewable projection image.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "full_enclosure",
+        "rawText": "Complete freestanding steel-frame enclosure with SIGPRO Premium screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Complete SIG12 Golf Simulator Enclosure with steel framing and SIGPRO Premium Screen"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3708,
+        "rawText": "12 ft 2 in (146 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG12 Dimensions: 12'2\" W x 9'4\" H x 5' D"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft 0 in (60 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG12 Dimensions: 12'2\" W x 9'4\" H x 5' D"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2845,
+        "rawText": "9 ft 4 in (112 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIG12 Dimensions: 12'2\" W x 9'4\" H x 5' D"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in recommended rear wall buffer",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow 12 inches behind the screen for impact deflection."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 3480,
+        "rawText": "11 ft 5 in (137 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable Screen Area: 11'5\" W x 8'7\" H (171\" diagonal)"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2616,
+        "rawText": "8 ft 7 in (103 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable Screen Area: 11'5\" W x 8'7\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3 (supports 16:10 fill)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3 / 16:10 compatible"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 3,
+        "rawText": "3-layer SIGPRO Premium impact screen",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SIGPRO Premium 3-layer impact screen"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "quiet",
+        "rawText": "Quiet 3-layer impact weave",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimizes strike noise and ball rebound."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/sig12-golf-simulator-enclosure",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sportscreen-vanish-10",
+    "category": "enclosure",
+    "brandSlug": "sportscreen",
+    "brandName": "The SportScreen",
+    "modelName": "Vanish 11 Retractable Golf Studio (10 ft Screen)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 2799.99,
+    "msrpSource": {
+      "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SportScreen Vanish 11 Retractable Golf Enclosure Starting at $2,799.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Roll-up retractable garage simulator enclosure allowing cars to park when stowed; bracket-to-bracket outer width is 128.5 in around a 120 x 90 in (10' x 7.5') 4:3 screen.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "retractable",
+        "rawText": "Hand-crank or motorized retractable roll-up enclosure",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Retractable multi-use garage golf simulator studio"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 3264,
+        "rawText": "128.5 in bracket-to-bracket (10 ft 8.5 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Overall bracket-to-bracket width: 128.5 inches"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft side curtain depth)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5-foot side barrier depth when deployed"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2743,
+        "rawText": "108 in mounting height (9 ft 0 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Adjustable roll drop up to 9 ft ceiling mounting height"
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 406,
+        "rawText": "16 in minimum rear clearance behind un-tensioned roller screen",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mount roller at least 16 inches ahead of solid walls or garage doors."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 3048,
+        "rawText": "120 in (10 ft 0 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable Impact Screen Width: 120\" (10 ft)"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2286,
+        "rawText": "90 in (7 ft 6 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4:3 Projectable Screen Area: 120\" W x 90\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "4:3",
+        "rawText": "4:3",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 4:3"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 2,
+        "rawText": "Dual-layer impact screen + backing SportScreen mesh",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "White impact projection screen backed by heavy-duty black SportScreen ballistic mesh"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "moderate",
+        "rawText": "Free-hanging weighted bottom bar absorbs energy with moderate sound",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weighted bottom hem absorbs high-speed golf shots with ultra-low bounce-back."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+        "label": "The SportScreen Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "playbetter",
+        "url": "https://www.playbetter.com/products/the-sportscreen-vanish-11-retractable-golf-simulator-enclosure",
+        "label": "PlayBetter",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/simulator-screens-enclosures",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sportscreen-vanish-16",
+    "category": "enclosure",
+    "brandSlug": "sportscreen",
+    "brandName": "The SportScreen",
+    "modelName": "Vanish 16 Retractable Widescreen Golf Studio",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 3599.99,
+    "msrpSource": {
+      "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SportScreen Vanish 16 Retractable Golf Studio Starting at $3,599.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Full two-car-garage 16:9 retractable simulator enclosure rolling up to the ceiling in seconds; spans 191.5 in outer bracket width with a 180 x 101 in widescreen image.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "enclosure_type": {
+        "status": "present",
+        "value": "retractable",
+        "rawText": "Hand-crank or remote motorized retractable 16:9 studio",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Vanish 16 / 16H retractable widescreen golf simulator studio"
+        }
+      },
+      "outer_width_mm": {
+        "status": "present",
+        "value": 4864,
+        "rawText": "191.5 in bracket-to-bracket (15 ft 11.5 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Vanish 16 Overall Bracket Width: 191.5 inches"
+        }
+      },
+      "outer_depth_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "60 in (5 ft side curtain depth)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5-foot side curtain depth"
+        }
+      },
+      "outer_height_mm": {
+        "status": "present",
+        "value": 2896,
+        "rawText": "114 in enclosure frame height (9 ft 6 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Enclosure structure height: 112\" to 114\""
+        }
+      },
+      "rear_wall_buffer_mm": {
+        "status": "present",
+        "value": 406,
+        "rawText": "16 in minimum rear clearance",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mount at least 16 inches clear of rear walls or garage door tracks."
+        }
+      },
+      "viewable_width_mm": {
+        "status": "present",
+        "value": 4572,
+        "rawText": "180 in (15 ft 0 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable 16:9 Widescreen Width: 180\" x 101\" H"
+        }
+      },
+      "viewable_height_mm": {
+        "status": "present",
+        "value": 2565,
+        "rawText": "101 in (8 ft 5 in)",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Viewable 16:9 Widescreen Width: 180\" x 101\" H"
+        }
+      },
+      "aspect_ratio": {
+        "status": "present",
+        "value": "16:9",
+        "rawText": "16:9 Widescreen",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Aspect Ratio: 16:9"
+        }
+      },
+      "screen_layers": {
+        "status": "present",
+        "value": 2,
+        "rawText": "Dual-layer impact projection screen + ballistic SportScreen mesh",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Impact screen + backing ballistic mesh"
+        }
+      },
+      "noise_rating": {
+        "status": "present",
+        "value": "moderate",
+        "rawText": "Moderate free-hanging impact sound with low rebound",
+        "source": {
+          "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Free-hanging weighted design minimizes bounce-back."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://thesportscreen.com/products/vanish-series-golf-studio",
+        "label": "The SportScreen Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "playbetter",
+        "url": "https://www.playbetter.com/products/the-sportscreen-vanish-16-retractable-golf-simulator-enclosure",
+        "label": "PlayBetter",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/simulator-screens-enclosures",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  }
+]

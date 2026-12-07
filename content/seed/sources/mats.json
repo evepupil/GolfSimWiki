@@ -1,0 +1,711 @@
+[
+  {
+    "slug": "sigpro-softy",
+    "category": "mat",
+    "brandSlug": "shop-indoor-golf",
+    "brandName": "Shop Indoor Golf",
+    "modelName": "SIGPRO Softy 4' x 7' Golf Mat",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 999.99,
+    "msrpSource": {
+      "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SIGPRO Softy 4' x 7' Golf Mat $999.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Community-favorite elbow-saving hitting mat with replaceable air-chamber Softy hitting strip; 2.375 in (60 mm) thickness must be deducted from low-ceiling clearance.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 4' W x 7' L x 2 3/8\" H"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 2134,
+        "rawText": "7 ft (84 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 4' W x 7' L x 2 3/8\" H"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 60,
+        "rawText": "2 3/8 in (60 mm)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Height / Thickness: 2 3/8 inches"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "high",
+        "rawText": "Compressed foam + relief-cut air-release chamber protects wrists and elbows",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Engineered to absorb club impact and eliminate elbow and wrist joint pain while penalizing fat shots realistically."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": true,
+        "rawText": "Replaceable 28\" x 12\" SIGPRO Softy Hitting Strip insert",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes replaceable SIGPRO Softy Hitting Strip"
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": false,
+        "rawText": "4' x 7' single-sided hitting slot (4' x 10' required for dual-sided ambidextrous layout)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 7' single hitting zone (rotate 180° for opposite hand, or choose 4' x 10' for dual RH/LH)"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/sigpro-softy-4x7-golf-mat",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "sigpro-softy-lite",
+    "category": "mat",
+    "brandSlug": "shop-indoor-golf",
+    "brandName": "Shop Indoor Golf",
+    "modelName": "SIGPRO Softy Lite 4' x 7' Golf Mat",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 799.99,
+    "msrpSource": {
+      "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SIGPRO Softy Lite 4' x 7' Golf Mat $799.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Lower-profile ~44 mm hitting mat designed specifically to save precious ceiling height in 8'6\"–9'0\" garages while keeping a replaceable cushioned hitting strip.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 4' W x 7' L"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 2134,
+        "rawText": "7 ft (84 in)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 4' W x 7' L"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 44,
+        "rawText": "1.75 in (~44 mm low-profile build)",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Thinner low-profile height saves ceiling clearance compared to the 2-3/8\" original Softy."
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "medium",
+        "rawText": "Balanced foam shock absorption in a slimmer low-ceiling profile",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Soft Teeline turf over cushioned foam insert reduces joint shock in low-ceiling rooms."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": true,
+        "rawText": "Replaceable Softy Lite hitting strip",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Modular replaceable Softy Lite hitting strip"
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": false,
+        "rawText": "4' x 7' single hitting position",
+        "source": {
+          "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 7' single-hitting stance mat"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/sigpro-softy-lite-4x7-golf-mat",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "fiberbuilt-grass-series-hourglass-pro",
+    "category": "mat",
+    "brandSlug": "fiberbuilt",
+    "brandName": "Fiberbuilt Golf",
+    "modelName": "Grass Series Hourglass Pro Studio Mat (4' x 6')",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 1249,
+    "msrpSource": {
+      "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Fiberbuilt Grass Series Hourglass Pro Studio Mat $1,249.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "300,000-shot injury-prevention bristle hitting strip paired with a modular 2-inch (51 mm) rubber base for maximum elbow and wrist joint protection.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Footprint: 4' D x 6' W (Double-Hitting) / 5' x 4'"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 1829,
+        "rawText": "6 ft (72 in)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "6' x 4' Hourglass Pro Mat System"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 51,
+        "rawText": "2.0 in (51 mm)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Total Height: 2 inches"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "high",
+        "rawText": "Fiberbuilt Grass bristle fibers part smoothly under clubhead with near-zero joint shock",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Fiberbuilt Grass bristle construction prevents wrist, elbow, and shoulder injuries with a 300,000-shot guarantee."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": true,
+        "rawText": "Modular 1' x 3' Fiberbuilt Grass 3-panel hitting strip",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Modular replaceable 3-panel Fiberbuilt Grass hitting strip"
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": true,
+        "rawText": "6' x 4' double-hitting layout accommodates right- and left-handed golfers",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Available in single-hitting and symmetric double-hitting RH/LH configurations."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://fiberbuiltgolf.com/products/hourglass-pro-studio-mat-kit-double-hitting",
+        "label": "Fiberbuilt Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/golf-mats",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "fiberbuilt-player-preferred",
+    "category": "mat",
+    "brandSlug": "fiberbuilt",
+    "brandName": "Fiberbuilt Golf",
+    "modelName": "Player Preferred Studio Golf Mat (4' x 8')",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 1599,
+    "msrpSource": {
+      "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Player Preferred Series Studio Golf Mat - Single-Hitting - 8'x4' $1,599.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Tour-calibrated Pure Impact turf mat engineered for photometric launch monitor accuracy (authentic spin & launch numbers) with vibration-damping elastomer base.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 8' W x 4' D"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft (96 in)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 8' W x 4' D"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 44,
+        "rawText": "1.75 in (44 mm)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Total Height: 1.75 inches"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "high",
+        "rawText": "Pure Impact Turf with specialized vibration-absorption layer",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Pure Impact Turf with vibration absorption layer delivers real-fairway launch metrics without joint strain."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": true,
+        "rawText": "Replaceable Pure Impact hitting zone panel",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Modular replaceable Pure Impact hitting zone"
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": false,
+        "rawText": "8' x 4' single-hitting layout (10' x 4' center-hitting required for ambidextrous)",
+        "source": {
+          "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8'x4' Single-Hitting configuration (10'x4' Center-Hitting available separately)"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://fiberbuiltgolf.com/products/player-preferred-series-studio-golf-mat-single-hitting-8x4",
+        "label": "Fiberbuilt Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/golf-mats",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-hotshot-hitting-mat",
+    "category": "mat",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Carl's HotShot 4' x 5' Standard Hitting Mat",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 525,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's HotShot 4x5 Hitting Mat $525.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Compact 4' x 5' single-piece 1.75 in (44 mm) anti-fatigue foam hitting mat accepting real wooden tees for tight narrow-garage simulator bays.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 5' Carl's HotShot Hitting Mat"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft (60 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 5' Carl's HotShot Hitting Mat"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 44,
+        "rawText": "1.75 in (44 mm)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Thickness: 1.75\" anti-fatigue foam base + nylon turf"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "medium",
+        "rawText": "Anti-fatigue nitrile rubber foam backing",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Anti-fatigue foam base cushions iron strikes and accepts real tees."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": false,
+        "rawText": "Continuous single-surface mat (choose Insert version for replaceable divot strip)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Standard one-piece turf surface; replaceable inserts available on HotShot Insert systems."
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": true,
+        "rawText": "Uniform 4' x 5' surface accepts right- or left-handed tee placement anywhere",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Continuous hitting surface accommodates right- and left-handed golfers."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "carls-hotshot-foam-insert-mat",
+    "category": "mat",
+    "brandSlug": "carls-place",
+    "brandName": "Carl's Place",
+    "modelName": "Carl's HotShot 4' x 5' Mat with Foam Divot Insert",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 645,
+    "msrpSource": {
+      "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Carl's HotShot 4x5 Hitting Mat System with Foam Divot Strip $645.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Upgraded 1.75 in (44 mm) Carl's HotShot mat featuring a drop-in replaceable soft foam divot strip for high elbow protection without sacrificing ceiling clearance.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1219,
+        "rawText": "4 ft (48 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 5' HotShot Hitting Mat with replaceable divot strip"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft (60 in)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4' x 5' HotShot Hitting Mat with replaceable divot strip"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 44,
+        "rawText": "1.75 in (44 mm)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Flush 1.75\" total height across stance base and Foam Divot Insert"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "high",
+        "rawText": "Plush Foam Divot Strip compresses smoothly under steep iron swings",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Foam Divot Strip provides extra cushion to protect joints during high-volume indoor practice."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": true,
+        "rawText": "Interchangeable Foam, Gel, or Standard Divot Strip insert",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Swap worn hitting strips easily with Carl's Foam or Gel Divot Inserts."
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": false,
+        "rawText": "4' x 5' single-side cutout (4' x 9' double-cutout available for RH/LH)",
+        "source": {
+          "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "4'x5' single-insert mat; 4'x9' dual-insert mat supports right- and left-handed play without rotating."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-hitting-mats",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "country-club-elite-real-feel",
+    "category": "mat",
+    "brandSlug": "real-feel-golf-mats",
+    "brandName": "Real Feel Golf Mats",
+    "modelName": "Country Club Elite 5' x 5' Golf Mat",
+    "availability": "current",
+    "releaseYear": 2016,
+    "predecessorSlug": null,
+    "msrpUsd": 599,
+    "msrpSource": {
+      "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "5'x5' Country Club Elite® Golf Mat $599.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Ultra-durable 5' x 5' ambidextrous mat (1.75 in / 44 mm thick) that holds real wooden tees anywhere and punishes fat shots realistically, though firmer on joints.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "mat_width_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft (60 in)",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5' x 5' Country Club Elite Commercial Practice Mat"
+        }
+      },
+      "mat_length_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft (60 in)",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5' x 5' Country Club Elite Commercial Practice Mat"
+        }
+      },
+      "total_thickness_mm": {
+        "status": "present",
+        "value": 44,
+        "rawText": "1.75 in (44 mm: long-dense fiber turf + 5/8\" closed-cell foam)",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Approximately 1-3/4 inches thick overall"
+        }
+      },
+      "joint_protection": {
+        "status": "present",
+        "value": "medium",
+        "rawText": "Dense long-fiber turf penalizes fat shots firmly compared to air-chamber strips",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Long-fiber system lets the clubhead dig in for true fat-shot feedback."
+        }
+      },
+      "replaceable_hitting_strip": {
+        "status": "present",
+        "value": false,
+        "rawText": "One-piece symmetric 5' x 5' mat (rotatable 4 ways for wear distribution)",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Square 5'x5' design rotates 90 degrees to give four fresh hitting edges."
+        }
+      },
+      "stance_ambidextrous": {
+        "status": "present",
+        "value": true,
+        "rawText": "Symmetric 5' x 5' square supports right- and left-handed golfers simultaneously",
+        "source": {
+          "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5' x 5' square allows both right-handed and left-handed golfers to hit without moving the mat."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.realfeelgolfmats.com/product/5x5-country-club-elite-golf-mat/",
+        "label": "Real Feel Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/golf-mats",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "amazon",
+        "url": "https://www.amazon.com/dp/B00656B6G0",
+        "label": "Amazon",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  }
+]

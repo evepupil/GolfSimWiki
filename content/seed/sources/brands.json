@@ -1,0 +1,152 @@
+[
+  {
+    "slug": "garmin",
+    "name": "Garmin",
+    "country": "US",
+    "websiteUrl": "https://www.garmin.com/en-US/"
+  },
+  {
+    "slug": "rapsodo",
+    "name": "Rapsodo",
+    "country": "US",
+    "websiteUrl": "https://rapsodo.com/"
+  },
+  {
+    "slug": "square-golf",
+    "name": "Square Golf",
+    "country": "GB",
+    "websiteUrl": "https://squaregolf.com/"
+  },
+  {
+    "slug": "voice-caddie",
+    "name": "Voice Caddie",
+    "country": "KR",
+    "websiteUrl": "https://voicecaddie.com/"
+  },
+  {
+    "slug": "skytrak",
+    "name": "SkyTrak",
+    "country": "US",
+    "websiteUrl": "https://www.skytrakgolf.com/"
+  },
+  {
+    "slug": "flightscope",
+    "name": "FlightScope",
+    "country": "US",
+    "websiteUrl": "https://flightscope.com/"
+  },
+  {
+    "slug": "bushnell",
+    "name": "Bushnell Golf",
+    "country": "US",
+    "websiteUrl": "https://www.bushnellgolf.com/"
+  },
+  {
+    "slug": "foresight-sports",
+    "name": "Foresight Sports",
+    "country": "US",
+    "websiteUrl": "https://www.foresightsports.com/"
+  },
+  {
+    "slug": "uneekor",
+    "name": "Uneekor",
+    "country": "US",
+    "websiteUrl": "https://uneekor.com/en-us"
+  },
+  {
+    "slug": "full-swing",
+    "name": "Full Swing",
+    "country": "US",
+    "websiteUrl": "https://www.fullswinggolf.com/"
+  },
+  {
+    "slug": "protee",
+    "name": "ProTee United",
+    "country": "NL",
+    "websiteUrl": "https://proteegroup.com/"
+  },
+  {
+    "slug": "trackman",
+    "name": "Trackman",
+    "country": "DK",
+    "websiteUrl": "https://www.trackman.com/"
+  },
+  {
+    "slug": "benq",
+    "name": "BenQ",
+    "country": "TW",
+    "websiteUrl": "https://www.benq.com/en-us/"
+  },
+  {
+    "slug": "optoma",
+    "name": "Optoma",
+    "country": "TW",
+    "websiteUrl": "https://www.optomausa.com/"
+  },
+  {
+    "slug": "viewsonic",
+    "name": "ViewSonic",
+    "country": "US",
+    "websiteUrl": "https://www.viewsonic.com/us/"
+  },
+  {
+    "slug": "carls-place",
+    "name": "Carl's Place",
+    "country": "US",
+    "websiteUrl": "https://www.carlofet.com/"
+  },
+  {
+    "slug": "shop-indoor-golf",
+    "name": "Shop Indoor Golf",
+    "country": "US",
+    "websiteUrl": "https://shopindoorgolf.com/"
+  },
+  {
+    "slug": "sportscreen",
+    "name": "The SportScreen",
+    "country": "CA",
+    "websiteUrl": "https://thesportscreen.com/"
+  },
+  {
+    "slug": "fiberbuilt",
+    "name": "Fiberbuilt Golf",
+    "country": "CA",
+    "websiteUrl": "https://fiberbuiltgolf.com/"
+  },
+  {
+    "slug": "real-feel-golf-mats",
+    "name": "Real Feel Golf Mats",
+    "country": "US",
+    "websiteUrl": "https://www.realfeelgolfmats.com/"
+  },
+  {
+    "slug": "gspro",
+    "name": "GSPro",
+    "country": "US",
+    "websiteUrl": "https://gsprogolf.com/"
+  },
+  {
+    "slug": "awesome-golf",
+    "name": "Awesome Golf",
+    "country": "GB",
+    "websiteUrl": "https://www.awesome-golf.com/"
+  },
+  {
+    "slug": "trugolf",
+    "name": "TruGolf",
+    "country": "US",
+    "websiteUrl": "https://trugolf.com/"
+  },
+  {
+    "slug": "liftmaster",
+    "name": "LiftMaster",
+    "country": "US",
+    "websiteUrl": "https://www.liftmaster.com/"
+  },
+  {
+    "slug": "chamberlain",
+    "name": "Chamberlain",
+    "country": "US",
+    "websiteUrl": "https://www.chamberlain.com/"
+  }
+]

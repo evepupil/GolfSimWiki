@@ -1,0 +1,3837 @@
+[
+  {
+    "slug": "garmin-approach-r10",
+    "category": "launch-monitor",
+    "brandSlug": "garmin",
+    "brandName": "Garmin",
+    "modelName": "Approach R10",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 499.99,
+    "msrpSource": {
+      "url": "https://www.garmin.com/en-US/p/695391/",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Approach® R10 $499.99 USD"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Pocket-sized rear Doppler radar launch monitor weighing 148 g with 10-hour battery life and $0 vendor unlock fee for GSPro, Awesome Golf, and E6 Connect.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "radar",
+        "rawText": "Measurement technology: Radar",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Measurement technology Radar"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "6 to 8 ft behind the ball",
+        "source": {
+          "url": "https://www8.garmin.com/manuals/webhelp/GUID-E2BBF6BE-4276-436F-B697-59ABEFD61933/EN-US/Approach_R10_OM_EN-US.pdf",
+          "kind": "manual",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Place the launch monitor 1.8 to 2.4 m (6 to 8 ft.) behind the ball."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin product page and manual specify sensor-to-ball and ball-to-net distances without stating a minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin manual specifies 6–8 ft behind ball and at least 8 ft ball-to-net without impact-screen rear-wall buffer (~15 ft / 4572 mm total room depth when adding a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Garmin specifications do not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft",
+        "source": {
+          "url": "https://www8.garmin.com/manuals/webhelp/GUID-E2BBF6BE-4276-436F-B697-59ABEFD61933/EN-US/Approach_R10_OM_EN-US.pdf",
+          "kind": "manual",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Allow at least 2.4 m (8 ft.) between the tee and the net."
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 1829,
+        "rawText": "6 ft (6-8 ft range)",
+        "source": {
+          "url": "https://www8.garmin.com/manuals/webhelp/GUID-E2BBF6BE-4276-436F-B697-59ABEFD61933/EN-US/Approach_R10_OM_EN-US.pdf",
+          "kind": "manual",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Place the launch monitor 1.8 to 2.4 m (6 to 8 ft.) behind the ball."
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin does not publish an explicit hitting box width/length dimension."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin does not publish an explicit hitting box width/length dimension."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line placement supports right- and left-handed golfers without moving unit",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Portable golf launch monitor positioned behind the ball along target line."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": false,
+        "rawText": "Must be aligned directly behind ball along target line",
+        "source": {
+          "url": "https://www8.garmin.com/manuals/webhelp/GUID-E2BBF6BE-4276-436F-B697-59ABEFD61933/EN-US/Approach_R10_OM_EN-US.pdf",
+          "kind": "manual",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Align the red alignment line on the device with the ball and the target."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Works with standard golf balls; Titleist RCT optional for indoor radar spin",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Track more than a dozen golf metrics indoors or on the range."
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club tracking stickers required",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "In the Box: Approach R10, Tripod stand, Phone mount, Carry case, microUSB cable."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoors, backyard, or driving range",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "whether you're inside your home, in the backyard or on the range"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Pairs with smartphone/tablet via Garmin Golf app",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "This device requires a paired compatible smartphone downloaded with the Garmin Golf app"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": false,
+        "rawText": "Putting not measured by R10 radar",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Putting is not tracked on Approach R10."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Spin rate estimated indoors with standard balls; measured with RCT balls",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Monitor Metrics: Spin rate"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Spin axis calculated from radar ball/club flight parameters indoors",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Monitor Metrics: Spin axis"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club path angle tracked via Doppler radar",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Monitor Metrics: Club path angle"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Club face angle derived from launch direction and club path",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Monitor Metrics: Club face angle"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 148,
+        "rawText": "5.22 oz (148 g) without tripod; 7.79 oz (220.8 g) with tripod",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight Without tripod: 5.22 oz (148 g); With tripod: 7.79 oz (220.8 g)"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 10,
+        "rawText": "up to 10 hours",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/695391/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery life up to 10 hours"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.garmin.com/en-US/p/695391/",
+        "label": "Garmin Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "playbetter",
+        "url": "https://www.playbetter.com/products/garmin-approach-r10-portable-golf-launch-monitor",
+        "label": "PlayBetter",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/garmin-r10-golf-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "garmin-approach-r50",
+    "category": "launch-monitor",
+    "brandSlug": "garmin",
+    "brandName": "Garmin",
+    "modelName": "Approach R50",
+    "availability": "current",
+    "releaseYear": 2024,
+    "predecessorSlug": null,
+    "msrpUsd": 4999.99,
+    "msrpSource": {
+      "url": "https://www.garmin.com/en-US/p/736810/",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Approach® R50 $4,999.99 USD"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Standalone 3-camera side-floor launch monitor with built-in 10-inch touchscreen, HDMI output, putting tracking, and $0 third-party unlock fee.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "camera",
+        "rawText": "3 high-speed cameras",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Measurement technology 3 high-speed cameras"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Side-floor beside ball",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Portable launch monitor with built-in 10-inch color touchscreen placed beside the ball."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin R50 specification page does not publish minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin R50 specification page does not publish minimum room depth."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin R50 specification page does not publish minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin R50 specification page does not publish minimum ball-to-screen distance."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Garmin R50 specification page does not state an exact lateral distance to ball."
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone dimensions not published on Garmin R50 spec sheet."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone dimensions not published on Garmin R50 spec sheet."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-mounted floor unit must be moved across hitting area for opposite-handed golfer",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Floor-standing 3-camera unit positioned beside the golf ball."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Target alignment and offset supported in simulator setup",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Built-in golf simulator with target alignment and HDMI output."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Standard golf balls supported for direct spin measurement",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "See direct measurements of your ball speed and launch angle as well as spin rate, spin axis and more"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": true,
+        "rawText": "Included tracking sticker required for club metrics (250 stickers included)",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Included tracking sticker required; In the Box: 250 club tracking stickers"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Works inside or on the driving range",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "WORKS INSIDE OR ON THE DRIVING RANGE"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Standalone built-in simulator with 10-inch touchscreen and direct HDMI output",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "THE FIRST PORTABLE LAUNCH MONITOR WITH A BUILT-IN GOLF SIMULATOR"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Compatible with every club in your bag, including putters",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "COMPATIBLE WITH EVERY CLUB IN YOUR BAG, INCLUDING PUTTERS; Putting in golf simulator"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Direct optical measurement of spin rate",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "See direct measurements of your ball speed and launch angle as well as spin rate, spin axis"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Direct optical measurement of spin axis",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "See direct measurements of your ball speed and launch angle as well as spin rate, spin axis"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Direct measurement with included club sticker",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DIRECT MEASUREMENTS OF MORE THAN 15 BALL AND CLUB METRICS: Club path angle"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Direct measurement with included club sticker",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DIRECT MEASUREMENTS OF MORE THAN 15 BALL AND CLUB METRICS: Club face angle"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 4082,
+        "rawText": "9 lbs",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight 9 lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 4,
+        "rawText": "up to 4 hours",
+        "source": {
+          "url": "https://www.garmin.com/en-US/p/736810/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery life up to 4 hours"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.garmin.com/en-US/p/736810/",
+        "label": "Garmin Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/garmin-approach-r50-launch-monitor-golf-simulator",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/garmin-r50-launch-monitor-and-golf-simulator",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "rapsodo-mlm1",
+    "category": "launch-monitor",
+    "brandSlug": "rapsodo",
+    "brandName": "Rapsodo",
+    "modelName": "MLM1 Mobile Launch Monitor",
+    "availability": "current",
+    "releaseYear": 2020,
+    "predecessorSlug": null,
+    "msrpUsd": 129.99,
+    "msrpSource": {
+      "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "MLM1 $129.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Entry-level iOS-only rear Doppler radar launch monitor for personal range practice; lacks third-party simulator software connectivity.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Doppler radar paired with iPhone or iPad camera",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "pairs doppler-radar technology with your iPhone or iPad camera"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "6-8 ft behind ball facing target line",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Set MLM1 up 6-8ft behind you and the ball facing down your target line."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Rapsodo MLM1 page specifies depth distances only."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Rapsodo specifies 6–8 ft behind ball and at least 8 ft ball-to-net excluding impact-screen rear-wall buffer (~15 ft / 4572 mm total room depth when adding a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Rapsodo MLM1 official page does not specify minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Set your net at least 8ft in front of the ball. The MLM needs at least 8ft of ball flight to capture data."
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 1829,
+        "rawText": "6 ft (6-8 ft range)",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Set MLM1 up 6-8ft behind you and the ball facing down your target line."
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on Rapsodo MLM1 product page."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on Rapsodo MLM1 product page."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line setup works for right- and left-handed golfers",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Set MLM1 up 6-8ft behind you and the ball facing down your target line."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": false,
+        "rawText": "No simulator screen offset calibration",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Set MLM1 up 6-8ft behind you and the ball facing down your target line."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": true,
+        "rawText": "Titleist RCT balls required for indoor spin measurement",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Compatible with Titleist RCT golf balls for spin measurement*"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers used",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "No club stickers required."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Full indoor/outdoor use",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full indoor/outdoor use"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "iOS compatible only; iPhone or iPad required",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "iOS compatible only. iPhone or iPad required"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": false,
+        "rawText": "Does not measure putting",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Measures up to 11 core golf metrics: Carry Distance, Total Distance, Launch Angle, Launch Direction, Side Carry, Smash Factor, Club Speed and Ball Speed."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin rate available indoors only with Titleist RCT golf balls",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Compatible with Titleist RCT golf balls for spin measurement*"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Spin axis not included in MLM1 metric list",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carry Distance, Total Distance, Launch Angle, Launch Direction, Side Carry, Smash Factor, Club Speed and Ball Speed"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Club path not measured on MLM1",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carry Distance, Total Distance, Launch Angle, Launch Direction, Side Carry, Smash Factor, Club Speed and Ball Speed"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle not measured on MLM1",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carry Distance, Total Distance, Launch Angle, Launch Direction, Side Carry, Smash Factor, Club Speed and Ball Speed"
+        }
+      },
+      "weight_g": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Rapsodo MLM1 product page does not publish device weight in grams or ounces."
+      },
+      "battery_hours": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Rapsodo MLM1 product page does not specify battery runtime hours."
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://rapsodo.com/products/mlm1-mobile-launch-monitor",
+        "label": "Rapsodo Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/rapsodo-mobile-launch-monitor-mlm",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/rapsodo-mobile-launch-monitor-mlm",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "rapsodo-mlm2pro",
+    "category": "launch-monitor",
+    "brandSlug": "rapsodo",
+    "brandName": "Rapsodo",
+    "modelName": "MLM2PRO",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": "rapsodo-mlm1",
+    "msrpUsd": 549.99,
+    "msrpSource": {
+      "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "MLM2PRO™ $549.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Dual-camera + Doppler radar rear launch monitor measuring spin rate, spin axis, and club path with RPT balls; requires $199.99/yr Core membership for spin and GSPro/Awesome Golf.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Dual optical camera vision + Doppler radar",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Stacked with two advanced cameras plus Doppler Radar"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "6.5-8.5 ft directly behind the ball",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "The MLM2PRO™ is designed to sit 6.5-8.5 feet directly behind the ball aimed down the target line."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Rapsodo specifies depth requirement (>14.5 ft) without specifying minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Rapsodo specifies 8 ft ball-to-net plus 6.5–8.5 ft behind ball ('a little more than 14 total feet' net-to-unit) without impact-screen rear-wall buffer (~15.5 ft / 4724 mm total room depth with a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Rapsodo MLM2PRO page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "First, 8 feet is needed from ball to the net."
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 1981,
+        "rawText": "6.5 ft (6.5-8.5 ft range)",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "The MLM2PRO™ is designed to sit 6.5-8.5 feet directly behind the ball aimed down the target line."
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone width is not published on Rapsodo MLM2PRO product page."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone length is not published on Rapsodo MLM2PRO product page."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line placement requires no hardware relocation between right- and left-handed swings",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "designed to sit 6.5-8.5 feet directly behind the ball aimed down the target line."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": false,
+        "rawText": "Unit aims directly down target line behind ball",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "sit 6.5-8.5 feet directly behind the ball aimed down the target line."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": true,
+        "rawText": "RPT golf balls required for measured spin rate and spin axis",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Golf balls with RPT are required to show spin numbers."
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "Measures club path optically/radar without club stickers",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "15 metrics - 8 measured metrics - including spin rate, spin axis, angle of attack and club path"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Full functionality indoors and outdoors",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full functionality indoors and outdoors"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Apple iOS and Android compatible",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Apple and Android compatible"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": false,
+        "rawText": "Tracked putting requires newer MLM2XPRO hardware",
+        "source": {
+          "url": "https://rapsodo.com/pages/rapsodo-golf-memberships",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Tracked Putting requires MLM2XPRO hardware"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Rate (Measured with RPT ball at 240 fps)",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "captures images at 240 fps for pro-level spin rate and spin axis measurements."
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Axis (Measured with RPT ball)",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "15 metrics - 8 measured metrics - including spin rate, spin axis, angle of attack and club path"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path (New Measured)",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Path (New Measured), Angle of Attack (New Measured)"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle not measured on MLM2PRO",
+        "source": {
+          "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "15 metrics - 8 measured metrics - including spin rate, spin axis, angle of attack and club path"
+        }
+      },
+      "weight_g": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Rapsodo MLM2PRO product page does not state device weight."
+      },
+      "battery_hours": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Rapsodo MLM2PRO product page does not state battery runtime hours."
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://rapsodo.com/products/mlm2pro-mobile-launch-monitor-golf-simulator",
+        "label": "Rapsodo Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/rapsodo-mlm2pro-launch-monitor-simulator",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/rapsodo-mlm2pro-mobile-launch-monitor-golf-simulator",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "square-golf-he",
+    "category": "launch-monitor",
+    "brandSlug": "square-golf",
+    "brandName": "Square Golf",
+    "modelName": "Square Golf HE (Home Edition)",
+    "availability": "current",
+    "releaseYear": 2024,
+    "predecessorSlug": null,
+    "msrpUsd": 699,
+    "msrpSource": {
+      "url": "https://squaregolf.com/products/square-golf-he-launch-monitor",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Square Golf HE Launch Monitor $699.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Budget indoor-only dual-camera side-floor launch monitor requiring minimal room depth and $0 annual vendor subscription for GSPro and Awesome Golf.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "camera",
+        "rawText": "Machine vision technology with two high-speed cameras",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "machine vision technology with high-speed cameras; two high-speed cameras"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Side-floor beside the ball",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Compact floor launch monitor placed alongside the ball for indoor simulator play."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Square Golf HE official text does not state a minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Side-floor unit requires no rear radar space; official page does not publish a fixed minimum room depth."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Square Golf HE official page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Square Golf HE spec table is image-only and omits text ball-to-screen minimum."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Exact unit-to-ball lateral offset is presented in image graphic without plain-text specification."
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone dimension rendered only in image chart on Square Golf HE page."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Hitting zone dimension rendered only in image chart on Square Golf HE page."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Supports left- and right-handed play, but floor unit sits beside ball and must move sides",
+        "source": {
+          "url": "https://squaregolf.com/pages/faq-gq",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Supports both right-handed and left-handed golfers when positioned beside the hitting area."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports target alignment in simulator software",
+        "source": {
+          "url": "https://squaregolf.com/pages/software",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Compatible with GSPro, E6 CONNECT, Awesome Golf, and Square Golf software."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": true,
+        "rawText": "Specially marked golf balls required for direct spin measurement",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Specially marked golf balls are required for spin measurement"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": true,
+        "rawText": "Reflective club shaft/head marker sticker used for club data",
+        "source": {
+          "url": "https://squaregolf.com/pages/faq-gq",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club marker stickers enable club path and angle measurements."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "indoor_only",
+        "rawText": "Designed exclusively for indoor use",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "designed exclusively for indoor use"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Bluetooth connection to mobile devices or Windows PC",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Bluetooth connection across PC and mobile devices."
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports full-round indoor simulation including putting",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full indoor golf simulator experience from tee to green including putting."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back spin measured optically with marked balls",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Specially marked golf balls are required for spin measurement; back spin, side spin"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Side spin / spin axis measured optically with marked balls",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Specially marked golf balls are required for spin measurement; back spin, side spin"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club path measured via high-speed machine vision cameras",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "machine vision technology with two high-speed cameras"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Face angle derived from ball launch direction and club data",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "machine vision technology with high-speed cameras"
+        }
+      },
+      "weight_g": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Square Golf HE text specifications do not disclose unit weight."
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 8,
+        "rawText": "8 hours per charge",
+        "source": {
+          "url": "https://squaregolf.com/pages/launch-monitors-he",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "8 hours per charge"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://squaregolf.com/products/square-golf-he-launch-monitor",
+        "label": "Square Golf Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/square-golf-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/square-golf-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "swing-caddie-sc4-pro",
+    "category": "launch-monitor",
+    "brandSlug": "voice-caddie",
+    "brandName": "Voice Caddie",
+    "modelName": "Swing Caddie SC4 Pro",
+    "availability": "current",
+    "releaseYear": 2024,
+    "predecessorSlug": null,
+    "msrpUsd": 599.99,
+    "msrpSource": {
+      "url": "https://voicecaddie.com/products/sc4-pro",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SC4 Pro $599.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Portable rear Doppler radar with built-in LCD display, 10-hour battery, 5 ft rear placement, and complimentary 5-course E6 Connect bundle.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "radar",
+        "rawText": "Doppler Radar (comparison page also states 3-Doppler Radar)",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Doppler Radar"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "5 ft behind the ball on the same level as the ball",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5 ft behind the ball on the same level as the ball"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Voice Caddie specifies 5 ft behind ball and 10 ft to net without stating minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Voice Caddie specifies 5 ft behind ball and 10 ft recommended ball-to-screen/net excluding rear-wall screen buffer (~16 ft / 4877 mm total room depth with a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official SC4 Pro page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 3048,
+        "rawText": "10 ft",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Screen/net recommended 10 ft from the ball."
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 1524,
+        "rawText": "5 ft",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5 ft behind the ball on the same level as the ball"
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on Voice Caddie SC4 Pro product page."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on Voice Caddie SC4 Pro product page."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line setup supports both right- and left-handed swings",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5 ft behind the ball on the same level as the ball"
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": false,
+        "rawText": "Requires direct alignment 5 ft behind ball",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "5 ft behind the ball on the same level as the ball"
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Uses standard golf balls; non-standard foam balls not supported",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Does not support non-standard golf balls."
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers required",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Swing Speed, Ball Speed, Smash Factor tracked via Doppler Radar without stickers."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoor and outdoor range/simulator use",
+        "source": {
+          "url": "https://voicecaddie.com/pages/compare-launch-monitors",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Indoor / Outdoor Doppler Radar Launch Monitor and 3D Simulator"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Built-in LCD display + free VoiceCaddie S iOS/Android app",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Built-in display; Complimentary E6 Connect on iOS and PC; VoiceCaddie S app"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": false,
+        "rawText": "15-370 yds carry range; no putting measurement",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Range: 15-370 yds carry"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Spin Rate reported via radar algorithm",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Metrics: Carry/Total Distance, Swing Speed, Ball Speed, Smash Factor, Apex, Launch Angle, Launch Direction, Spin Rate"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Spin Axis and Side Spin displayed in VoiceCaddie S app",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "App metrics include Spin Axis, Side Spin, Dispersion and Deviation"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Club path not listed in SC4 Pro metrics",
+        "source": {
+          "url": "https://voicecaddie.com/pages/compare-launch-monitors",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carry/Total Distance, Swing Speed, Ball Speed, Smash Factor, Apex, Launch Angle, Launch Direction, Spin Rate, Spin Axis"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle not listed in SC4 Pro metrics",
+        "source": {
+          "url": "https://voicecaddie.com/pages/compare-launch-monitors",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Carry/Total Distance, Swing Speed, Ball Speed, Smash Factor, Apex, Launch Angle, Launch Direction, Spin Rate, Spin Axis"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 589,
+        "rawText": "20.79 oz",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 20.79 oz"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 10,
+        "rawText": "10 hours (7,500 mAh)",
+        "source": {
+          "url": "https://voicecaddie.com/products/sc4-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery: 7,500 mAh, up to 10 hours"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://voicecaddie.com/products/sc4-pro",
+        "label": "Voice Caddie Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/swing-caddie-sc4-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "playbetter",
+        "url": "https://www.playbetter.com/products/swing-caddie-sc4-pro-golf-launch-monitor",
+        "label": "PlayBetter",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "skytrak-plus",
+    "category": "launch-monitor",
+    "brandSlug": "skytrak",
+    "brandName": "SkyTrak",
+    "modelName": "SkyTrak+ (ST+)",
+    "availability": "discontinued",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 2495,
+    "msrpSource": {
+      "url": "https://www.skytrakgolf.com/products/skytrak-stplus-preowned-launch-monitor",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SKYTRAK™ ST+ Launch Monitor Regular $2,495.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Hybrid photometric camera and dual Doppler radar side-floor unit succeeded by the lower-priced SkyTrak ST MAX; compact side-floor footprint requires zero rear radar setback and no club/ball stickers.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Photometric Camera & Dual Doppler Radar",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/skytrak-stplus-preowned-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "advanced radar and camera technology"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Floor beside ball",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "present",
+        "value": 3048,
+        "rawText": "10 ft",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height"
+        }
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "SkyTrak standalone spec sheet lists no minimum room depth; generic hitting-bay guide cites 12 ft length for practice-net setups (15 ft recommended) without an impact-screen rear-wall buffer."
+      },
+      "min_ceiling_height_mm": {
+        "status": "present",
+        "value": 2743,
+        "rawText": "9 ft",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height, this will depend on your height."
+        }
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "SkyTrak hitting-bay guide mentions 'about 10 feet for hitting and 1-2 feet of clearance' into a practice net without specifying a minimum optical ball-to-screen sensor distance."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "SkyTrak projects a red laser dot beside the unit without specifying lateral distance in mm."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 102,
+        "rawText": "~4 in",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone ~4\" x 4\""
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 102,
+        "rawText": "~4 in",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone ~4\" x 4\""
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be moved across mat for left-handed golfers",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/skytrak-stplus-preowned-launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Side-placed photometric and radar launch monitor."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports screen offset adjustment in SkyTrak Course Play",
+        "source": {
+          "url": "https://www.skytrakgolf.com/pages/membership",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Course Play: Foresight Pack and Trackman Pack simulator play."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "No ball stickers or special balls needed",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "No club or ball stickers needed! The SKYTRAK+ and ST MAX make it easy to set up"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers needed",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "No club or ball stickers needed! The SKYTRAK+ and ST MAX make it easy to set up"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoor and outdoor mat range use",
+        "source": {
+          "url": "https://rainorshinegolf.com/products/skytrak-plus-launch-monitor",
+          "kind": "retailer",
+          "checkedAt": "2026-12-07",
+          "excerpt": "SkyTrak+ works indoors and outdoors off a hitting mat."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Runs on iOS, Android, and Windows PC",
+        "source": {
+          "url": "https://www.skytrakgolf.com/pages/membership",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Compatible across iOS, Android, and PC platforms."
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports simulator putting",
+        "source": {
+          "url": "https://www.skytrakgolf.com/pages/membership",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full 18-hole Course Play simulation including putting."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back Spin measured via photometric camera",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Carry Distance, Total Distance, Ball Speed, Back Spin, Side Spin"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Side Spin / Spin Axis measured via photometric camera",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Carry Distance, Total Distance, Ball Speed, Back Spin, Side Spin"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path measured by dual Doppler radar",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data: Club Head Speed, Smash Factor, Club Path, Face Angle, Face-to-Path"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Face Angle calculated from ball launch direction and radar club path without stickers",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data: Club Head Speed, Smash Factor, Club Path, Face Angle, Face-to-Path"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 771,
+        "rawText": "1.7 lbs",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight 1.7 lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 4,
+        "rawText": "4 hours",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery Re-chargeable Lithium-Polymer (4 hours)"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.skytrakgolf.com/products/skytrak-stplus-preowned-launch-monitor",
+        "label": "SkyTrak Certified Pre-Owned",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/skytrak-plus-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "skytrak-st-max",
+    "category": "launch-monitor",
+    "brandSlug": "skytrak",
+    "brandName": "SkyTrak",
+    "modelName": "SkyTrak ST MAX",
+    "availability": "current",
+    "releaseYear": 2025,
+    "predecessorSlug": "skytrak-plus",
+    "msrpUsd": 1695,
+    "msrpSource": {
+      "url": "https://www.skytrakgolf.com/products/launch-monitor",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "SKYTRAK™ ST MAX Launch Monitor Sale $1,695.00 / Regular $2,995.00"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Updated indoor photometric + dual Doppler radar side-floor unit with dual USB ports, faster processor, zero rear radar space needed, and no club or ball stickers required.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Photometric Camera & Dual Doppler Radar",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Technology Photometric Camera & Dual Doppler Radar"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Floor beside ball",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "present",
+        "value": 3048,
+        "rawText": "10 ft",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height"
+        }
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "SkyTrak ST MAX spec table lists no minimum room depth; generic hitting-bay guide cites 12 ft length for practice-net setups (15 ft recommended) without an impact-screen rear-wall buffer."
+      },
+      "min_ceiling_height_mm": {
+        "status": "present",
+        "value": 2743,
+        "rawText": "9 ft",
+        "source": {
+          "url": "https://resources.skytrakgolf.com/hitting-bay-requirements",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum Dimensions: 12 feet long. 10 feet wide. 9 feet net height, this will depend on your height."
+        }
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "SkyTrak hitting-bay guide mentions 'about 10 feet for hitting and 1-2 feet of clearance' into a practice net without specifying a minimum optical ball-to-screen sensor distance."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official ST MAX spec table lists ~4x4 in laser hitting zone without lateral offset distance."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 102,
+        "rawText": "~4 in",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone ~4\" x 4\""
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 102,
+        "rawText": "~4 in",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone ~4\" x 4\""
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must move sides between right- and left-handed golfers",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Size 6.875\" H x 5.75\" W x 2.5\" D floor-placed beside ball."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports screen offset alignment in SkyTrak 5.0 Course Play",
+        "source": {
+          "url": "https://www.skytrakgolf.com/pages/membership",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Software version 5.0 or later supports Foresight and Trackman Course Play."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "No ball stickers needed",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "No club or ball stickers needed! The SKYTRAK+ and ST MAX make it easy to set up"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers needed",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "No club or ball stickers needed! The SKYTRAK+ and ST MAX make it easy to set up"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "indoor_only",
+        "rawText": "Location: Indoor",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Location Indoor"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Supports iOS, Android, and Windows PC",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "WiFi (Network Mode) Yes (2.4GHz); Direct Mode Yes; Dual USB Ports"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports simulator putting in Course Play",
+        "source": {
+          "url": "https://www.skytrakgolf.com/pages/membership",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Course Play: Foresight Pack (51 Courses) and Trackman Pack (53 Courses)"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back Spin optically measured",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data Carry Distance, Total Distance, Ball Speed, Back Spin, Side Spin"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Side Spin optically measured",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data Carry Distance, Total Distance, Ball Speed, Back Spin, Side Spin"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path measured by dual Doppler radar",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data Club Head Speed, Smash Factor, Club Path, Face Angle, Face-to-Path"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "calculated",
+        "rawText": "Face Angle calculated from ball launch and radar club metrics without stickers",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data Club Head Speed, Smash Factor, Club Path, Face Angle, Face-to-Path"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 771,
+        "rawText": "1.7 lbs",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight 1.7 lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 4,
+        "rawText": "4 hours",
+        "source": {
+          "url": "https://www.skytrakgolf.com/products/launch-monitor",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery Re-chargeable Lithium-Polymer (4 hours)"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.skytrakgolf.com/products/launch-monitor",
+        "label": "SkyTrak Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/skytrak-stmax-golf-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/skytrak-stmax-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "flightscope-mevo-plus",
+    "category": "launch-monitor",
+    "brandSlug": "flightscope",
+    "brandName": "FlightScope",
+    "modelName": "Mevo+",
+    "availability": "current",
+    "releaseYear": 2020,
+    "predecessorSlug": null,
+    "msrpUsd": 1099,
+    "msrpSource": {
+      "url": "https://flightscope.com/products/mevo-plus",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Regular price $2,299; Sale price $1,099 (Final Quantities Available)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Proven rear Fusion Tracking radar + camera monitor with $0 annual vendor subscription, bundled 12-course E6 Connect license, and native GSPro/Awesome Golf support (Club Path & Face Angle require optional Pro Package add-on).",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Patented Fusion Tracking (3D Doppler radar + camera)",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "patented Fusion Tracking technology; Mevo+ has a built-in camera"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "7-9 ft (8 ft standard) behind tee location",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Limited Flight: 8 feet sensor to tee with 8-13 feet ball flight"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "FlightScope specifies sensor-to-tee and ball-flight distances without a room width requirement."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "FlightScope specifies 7–9 ft sensor-to-tee and 8 ft minimum ball flight without impact-screen rear-wall buffer (~16 ft / 4877 mm total room depth with a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Mevo+ product page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft minimum (13 ft recommended)",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Limited Flight: 8 feet sensor to tee with 8-13 feet ball flight"
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 2134,
+        "rawText": "7 ft minimum (7-9 ft indoor full swing)",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Indoor Full Swing: 7-9 feet sensor to tee distance with 13 feet of ball flight recommended"
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "FlightScope Mevo+ page does not specify a fixed hitting zone rectangle."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "FlightScope Mevo+ page does not specify a fixed hitting zone rectangle."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line placement supports right- and left-handed play without moving unit",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mevo+ will sit 8 feet behind the tee location"
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Built-in alignment camera supports target line calibration",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mevo+ has a built-in camera for sensor alignment and video capture."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": true,
+        "rawText": "Metallic dots or Titleist RCT balls required indoors for accurate spin",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "metallic dots or Titleist RCT balls required for accurate spin measurements"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers required",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club speed and angle of attack tracked via radar without club stickers."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoors and outdoors",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Yes, Mevo+ can be used indoors and outdoors."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Works with iOS, Android, Apple Watch, and Windows PC",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "E6 Connect (iOS & PC), Awesome Golf (PC & iOS), and GSPro (PC)"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Putting: Launch speed, total distance, ball direction",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Putting: Launch speed, total distance, ball direction"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin rate measured by radar with metallic dot or RCT ball",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "metallic dots or Titleist RCT balls required for accurate spin measurements"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin axis tracked via Fusion Tracking",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Spin Axis: tilt angle of the golf ball's spin axis"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Not included on base $1,099 Mevo+ unit; requires optional FlightScope Pro Package add-on ($699 sale / $1,000 regular upgrade) to unlock measured Club Path",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Path: measured at impact (X3C, Mevo Gen2, Mevo+ Pro Package)"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Not included on base $1,099 Mevo+ unit; requires optional FlightScope Pro Package add-on ($699 sale / $1,000 regular upgrade) to unlock measured Face to Target",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Face to Target: measured at impact (X3C, Mevo Gen2, Mevo+ Pro Package)"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 454,
+        "rawText": "16 ounces",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 16 ounces"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 2,
+        "rawText": "Up to 3 hours range / up to 1.5 hours in simulator play",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-plus",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery life up to 3 hours; up to 1.5 hours in simulator play."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://flightscope.com/products/mevo-plus",
+        "label": "FlightScope Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/flightscope-mevo-plus",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "flightscope-mevo-gen2",
+    "category": "launch-monitor",
+    "brandSlug": "flightscope",
+    "brandName": "FlightScope",
+    "modelName": "Mevo Gen2",
+    "availability": "current",
+    "releaseYear": 2025,
+    "predecessorSlug": "flightscope-mevo-plus",
+    "msrpUsd": 1299,
+    "msrpSource": {
+      "url": "https://flightscope.com/products/mevo-gen2",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "FlightScope Mevo Gen2 $1,299"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Next-generation Fusion Tracking radar + camera successor to Mevo+ featuring 6-hour USB-C battery, lifetime 8-course E6 bundle, and $0 annual subscription.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "hybrid",
+        "rawText": "Fusion Tracking (Radar + Image Processing / Camera)",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Mevo Gen2 uses Fusion Tracking (Radar + Image Processing)"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "behind_ball",
+        "rawText": "7-9 ft (8 ft recommended) directly behind the golf ball",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "place your Mevo Gen2 unit 8 feet directly behind the golf ball and in-line with the radar's camera on the ground."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Mevo Gen2 page gives sensor-to-tee and ball-flight distances without minimum room width."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "FlightScope specifies 7–9 ft sensor-to-tee and 8 ft minimum ball flight without impact-screen rear-wall buffer (~16 ft / 4877 mm total room depth with a 12 in screen buffer)."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Mevo Gen2 page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "present",
+        "value": 2438,
+        "rawText": "8 ft minimum",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Limited Flight: 7-9 feet sensor to tee distance with 8 feet of ball flight minimum"
+        }
+      },
+      "unit_to_ball_min_mm": {
+        "status": "present",
+        "value": 2134,
+        "rawText": "7 ft minimum (7-9 ft range, 8 ft nominal)",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Limited Flight: 7-9 feet sensor to tee distance with 8 feet of ball flight minimum"
+        }
+      },
+      "hitting_zone_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on FlightScope Mevo Gen2 product page."
+      },
+      "hitting_zone_length_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Not published on FlightScope Mevo Gen2 product page."
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": true,
+        "rawText": "Rear target-line placement supports right- and left-handed play seamlessly",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "place your Mevo Gen2 unit 8 feet directly behind the golf ball"
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Built-in alignment camera supports target line calibration",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Yes, the Mevo Gen2 features a built-in camera."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": true,
+        "rawText": "Aluminum dots or Titleist RCT balls required indoors for accurate spin",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "aluminum dots or Titleist RCT balls required for accurate spin measurements."
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": false,
+        "rawText": "No club stickers required",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Speed, Club Path, Face to Target measured at impact via radar."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoors and outdoors",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Yes, Mevo Gen2 can be used indoors and outdoors."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Works on iOS, Android, and Windows PC over built-in Wi-Fi",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "E6 Connect (TruGolf), Awesome Golf (PC & iOS), and GSPro (PC)."
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Putting: Launch Speed, Total Distance, and Ball Direction",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Putting: Launch Speed, Total Distance, and Ball Direction"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Rate measured by radar with aluminum dots or RCT balls",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "aluminum dots or Titleist RCT balls required for accurate spin measurements."
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Axis measured via Fusion Tracking",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full Swing: Spin Rate, Spin Axis, Apex Height, Angle of Attack"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path measured at impact",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Path: measured at impact (X3C, Mevo Gen2, Mevo+ Pro Package)"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Face to Target measured at impact",
+        "source": {
+          "url": "https://flightscope.com/pages/flightscope-data-parameters",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Face to Target: measured at impact (X3C, Mevo Gen2, Mevo+ Pro Package)"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 499,
+        "rawText": "17.6 ounces",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 17.6 ounces"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 6,
+        "rawText": "up to 6 hours on a full charge",
+        "source": {
+          "url": "https://flightscope.com/products/mevo-gen2",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "battery life is up to 6 hours on a full charge."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://flightscope.com/products/mevo-gen2",
+        "label": "FlightScope Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/flightscope-mevo-2-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/flightscope-mevo-gen-2-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "bushnell-launch-pro",
+    "category": "launch-monitor",
+    "brandSlug": "bushnell",
+    "brandName": "Bushnell Golf",
+    "modelName": "Launch Pro (Circle B Edition)",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 2999.99,
+    "msrpSource": {
+      "url": "https://www.bushnellgolf.com/products/launch-pro",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Launch Pro $2,999.99"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Tour-grade 3-camera infrared side-floor monitor sharing Foresight GC3 optics; ball data is free on-device, while third-party GSPro/Awesome Golf access requires $599/yr Foresight+ Gold.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "infrared",
+        "rawText": "Auto-calibrating three high-speed/high-resolution camera infrared system",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "combines proprietary high speed/high resolution cameras with infrared which has been optimized in an auto calibrating three-camera system"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Beside the ball on the hitting surface",
+        "source": {
+          "url": "https://www.bushnellgolf.com/collections/golf-simulators",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Pro sits beside the ball, not behind it — no extra depth needed for the monitor."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone Launch Pro product specifications do not publish a minimum room width (Bushnell's 10 ft / 12 ft figures on collections/golf-simulators apply specifically to its 8 ft and 10 ft Sim Enclosure bundles)."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone Launch Pro product page states 'Launch Pro sits beside the ball, not behind it — no extra depth needed for the monitor' without publishing a fixed minimum room depth."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Bushnell does not publish a golfer swing ceiling minimum for the standalone Launch Pro (the 8'0\" figure on Bushnell's bundle page refers to clearance for the 7'6\" enclosure frame rather than full swing height)."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone Launch Pro specifications do not publish a minimum optical ball-to-screen distance."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Launch Pro FAQ states 'Place the device on the same level hitting surface as the ball' without specifying an exact lateral distance in inches or mm."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 178,
+        "rawText": "7 in",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "HITTING ZONE [BALL + CLUB] 7\" x 10\""
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 254,
+        "rawText": "10 in",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "HITTING ZONE [BALL + CLUB] 7\" x 10\""
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be moved to opposite side of ball for left-handed golfers",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Pro sits beside the ball, not behind it"
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Includes Alignment Stick for target and offset calibration",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "INCLUDES: 4. Alignment Stick"
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Works with standard golf balls (premium white balls recommended)",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "We recommend premium golf balls — they lock more reliably in the cameras and produce more accurate data."
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": true,
+        "rawText": "Single fiducial club marker required for club head data",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "The three cameras need a clear view of the club markers (\"fiducials\")"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Both indoors and outdoors",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Launch Pro delivers unmatched precision and reliability both indoors and outdoors."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Built-in 3x2 in touchscreen LCD + iOS/PC Wi-Fi, USB-C, and Ethernet",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "DISPLAY SIZE 3\" X 2\" TOUCHSCREEN YES; MOBILE DEVICE CONNECTIVITY Wi-Fi"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Measures ball launch and roll for simulator putting",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full sim + range use across every club including putting in Foresight Premier and GSPro."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Total Spin directly measured by triscopic high-speed cameras",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data Points: Total Spin YES, Back Spin YES, Side Spin YES"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Tilt Axis directly measured by triscopic cameras",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data Points: Spin Tilt Axis YES"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path (In/Out) measured optically (requires Silver or Gold subscription)",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data Points: Club Head Speed, Smash Factor, Club Path (In/Out), Angle of Attack (Requires Software Subscription)"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle requires 4-camera GCQuad/QuadMAX/Falcon hardware",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data Points: Club Head Speed, Smash Factor, Club Path (In/Out), Angle of Attack"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 2268,
+        "rawText": "5 lb",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "WEIGHT 5lb"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 6,
+        "rawText": "5-7 Hours",
+        "source": {
+          "url": "https://www.bushnellgolf.com/products/launch-pro",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "BATTERY LIFE 5-7 Hours"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.bushnellgolf.com/products/launch-pro",
+        "label": "Bushnell Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/bushnell-launch-pro-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/bushnell-launch-pro",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "foresight-gc3",
+    "category": "launch-monitor",
+    "brandSlug": "foresight-sports",
+    "brandName": "Foresight Sports",
+    "modelName": "GC3",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 3999,
+    "msrpSource": {
+      "url": "https://www.foresightsports.com/products/gc3",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "GC3 Launch Monitor $3,999.00 (was $6,999.00)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Triscopic 3-camera photometric floor monitor with unlocked on-device ball and club data out of the box; current $3,999 standalone unit uses Foresight+ Gold ($599/yr) for third-party integrations.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "camera",
+        "rawText": "Triscopic High-Speed Camera System",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Technology: Triscopic High-Speed Camera System"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Floor beside ball",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Portable floor-placed photometric launch monitor positioned beside the ball."
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Foresight GC3 official product page lists device dimensions and hitting zone without minimum room dimensions."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Foresight GC3 official product page does not publish a minimum room depth."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Foresight GC3 official product page does not publish a minimum ceiling height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Foresight GC3 official product page does not publish minimum ball-to-screen distance."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Foresight GC3 official product page does not publish exact lateral unit-to-ball distance."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 178,
+        "rawText": "7 in (91.5 sq in ball-only / 70 sq in ball+club)",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 91.5 sq in"
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 330,
+        "rawText": "13 in (~91.5 sq in total)",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 91.5 sq in"
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be repositioned for opposite-handed golfers",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Dimensions: 6\"(w) x 5\"(d) x 12\"(h) side-placed monitor."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports alignment stick target and screen offset calibration",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes GCQuad/GC3 Alignment Stick for target line calibration."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Measures standard golf balls directly without ball markings",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data measured by the GC3: Launch Angle, Side Angle, Ball Speed, Total Spin, Carry, Side Spin/Spin Axis"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": true,
+        "rawText": "Single reflective fiducial club marker required for club head metrics",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club data tracked using single reflective club marker."
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoors and outdoors on course or range",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Use it outdoors on the course—or the range; Use it indoors for the ultimate golf simulation experience"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "Transflective LCD touchscreen + mobile app and PC USB-C/Wi-Fi/Ethernet",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data Interface: USB Type C / WiFi / Ethernet; Display: Transflective LCD Touch Screen"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports simulator putting (Essential Putting Analysis add-on not supported)",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Supports indoor simulator putting; Essential Putting Analysis comparison row marked No."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Total Spin directly measured by Triscopic cameras",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data measured by the GC3: Total Spin"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Side Spin/Spin Axis directly measured by Triscopic cameras",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data measured by the GC3: Side Spin/Spin Axis"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path directly measured with zero subscription required on Foresight-branded units",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data measured by the GC3: Club Head Speed, Smash Factor, Club Path, Angle of Attack"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle requires Quadrascopic 4-camera GCQuad/QuadMAX/Falcon",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Data measured by the GC3: Club Head Speed, Smash Factor, Club Path, Angle of Attack"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 2300,
+        "rawText": "5 lbs / 2.3 kg",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 5lbs / 2.3kg"
+        }
+      },
+      "battery_hours": {
+        "status": "present",
+        "value": 6,
+        "rawText": "5-7 Hours",
+        "source": {
+          "url": "https://www.foresightsports.com/products/gc3",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Battery Capacity: 5-7 Hours"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.foresightsports.com/products/gc3",
+        "label": "Foresight Sports Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/foresight-sports-gc3-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/foresight-sports-gc3-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "uneekor-eye-mini-core",
+    "category": "launch-monitor",
+    "brandSlug": "uneekor",
+    "brandName": "Uneekor",
+    "modelName": "EYE MINI CORE",
+    "availability": "current",
+    "releaseYear": 2025,
+    "predecessorSlug": null,
+    "msrpUsd": 1249,
+    "msrpSource": {
+      "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "EYE MINI CORE $1,249"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Entry-level AC-powered indoor 2-camera floor monitor delivering direct ball spin data; requires $199/yr Pro Package for GSPro and an optional $1,500 one-time unlock for club data.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "infrared",
+        "rawText": "2 High-speed photometric infrared cameras",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "2 High-speed photometric infrared cameras"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Ground beside ball",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Uneekor only specifies 13 ft minimum width on overhead XO/XR product pages; side-floor EYE MINI CORE publishes no hard minimum room width and fits 10 ft single-car garages with offset hitting."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Side-floor EYE MINI CORE requires zero rear radar setback and publishes no hard minimum room depth on its standalone product page."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Ground-placed EYE MINI CORE has no overhead sensor mount height requirement; ceiling clearance depends on golfer swing height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone EYE MINI CORE product page does not enforce a hard minimum ball-to-screen sensor distance (high-speed cameras read impact inside the 12\" x 8\" hitting box)."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official EYE MINI CORE standalone product page does not publish exact lateral unit-to-ball distance."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 203,
+        "rawText": "8 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\" L x 8\" W"
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\" L x 8\" W"
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be moved across hitting mat for opposite-handed golfers",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground floor unit positioned beside the hitting area."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports Uneekor VIEW alignment calibration",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes Uneekor VIEW virtual driving range and calibration tools."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Marked Balls Needed: No",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Marked Balls Needed No"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "present",
+        "value": true,
+        "rawText": "Stickers required after $1,500 Club Data Unlock",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Stickers required after Club Data Unlock"
+        }
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "indoor_only",
+        "rawText": "This device can only be used indoors",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "This device can only be used indoors."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": true,
+        "rawText": "PC Required: Yes (Ethernet Required)",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "PC Required Yes; Ethernet (Required) Yes"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports indoor simulator putting",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "3rd Party Compatibility Yes for full indoor simulator play."
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back Spin directly measured by dual high-speed cameras",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Axis directly measured by dual high-speed cameras",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Disabled out of the box; requires $1,500 one-time Club Data Unlock upgrade",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data Unlock Available with a one-time software upgrade for $1500.*"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face angle not measured on 2-camera EYE MINI hardware",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Face Angle: No"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 3810,
+        "rawText": "8.4 lbs",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 8.4lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "missing",
+        "reason": "not_applicable",
+        "note": "AC-powered indoor floor unit with no internal battery"
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://uneekor.com/en-us/products/eye-mini-core-standalone",
+        "label": "Uneekor Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/launch-monitors",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "uneekor-eye-mini-lite",
+    "category": "launch-monitor",
+    "brandSlug": "uneekor",
+    "brandName": "Uneekor",
+    "modelName": "EYE MINI LITE",
+    "availability": "current",
+    "releaseYear": 2024,
+    "predecessorSlug": null,
+    "msrpUsd": 1999,
+    "msrpSource": {
+      "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "EYE MINI LITE $1,999"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "AC-powered indoor 2-camera floor monitor with measured ball spin and club path included out of the box; requires $199/yr Uneekor Pro Package for GSPro.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "infrared",
+        "rawText": "2 High-speed photometric infrared cameras",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "2 High-speed photometric infrared cameras"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Ground beside ball",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Uneekor only specifies 13 ft minimum width on overhead XO/XR product pages; side-floor EYE MINI LITE publishes no hard minimum room width and fits 10 ft single-car garages with offset hitting."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Side-floor EYE MINI LITE requires zero rear radar setback and publishes no hard minimum room depth on its standalone product page."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Ground-placed EYE MINI LITE has no overhead sensor mount height requirement; ceiling clearance depends on golfer swing height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone EYE MINI LITE product page does not enforce a hard minimum ball-to-screen sensor distance (high-speed cameras read impact inside the 12\" x 8\" hitting box)."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official EYE MINI LITE product page does not specify lateral unit-to-ball distance."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 203,
+        "rawText": "8 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\" L x 8\" W"
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\" L x 8\" W"
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be moved for opposite-handed golfers",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground floor unit positioned beside the ball."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports alignment and screen calibration in Uneekor VIEW",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Includes Uneekor VIEW software with target alignment."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Marked Balls Needed: No",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Marked Balls Needed No"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "missing",
+        "reason": "conflicting",
+        "note": "Official product page states 'Club Stickers Recommended' whereas the official EYE MINI LITE PDF manual states 'Requires EYE MINI LITE Club Stickers'.",
+        "sources": [
+          {
+            "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+            "kind": "official",
+            "checkedAt": "2026-12-07",
+            "excerpt": "Club Stickers: Recommended"
+          },
+          {
+            "url": "https://download.uneekor.com/docs/EYE_MINI_LITE_Manual.pdf",
+            "kind": "manual",
+            "checkedAt": "2026-12-07",
+            "excerpt": "Club Data: Requires EYE MINI LITE Club Stickers"
+          }
+        ]
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "indoor_only",
+        "rawText": "This device can only be used indoors",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "This device can only be used indoors."
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": true,
+        "rawText": "PC Required: Yes (Ethernet)",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "PC Required Yes; Ethernet Yes"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Putter ball speed tracked from 0.22 mph to 67 mph",
+        "source": {
+          "url": "https://download.uneekor.com/docs/EYE_MINI_LITE_Manual.pdf",
+          "kind": "manual",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Putter: 0.22mph – 67mph"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back Spin directly measured up to 12,000 rpm",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Axis directly measured",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Measured club speed, smash factor, club path, and attack angle",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Measured club speed, smash factor, club path, and attack angle"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face Angle: No",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Face Angle: No"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 3810,
+        "rawText": "8.4 lbs",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 8.4lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "missing",
+        "reason": "not_applicable",
+        "note": "AC-powered indoor floor unit with no internal battery"
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://uneekor.com/en-us/products/eye-mini-lite-standalone",
+        "label": "Uneekor Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/uneekor-eye-mini-lite",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/uneekor-eye-mini-lite-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "uneekor-eye-mini",
+    "category": "launch-monitor",
+    "brandSlug": "uneekor",
+    "brandName": "Uneekor",
+    "modelName": "EYE MINI",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 2999,
+    "msrpSource": {
+      "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "EYE MINI $2,999"
+    },
+    "baseVendorAnnualUsd": 0,
+    "summaryFact": "Portable battery-equipped indoor/outdoor 2-camera floor monitor with E-ink display, iPad VIEW Air support, and $199/yr Pro Package third-party connector.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "tracking_tech": {
+        "status": "present",
+        "value": "infrared",
+        "rawText": "2 High-speed photometric infrared cameras",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "2 High-speed photometric infrared cameras"
+        }
+      },
+      "placement": {
+        "status": "present",
+        "value": "side_floor",
+        "rawText": "Ground - Portable",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground - Portable"
+        }
+      },
+      "min_room_width_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Uneekor only specifies 13 ft minimum width on overhead XO/XR product pages; portable side-floor EYE MINI publishes no hard minimum room width and fits 10 ft single-car garages with offset hitting."
+      },
+      "min_room_depth_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Side-floor EYE MINI requires zero rear radar setback and publishes no hard minimum room depth on its standalone product page."
+      },
+      "min_ceiling_height_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Ground-placed EYE MINI has no overhead sensor mount height requirement; ceiling clearance depends on golfer swing height."
+      },
+      "ball_to_screen_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Standalone EYE MINI product page does not enforce a hard minimum ball-to-screen sensor distance (high-speed cameras read impact inside the 12\" x 8\" hitting box)."
+      },
+      "unit_to_ball_min_mm": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official EYE MINI product page does not publish lateral unit-to-ball distance."
+      },
+      "hitting_zone_width_mm": {
+        "status": "present",
+        "value": 203,
+        "rawText": "8 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\"L x 8\"W"
+        }
+      },
+      "hitting_zone_length_mm": {
+        "status": "present",
+        "value": 305,
+        "rawText": "12 in",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Hitting Zone: 12\"L x 8\"W"
+        }
+      },
+      "both_hands_seamless": {
+        "status": "present",
+        "value": false,
+        "rawText": "Side-floor unit must be moved for opposite-handed golfers",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ground - Portable floor unit beside ball."
+        }
+      },
+      "supports_offset_calibration": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports target calibration in Uneekor VIEW and VIEW Air",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Supports PC VIEW and iPad VIEW Air target alignment."
+        }
+      },
+      "requires_marked_balls": {
+        "status": "present",
+        "value": false,
+        "rawText": "Marked Balls Needed: No",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Marked Balls Needed No"
+        }
+      },
+      "requires_club_stickers": {
+        "status": "missing",
+        "reason": "conflicting",
+        "note": "Official product page states 'Club Stickers Recommended' while official EYE MINI PDF manual states 'Requires EYE MINI Club Stickers'.",
+        "sources": [
+          {
+            "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+            "kind": "official",
+            "checkedAt": "2026-12-07",
+            "excerpt": "Club Stickers: Recommended"
+          },
+          {
+            "url": "https://download.uneekor.com/docs/EYE_MINI_Manual.pdf",
+            "kind": "manual",
+            "checkedAt": "2026-12-07",
+            "excerpt": "Requires EYE MINI Club Stickers"
+          }
+        ]
+      },
+      "indoor_outdoor": {
+        "status": "present",
+        "value": "both",
+        "rawText": "Indoors or outdoors",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "indoors or outdoors"
+        }
+      },
+      "requires_pc": {
+        "status": "present",
+        "value": false,
+        "rawText": "PC Required: Optional (built-in display + iPad VIEW Air / mobile EYE MINI App)",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "PC Required Optional; iOS VIEW Air App and Android/iOS EYE MINI App"
+        }
+      },
+      "measures_putting": {
+        "status": "present",
+        "value": true,
+        "rawText": "Putting Analysis supported (0.22 mph – 67 mph)",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Putting Analysis"
+        }
+      },
+      "spin_rate": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Back Spin directly measured up to 12,000 rpm",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "spin_axis": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Spin Axis directly measured",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Ball Data: Back Spin Yes, Side Spin Yes, Spin Axis Yes"
+        }
+      },
+      "club_path": {
+        "status": "present",
+        "value": true,
+        "method": "measured",
+        "rawText": "Club Path directly measured",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Club Data: Yes Club Path, Yes Club Speed, Yes Smash Factor, Yes Attack Angle"
+        }
+      },
+      "face_angle": {
+        "status": "present",
+        "value": false,
+        "method": "unsupported",
+        "rawText": "Face Angle: No",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Face Angle: No"
+        }
+      },
+      "weight_g": {
+        "status": "present",
+        "value": 3583,
+        "rawText": "7.9 lbs",
+        "source": {
+          "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Weight: 7.9lbs"
+        }
+      },
+      "battery_hours": {
+        "status": "missing",
+        "reason": "not_disclosed",
+        "note": "Official Uneekor EYE MINI product page states rechargeable battery power without disclosing runtime hours."
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://uneekor.com/en-us/products/eye-mini-standalone",
+        "label": "Uneekor Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/products/uneekor-eye-mini-launch-monitor",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "shop-indoor-golf",
+        "url": "https://shopindoorgolf.com/products/uneekor-eye-mini-launch-monitor",
+        "label": "Shop Indoor Golf",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  }
+]

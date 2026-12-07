@@ -1,0 +1,488 @@
+[
+  {
+    "slug": "gspro",
+    "category": "software",
+    "brandSlug": "gspro",
+    "brandName": "GSPro",
+    "modelName": "GSPro Golf Simulator Software (v3)",
+    "availability": "current",
+    "releaseYear": 2021,
+    "predecessorSlug": null,
+    "msrpUsd": 250,
+    "msrpSource": {
+      "url": "https://gsprogolf.com/",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "GSPro Annual Subscription $250 / year (USD + any taxes that apply)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "annual",
+    "softwareAnnualUsd": 250,
+    "softwareLifetimeUsd": null,
+    "summaryFact": "Community-favorite realistic ball-physics Windows PC simulator software ($250/yr, 1,500+ community courses) requiring at least an RTX 3060 for 1080p (RTX 3080 for 4K) and supporting native offset aiming.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows"],
+        "rawText": "Windows 10/11 64-bit PC only",
+        "source": {
+          "url": "https://gsprogolf.com/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Recommended Hardware: Windows 10/11 PC; RTX 3060 minimum for 1080p, RTX 3080 recommended for 4K"
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "NVIDIA RTX 3060 (1080p) / RTX 3080 (4K)",
+        "rawText": "NVIDIA RTX 3060 minimum for 1080p (RTX 3080 recommended for 4K)",
+        "source": {
+          "url": "https://gsprogolf.com/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Minimum for great 1080p play: RTX 3060 GPU, 16GB RAM; Recommended for great 4K play: RTX 3080 GPU, 32GB RAM"
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": true,
+        "rawText": "Native screen offset / camera offset slider shifts target crosshair for narrow garages",
+        "source": {
+          "url": "https://gspro.gitbook.io/gspro-knowledge-base/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Display settings include horizontal screen offset adjustment to align off-center hitting strips."
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 1500,
+        "rawText": "1,500+ official and community-created courses included in $250/yr subscription",
+        "source": {
+          "url": "https://gsprogolf.com/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Thousands of community-created courses with updates for the life of the subscription."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://gsprogolf.com/",
+        "label": "GSPro Official",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "awesome-golf",
+    "category": "software",
+    "brandSlug": "awesome-golf",
+    "brandName": "Awesome Golf",
+    "modelName": "Awesome Golf Simulator",
+    "availability": "current",
+    "releaseYear": 2020,
+    "predecessorSlug": null,
+    "msrpUsd": 349.99,
+    "msrpSource": {
+      "url": "https://insights.awesome-golf.com/docs/reference/licenses/pricing",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Annual $159.99/year; Lifetime Membership $349.99 ($14.99/month)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "hybrid",
+    "softwareAnnualUsd": 159.99,
+    "softwareLifetimeUsd": 349.99,
+    "summaryFact": "Family-friendly cross-platform simulator and range suite running smoothly on iPads, iPhones, Android, and integrated-GPU PCs; available as $159.99/yr annual or $349.99 lifetime buyout.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows", "ios", "ipados", "android"],
+        "rawText": "iOS, iPadOS, Android, ChromeOS, and Windows PC",
+        "source": {
+          "url": "https://insights.awesome-golf.com/docs/reference/compatibility/launch-monitor/list",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Available across iOS, iPadOS, Android, and Windows PC."
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "none",
+        "rawText": "Runs natively on iPad, iPhone, Android, or integrated-GPU PCs with no dedicated gaming GPU required",
+        "source": {
+          "url": "https://insights.awesome-golf.com/docs/reference/licenses/pricing",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Lightweight mobile and PC engine — no dedicated high-wattage gaming GPU required."
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": false,
+        "rawText": "Renders straight down sensor target line without dedicated horizontal projector crosshair offset",
+        "source": {
+          "url": "https://insights.awesome-golf.com/docs/reference/compatibility/launch-monitor/list",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Align launch monitor directly along desired target line."
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 18,
+        "rawText": "18+ virtual & real-inspired courses plus arcade shootouts and bag mapping",
+        "source": {
+          "url": "https://www.awesome-golf.com/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Virtual golf courses, range practice, shootouts, coaching metrics, and family challenges."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.awesome-golf.com/",
+        "label": "Awesome Golf Official",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "e6-connect",
+    "category": "software",
+    "brandSlug": "trugolf",
+    "brandName": "TruGolf",
+    "modelName": "E6 Connect",
+    "availability": "current",
+    "releaseYear": 2019,
+    "predecessorSlug": null,
+    "msrpUsd": 300,
+    "msrpSource": {
+      "url": "https://flightscope.com/products/trugolf-e6-connect-annual-basic-subscription-plan",
+      "kind": "retailer",
+      "checkedAt": "2026-12-07",
+      "excerpt": "TruGolf E6 Connect Annual Basic Subscription Plan Regular price $300 ($600 Expanded)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "annual",
+    "softwareAnnualUsd": 300,
+    "softwareLifetimeUsd": null,
+    "summaryFact": "Broadly compatible iOS and Windows PC golf simulator platform ($300/yr Basic with 27 courses, $600/yr Expanded with 90+ courses) supporting 18+ launch monitor brands.",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows", "ios", "ipados"],
+        "rawText": "E6 CONNECT is available for PC and iOS Users",
+        "source": {
+          "url": "https://trugolf.com/software/e6-connect/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "E6 CONNECT is available for PC and iOS Users."
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "none",
+        "rawText": "Runs natively on iPad/iOS without a PC; Windows PC edition recommends NVIDIA GTX 1070+ dedicated graphics",
+        "source": {
+          "url": "https://trugolf.com/software/e6-connect/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Available on iOS iPad devices and Windows 10/11 PCs with dedicated graphics."
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": true,
+        "rawText": "In-game horizontal tee/screen offset setting supported",
+        "source": {
+          "url": "https://trugolf.com/software/e6-connect/",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Configurable simulator bay settings including horizontal hitting offset calibration."
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 27,
+        "rawText": "27 standard courses + 12 rotating courses on Basic ($300/yr); 90+ on Expanded ($600/yr)",
+        "source": {
+          "url": "https://flightscope.com/products/trugolf-e6-connect-annual-basic-subscription-plan",
+          "kind": "retailer",
+          "checkedAt": "2026-12-07",
+          "excerpt": "27 standard courses, 12 rotating simulated courses, 17 practice areas"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://trugolf.com/software/e6-connect/",
+        "label": "TruGolf Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "rain-or-shine",
+        "url": "https://rainorshinegolf.com/collections/software",
+        "label": "Rain or Shine Golf",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-simulator-software",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "foresight-fsx-play",
+    "category": "software",
+    "brandSlug": "foresight-sports",
+    "brandName": "Foresight Sports",
+    "modelName": "FSX Play",
+    "availability": "current",
+    "releaseYear": 2022,
+    "predecessorSlug": null,
+    "msrpUsd": 2000,
+    "msrpSource": {
+      "url": "https://www.foresightsports.com/pages/fsx-play",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "FSX 2020 + FSX Play perpetual license bundle $2,000 ($500 upgrade for existing FSX 2020 owners; often bundled with GCQuad/Falcon)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "one_time",
+    "softwareAnnualUsd": 0,
+    "softwareLifetimeUsd": 2000,
+    "summaryFact": "Foresight's Unity-powered 4K simulation suite exclusively for Foresight and Bushnell launch monitors; $2,000 perpetual license (or bundled with flagship GCQuad/QuadMAX/Falcon packages).",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows"],
+        "rawText": "Windows 10/11 64-bit gaming PC",
+        "source": {
+          "url": "https://www.foresightsports.com/pages/fsx-play",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Optimized for Windows Gaming Desktop (RTX 3070/3080+ recommended)"
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "NVIDIA RTX 3060 (1080p) / RTX 3080 (4K)",
+        "rawText": "NVIDIA RTX 3060/3070 minimum for 1080p; RTX 3080/4070+ for 4K",
+        "source": {
+          "url": "https://www.foresightsports.com/pages/fsx-play",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Photorealistic Unity 4K graphics require dedicated NVIDIA RTX 30-series or 40-series GPU."
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": true,
+        "rawText": "Built-in horizontal screen center offset calibration",
+        "source": {
+          "url": "https://www.foresightsports.com/pages/fsx-play",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Supports room offset calibration for off-center hitting bays."
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 25,
+        "rawText": "25 base courses included (319+ total courses available for purchase or via Course Pass)",
+        "source": {
+          "url": "https://www.foresightsports.com/pages/fsx-play",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "FSX Play Compatible Courses: 319 available in catalog"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.foresightsports.com/pages/fsx-play",
+        "label": "Foresight Sports Official",
+        "checkedAt": "2026-12-07"
+      },
+      {
+        "retailerId": "carls-place",
+        "url": "https://shop.carlofet.com/accessories/golf-simulator-software",
+        "label": "Carl's Place",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "trackman-virtual-golf",
+    "category": "software",
+    "brandSlug": "trackman",
+    "brandName": "Trackman",
+    "modelName": "Trackman Virtual Golf 3 (TPS)",
+    "availability": "current",
+    "releaseYear": 2024,
+    "predecessorSlug": null,
+    "msrpUsd": 1100,
+    "msrpSource": {
+      "url": "https://rainorshinegolf.com/products/trackman-io-launch-monitor",
+      "kind": "retailer",
+      "checkedAt": "2026-12-07",
+      "excerpt": "1st Year of Trackman Virtual Golf / Software Subscription included with hardware purchase; $1,100/year annual software renewal thereafter"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "annual",
+    "softwareAnnualUsd": 1100,
+    "softwareLifetimeUsd": null,
+    "summaryFact": "Exclusive first-party 4K simulation engine for Trackman iO and Trackman 4 featuring 300+ lidar-scanned tour venues (first year included with new Trackman hardware purchase; $1,100/yr annual renewal thereafter).",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows"],
+        "rawText": "Windows 11 gaming PC (Trackman Performance Studio / VG3)",
+        "source": {
+          "url": "https://www.trackman.com/golf/launch-monitors/software",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "VIRTUAL GOLF 3 & Trackman Performance Studio on Windows PC"
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "NVIDIA RTX 3080 / RTX 4070 Ti",
+        "rawText": "High-end dedicated NVIDIA RTX 3080 / RTX 4070 Ti+ GPU recommended for Virtual Golf 3",
+        "source": {
+          "url": "https://www.trackman.com/golf/launch-monitors/software",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Next-generation Virtual Golf 3 rendering requires high-performance dedicated RTX graphics."
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": true,
+        "rawText": "Automatic on-screen target camera detects exact offset impact point on screen",
+        "source": {
+          "url": "https://www.trackman.com/golf/launch-monitors/tech-specs",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Indoor automatic on-screen target"
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 300,
+        "rawText": "300+ lidar-scanned championship and tour courses",
+        "source": {
+          "url": "https://www.trackman.com/golf/launch-monitors/software",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Full Library of Virtual Golf Courses from legendary tour venues worldwide."
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://www.trackman.com/golf/launch-monitors/software",
+        "label": "Trackman Official",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  },
+  {
+    "slug": "uneekor-refine-plus",
+    "category": "software",
+    "brandSlug": "uneekor",
+    "brandName": "Uneekor",
+    "modelName": "Uneekor Refine+ (Champion Package)",
+    "availability": "current",
+    "releaseYear": 2023,
+    "predecessorSlug": null,
+    "msrpUsd": 399,
+    "msrpSource": {
+      "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+      "kind": "official",
+      "checkedAt": "2026-12-07",
+      "excerpt": "Champion $399 / yr (includes Refine+ 20 courses, AI Trainer, Third-party software connector)"
+    },
+    "baseVendorAnnualUsd": 0,
+    "softwareBillingMode": "annual",
+    "softwareAnnualUsd": 399,
+    "softwareLifetimeUsd": null,
+    "summaryFact": "Uneekor's native Windows simulator course suite bundled in the $399/yr Champion membership (20 courses + practice modes + third-party connector included).",
+    "lastVerifiedAt": "2026-12-07",
+    "images": [],
+    "parameters": {
+      "supported_platforms": {
+        "status": "present",
+        "value": ["windows"],
+        "rawText": "Windows 10/11 64-bit PC (supports 16:9 1920x1080 and 4:3 1024x768)",
+        "source": {
+          "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "REFINE / REFINE+ supports 1920x1080 (16:9) or 1024x768 (4:3) on Windows 10/11 64-bit."
+        }
+      },
+      "min_gpu_tier": {
+        "status": "present",
+        "value": "NVIDIA RTX 3060 (RTX 4070 Ti for AI Trainer)",
+        "rawText": "Dedicated NVIDIA RTX 3060+ (RTX 4070 Ti recommended for AI Trainer / GameDay)",
+        "source": {
+          "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Recommended PC: Intel Core i7 12th Gen, 32 GB RAM, NVIDIA RTX 3060 / 4070 Ti."
+        }
+      },
+      "supports_offset_aim": {
+        "status": "present",
+        "value": true,
+        "rawText": "Supports Uneekor calibration offset aiming on 16:9 and 4:3 screens",
+        "source": {
+          "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Calibration aligns hitting zone to screen centerline."
+        }
+      },
+      "course_count": {
+        "status": "present",
+        "value": 20,
+        "rawText": "20 courses in Refine+ (5 courses in base Refine / 50+ in Ultimate GameDay)",
+        "source": {
+          "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+          "kind": "official",
+          "checkedAt": "2026-12-07",
+          "excerpt": "Pro ($199/yr): Refine (5 courses); Champion ($399/yr): Refine+ (20 courses)"
+        }
+      }
+    },
+    "retailerListings": [
+      {
+        "retailerId": "official",
+        "url": "https://uneekor.com/en-us/discover/software-and-memberships",
+        "label": "Uneekor Official",
+        "checkedAt": "2026-12-07"
+      }
+    ]
+  }
+]
