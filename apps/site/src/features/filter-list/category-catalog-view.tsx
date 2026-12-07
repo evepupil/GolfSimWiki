@@ -122,8 +122,9 @@ export function CategoryCatalogView({
         filter,
         roomFilter: roomFilterState,
         roomSpec,
+        unitSystem,
       }),
-    [products, filter, roomFilterState, roomSpec],
+    [products, filter, roomFilterState, roomSpec, unitSystem],
   );
 
   const activeFilterCount = React.useMemo(() => countActiveFilters(filter, roomFilterState), [filter, roomFilterState]);

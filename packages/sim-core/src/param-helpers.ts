@@ -1,4 +1,4 @@
-import type { AspectRatioId, CatalogProduct, MissingReason, ParameterValueRecord } from "@golfsim/catalog";
+import type { AspectRatioId, CatalogProduct, MissingReason, ParameterValueRecord, UnitSystem } from "@golfsim/catalog";
 import type { RoomPreset, RoomSpec, SafetyStatus } from "./types";
 
 const MM_PER_INCH = 25.4;
@@ -157,6 +157,50 @@ export function formatFeetInches(mm: number): string {
 
 export function formatMeters(mm: number): string {
   return `${(mm / 1000).toFixed(2)} m`;
+}
+
+export function formatDimensionByUnit(mm: number, unitSystem: UnitSystem = "imperial"): string {
+  if (unitSystem === "metric") {
+    const sign = mm < 0 ? "-" : "";
+    const absMm = Math.abs(mm);
+    if (absMm >= 1000) {
+      return `${sign}${(absMm / 1000).toFixed(2)} m`;
+    }
+    return `${sign}${String(Math.round(absMm / 10))} cm`;
+  }
+  return formatFeetInches(mm);
+}
+
+export function formatSmallLengthByUnit(mm: number, decimals = 0, unitSystem: UnitSystem = "imperial"): string {
+  if (unitSystem === "metric") {
+    const absMm = Math.abs(mm);
+    if (absMm >= 1000) {
+      return `${(absMm / 1000).toFixed(2)} m`;
+    }
+    const cm = absMm / 10;
+    return `${cm.toFixed(decimals === 0 ? 0 : 1)} cm`;
+  }
+  return formatInchesUnsigned(mm, decimals);
+}
+
+export function formatSignedMarginByUnit(mm: number, decimals = 1, unitSystem: UnitSystem = "imperial"): string {
+  if (unitSystem === "metric") {
+    const sign = mm >= 0 ? "+" : "-";
+    const cm = Math.abs(mm) / 10;
+    return `${sign}${cm.toFixed(decimals)} cm`;
+  }
+  return formatInchesSigned(mm, decimals);
+}
+
+export function formatNonZeroOffsetByUnit(mm: number, unitSystem: UnitSystem = "imperial"): string {
+  if (unitSystem === "metric") {
+    const absMm = Math.abs(mm);
+    if (absMm <= 0) {
+      return "0 cm";
+    }
+    return `${String(Math.max(1, Math.round(absMm / 10)))} cm`;
+  }
+  return formatNonZeroOffsetInches(mm);
 }
 
 export function formatProductDisplayName(product: CatalogProduct): string {

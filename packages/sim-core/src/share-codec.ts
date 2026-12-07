@@ -2,11 +2,12 @@ import type { AspectRatioId, CatalogBundle, CategoryId } from "@golfsim/catalog"
 import { evaluateRoom } from "./blueprint";
 import { evaluateSimBuild } from "./compatibility";
 import {
+  formatDimensionByUnit,
   formatFeetInches,
-  formatInchesSigned,
-  formatInchesUnsigned,
   formatMeters,
   formatProductDisplayName,
+  formatSignedMarginByUnit,
+  formatSmallLengthByUnit,
   formatUsd,
   isAspectRatioId,
   presetToRoomSpec,
@@ -485,11 +486,15 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
   const selection = input.selection ?? input.report?.selection ?? {};
 
   const report: BuildCompatibilityReport | null =
-    input.report ?? (input.bundle !== undefined ? evaluateSimBuild(input.room, selection, input.bundle) : null);
+    input.report ??
+    (input.bundle !== undefined ? evaluateSimBuild(input.room, selection, input.bundle, unitSystem) : null);
 
   const effectiveRoom = report?.effectiveRoom ?? input.room;
-  const roomEval = report?.roomEvaluation ?? evaluateRoom(effectiveRoom);
+  const roomEval = report?.roomEvaluation ?? evaluateRoom(effectiveRoom, { unitSystem });
   const { swing, optics, obstacles } = roomEval;
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+  const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
+  const fmtSigned = (mm: number, decimals = 1) => formatSignedMarginByUnit(mm, decimals, unitSystem);
 
   const handednessLabel =
     effectiveRoom.handedness === "right"
@@ -500,20 +505,20 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
 
   const offsetSummary =
     swing.recommendedOffsetMm === 0
-      ? "Centered (0 in offset)"
+      ? `Centered (${unitSystem === "metric" ? "0 cm" : "0 in"} offset)`
       : effectiveRoom.handedness === "both"
-        ? `Split RH/LH (${formatInchesUnsigned(swing.recommendedOffsetMm, 1)} each side of center)`
-        : `${formatInchesUnsigned(swing.recommendedOffsetMm, 1)} ${swing.offsetDirection === "left" ? "Left" : "Right"} of center`;
+        ? `Split RH/LH (${fmtSmall(swing.recommendedOffsetMm, 1)} each side of center)`
+        : `${fmtSmall(swing.recommendedOffsetMm, 1)} ${swing.offsetDirection === "left" ? "Left" : "Right"} of center`;
 
   const lines: string[] = [
-    `### Golf Simulator Room & Build Check (${formatFeetInches(effectiveRoom.widthMm)} W x ${formatFeetInches(effectiveRoom.depthMm)} D x ${formatFeetInches(effectiveRoom.ceilingMm)} H)`,
+    `### Golf Simulator Room & Build Check (${fmtDim(effectiveRoom.widthMm)} W x ${fmtDim(effectiveRoom.depthMm)} D x ${fmtDim(effectiveRoom.ceilingMm)} H)`,
     "",
     "**Room & Geometry Summary**",
     `- **Interior Dimensions:** ${formatDualLength(effectiveRoom.widthMm, unitSystem)} W x ${formatDualLength(effectiveRoom.depthMm, unitSystem)} D x ${formatDualLength(effectiveRoom.ceilingMm, unitSystem)} H`,
-    `- **Golfer & Mat:** ${formatFeetInches(effectiveRoom.golferHeightMm)} golfer · ${handednessLabel} · ${formatInchesUnsigned(effectiveRoom.matThicknessMm, 1)} mat -> **${formatFeetInches(swing.effectiveCeilingMm)} effective ceiling**`,
-    `- **Driver Swing Margin:** [${statusBadge(swing.ceilingStatus)}] ${swing.canSwingDriver ? `Clear (${formatInchesSigned(swing.driverMarginMm, 1)} margin)` : `Driver Shortfall (${formatInchesSigned(swing.driverMarginMm, 1)} · ${swing.canSwingIrons ? "Irons OK" : "Too Low"})`}`,
+    `- **Golfer & Mat:** ${fmtDim(effectiveRoom.golferHeightMm)} golfer · ${handednessLabel} · ${fmtSmall(effectiveRoom.matThicknessMm, 1)} mat -> **${fmtDim(swing.effectiveCeilingMm)} effective ceiling**`,
+    `- **Driver Swing Margin:** [${statusBadge(swing.ceilingStatus)}] ${swing.canSwingDriver ? `Clear (${fmtSigned(swing.driverMarginMm, 1)} margin)` : `Driver Shortfall (${fmtSigned(swing.driverMarginMm, 1)} · ${swing.canSwingIrons ? "Irons OK" : "Too Low"})`}`,
     `- **Hitting Offset:** [${statusBadge(swing.lateralStatus)}] ${offsetSummary}`,
-    `- **Screen & Optics:** ${optics.aspectRatio} viewable ${formatFeetInches(optics.screenViewableWidthMm)} x ${formatFeetInches(optics.screenViewableHeightMm)} (${formatInchesUnsigned(optics.rearWallBufferMm, 0)} rear buffer) · Ball ${formatFeetInches(optics.ballToScreenMm)} from screen · Throw ${formatFeetInches(optics.throwMinMm)}–${formatFeetInches(optics.throwMaxMm)} ([${statusBadge(optics.shadowStatus)}] ${optics.shadowStatus === "safe" ? "Zero Shadow" : optics.shadowStatus === "warn" ? "Horizontal Lens Shift Needed" : "Shadow Hazard"})`,
+    `- **Screen & Optics:** ${optics.aspectRatio} viewable ${fmtDim(optics.screenViewableWidthMm)} x ${fmtDim(optics.screenViewableHeightMm)} (${fmtSmall(optics.rearWallBufferMm, 0)} rear buffer) · Ball ${fmtDim(optics.ballToScreenMm)} from screen · Throw ${fmtDim(optics.throwMinMm)}–${fmtDim(optics.throwMaxMm)} ([${statusBadge(optics.shadowStatus)}] ${optics.shadowStatus === "safe" ? "Zero Shadow" : optics.shadowStatus === "warn" ? "Horizontal Lens Shift Needed" : "Shadow Hazard"})`,
   ];
 
   if (obstacles.length > 0) {
@@ -521,7 +526,7 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
     lines.push(`- **Room Obstacles:** ${obstacleNotes}`);
   }
 
-  const resolvedReport = report ?? evaluateSimBuild(effectiveRoom, selection, EMPTY_CATALOG_BUNDLE);
+  const resolvedReport = report ?? evaluateSimBuild(effectiveRoom, selection, EMPTY_CATALOG_BUNDLE, unitSystem);
   const { resolvedProducts, tco, checks } = resolvedReport;
 
   const findProductCostColumns = (

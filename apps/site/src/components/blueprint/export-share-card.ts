@@ -367,16 +367,111 @@ function drawDualBlueprintsOnCanvas(
   ctx.stroke();
   ctx.restore();
 
-  // Hitting mat
+  // Hitting mat (two-tone stance turf + replaceable hitting strip)
   const topMat = rectToPx(topView.hittingMatRect, topMap);
   drawRoundedRect(ctx, topMat.x, topMat.y, topMat.w, topMat.h, 4);
   ctx.fillStyle = palette.safeBg;
-  ctx.globalAlpha = 0.7;
+  ctx.globalAlpha = 0.78;
   ctx.fill();
   ctx.globalAlpha = 1;
   ctx.strokeStyle = palette.safeStroke;
   ctx.lineWidth = 1.5;
   ctx.stroke();
+
+  if (topView.hittingMatRect.widthMm >= 650) {
+    const stripLeftMm = Math.max(
+      topView.hittingMatRect.xMm + 40,
+      Math.min(topView.hittingMatRect.xMm + topView.hittingMatRect.widthMm - 320, topView.hittingBallPoint.xMm - 140),
+    );
+    drawRoundedRect(
+      ctx,
+      topMap.toX(stripLeftMm),
+      topMap.toY(topView.hittingMatRect.yMm + 70),
+      Math.max(6, topMap.scale(280)),
+      Math.max(10, topMap.scale(Math.max(120, topView.hittingMatRect.heightMm - 140))),
+      3,
+    );
+    ctx.fillStyle = palette.brand;
+    ctx.globalAlpha = 0.18;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+
+  // Top-down architectural golfer silhouette
+  const topDir = room.handedness === "left" ? -1 : 1;
+  const topStanceXMm = Math.max(
+    210,
+    Math.min(Math.max(210, room.widthMm - 210), topView.hittingBallPoint.xMm - topDir * 500),
+  );
+  const tsx = topMap.toX(topStanceXMm - topDir * 12);
+  const tsy = topMap.toY(topView.hittingBallPoint.yMm + 65);
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(tsx, tsy, Math.max(4, topMap.scale(126)), Math.max(7, topMap.scale(238)), 0, 0, Math.PI * 2);
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.2;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Driver shaft to ball
+  ctx.beginPath();
+  ctx.moveTo(topMap.toX(topStanceXMm + topDir * 225), topMap.toY(topView.hittingBallPoint.yMm + 48));
+  ctx.lineTo(topMap.toX(topView.hittingBallPoint.xMm - topDir * 10), topMap.toY(topView.hittingBallPoint.yMm + 72));
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.75;
+  ctx.stroke();
+
+  // Cap visor + head crown
+  ctx.beginPath();
+  ctx.arc(
+    topMap.toX(topStanceXMm + topDir * 68),
+    topMap.toY(topView.hittingBallPoint.yMm + 62),
+    Math.max(2.5, topMap.scale(62)),
+    0,
+    Math.PI * 2,
+  );
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.72;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.beginPath();
+  ctx.arc(
+    topMap.toX(topStanceXMm + topDir * 22),
+    topMap.toY(topView.hittingBallPoint.yMm + 62),
+    Math.max(3.5, topMap.scale(96)),
+    0,
+    Math.PI * 2,
+  );
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+
+  // Top-down ceiling projector chassis icon
+  const projTopPt = topView.projectorCone.points[0];
+  if (projTopPt) {
+    drawRoundedRect(
+      ctx,
+      topMap.toX(projTopPt.xMm - 140),
+      topMap.toY(projTopPt.yMm - 95),
+      Math.max(8, topMap.scale(280)),
+      Math.max(6, topMap.scale(190)),
+      3,
+    );
+    ctx.fillStyle = palette.card;
+    ctx.fill();
+    ctx.strokeStyle = palette.opticsStroke;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  }
 
   // Launch monitor zone (with warn dash & hatch support)
   const topLm = rectToPx(topView.launchMonitorZone.rect, topMap);
@@ -599,23 +694,48 @@ function drawDualBlueprintsOnCanvas(
     ctx.restore();
   }
 
-  // Driver swing peak arc & low-ceiling collision band (with non-negative width protection)
+  // 55-degree high-lofted lob wedge launch trajectory ray
+  const wedgeStart = sideView.wedgeTrajectory.startPoint;
+  const wedgeEnd = sideView.wedgeTrajectory.endPoint;
+  if (wedgeStart.xMm > wedgeEnd.xMm + 120) {
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = sideView.wedgeTrajectory.hitsProjector ? palette.warnStroke : palette.brand;
+    ctx.lineWidth = 1.75;
+    ctx.beginPath();
+    ctx.moveTo(sideMap.toX(wedgeStart.xMm), sideMap.toY(wedgeStart.yMm));
+    ctx.lineTo(sideMap.toX(wedgeEnd.xMm), sideMap.toY(wedgeEnd.yMm));
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.font = `600 11px ${FONT_STACK}`;
+    ctx.fillStyle = sideView.wedgeTrajectory.hitsProjector ? palette.warnFg : palette.brand;
+    const wMidX = sideMap.toX(Math.round(wedgeStart.xMm * 0.58 + wedgeEnd.xMm * 0.42));
+    const wMidY = Math.max(sideRoomPx.y + 18, sideMap.toY(Math.round(wedgeStart.yMm * 0.58 + wedgeEnd.yMm * 0.42)) - 6);
+    ctx.fillText(`${String(sideView.wedgeTrajectory.launchAngleDeg)}° Wedge`, wMidX - 58, wMidY);
+    ctx.restore();
+  }
+
+  // Asymmetric biomechanical driver swing envelope & low-ceiling collision band
+  const ballSideXMm = sideView.golferSilhouette.xMm;
+  const golferHMm = Math.max(600, sideView.golferSilhouette.footYMm - sideView.golferSilhouette.headTopYMm);
+  const stanceCenterMm = Math.min(
+    Math.max(optics.screenPlaneYMm + 240, room.depthMm - 260),
+    ballSideXMm + Math.round(golferHMm * 0.115),
+  );
   const arcColors = statusPaletteFor(sideView.swingArc.status, palette);
-  const arcHalfMm = Math.min(1300, Math.round(room.depthMm * 0.24));
+  const fwdReachMm = Math.min(1180, Math.round(room.depthMm * 0.22));
+  const rearReachMm = Math.min(1420, Math.round(room.depthMm * 0.27));
   const maxSafeStartMm = Math.max(0, room.depthMm - 80);
-  const startMm = Math.min(
-    maxSafeStartMm,
-    Math.max(optics.screenPlaneYMm + 80, sideView.swingArc.centerXMm - arcHalfMm),
-  );
-  const endMm = Math.max(
-    startMm,
-    Math.min(Math.max(startMm, room.depthMm - 60), sideView.swingArc.centerXMm + arcHalfMm),
-  );
+  const startMm = Math.min(maxSafeStartMm, Math.max(optics.screenPlaneYMm + 90, ballSideXMm - fwdReachMm));
+  const endMm = Math.max(startMm, Math.min(Math.max(startMm, room.depthMm - 70), stanceCenterMm + rearReachMm));
+  const apexXMm = Math.min(Math.max(startMm + 120, endMm - 120), stanceCenterMm + Math.round(golferHMm * 0.075));
+
   const sx1 = sideMap.toX(startMm);
   const sx2 = Math.max(sx1, sideMap.toX(endMm));
-  const syBase = sideMap.toY(Math.min(room.ceilingMm - 200, sideView.golferSilhouette.shoulderYMm + 240));
+  const sxApex = sideMap.toX(apexXMm);
+  const syFront = sideMap.toY(Math.min(room.ceilingMm - 220, sideView.golferSilhouette.shoulderYMm + 180));
+  const syRear = sideMap.toY(Math.min(room.ceilingMm - 180, sideView.golferSilhouette.shoulderYMm + 360));
   const syPeak = sideMap.toY(sideView.swingArc.peakYMm);
-  const ctrlY = 2 * syPeak - syBase;
 
   if (!swing.canSwingDriver && sx2 > sx1) {
     const bandHeightPx = Math.max(0, sideMap.scale(Math.min(420, Math.max(140, Math.abs(swing.driverMarginMm) + 120))));
@@ -634,51 +754,157 @@ function drawDualBlueprintsOnCanvas(
   ctx.strokeStyle = arcColors.stroke;
   ctx.lineWidth = 2.25;
   ctx.beginPath();
-  ctx.moveTo(sx1, syBase);
-  ctx.quadraticCurveTo(sideMap.toX(sideView.swingArc.centerXMm), ctrlY, sx2, syBase);
+  ctx.moveTo(sx1, syFront);
+  ctx.bezierCurveTo(sx1, syPeak + (syFront - syPeak) * 0.34, sxApex - (sxApex - sx1) * 0.48, syPeak, sxApex, syPeak);
+  ctx.bezierCurveTo(sxApex + (sx2 - sxApex) * 0.54, syPeak, sx2, syPeak + (syRear - syPeak) * 0.38, sx2, syRear);
   ctx.stroke();
   ctx.restore();
 
-  // Golfer silhouette
-  const gx = sideMap.toX(sideView.golferSilhouette.xMm);
+  // Proportional Architectural Golfer Silhouette (replaces stickman on exported PNG)
+  const gx = sideMap.toX(stanceCenterMm);
   const gFootY = sideMap.toY(sideView.golferSilhouette.footYMm);
   const gHeadTopY = sideMap.toY(sideView.golferSilhouette.headTopYMm);
   const gHeightPx = Math.max(24, gFootY - gHeadTopY);
-  const headR = Math.max(4, gHeightPx * 0.07);
-  const hipY = gFootY - gHeightPx * 0.46;
-  const shoulderY = sideMap.toY(sideView.golferSilhouette.shoulderYMm);
+  const s = gHeightPx / 1000;
 
-  ctx.strokeStyle = palette.foreground;
-  ctx.lineWidth = 2.25;
+  ctx.save();
+  ctx.translate(gx, gHeadTopY);
+  ctx.lineJoin = "round";
   ctx.lineCap = "round";
+
+  // Trousers & stance legs
   ctx.beginPath();
-  ctx.arc(gx, gHeadTopY + headR, headR, 0, Math.PI * 2);
+  ctx.moveTo(-72 * s, 488 * s);
+  ctx.lineTo(-150 * s, 956 * s);
+  ctx.lineTo(-80 * s, 956 * s);
+  ctx.lineTo(-8 * s, 594 * s);
+  ctx.lineTo(76 * s, 956 * s);
+  ctx.lineTo(144 * s, 956 * s);
+  ctx.lineTo(76 * s, 488 * s);
+  ctx.closePath();
   ctx.fillStyle = palette.card;
   ctx.fill();
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.2;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Shoes
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.8;
+  ctx.fillRect(-190 * s, 956 * s, 118 * s, 40 * s);
+  ctx.fillRect(72 * s, 956 * s, 98 * s, 40 * s);
+  ctx.globalAlpha = 1;
+
+  // Polo torso
+  ctx.beginPath();
+  ctx.moveTo(-92 * s, 206 * s);
+  ctx.quadraticCurveTo(0, 174 * s, 90 * s, 198 * s);
+  ctx.lineTo(76 * s, 488 * s);
+  ctx.lineTo(-72 * s, 488 * s);
+  ctx.closePath();
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.3;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Head & golf cap visor
+  ctx.beginPath();
+  ctx.arc(-10 * s, 98 * s, Math.max(3, 58 * s), 0, Math.PI * 2);
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.5;
   ctx.stroke();
 
   ctx.beginPath();
-  ctx.moveTo(gx, gHeadTopY + headR * 2 + 2);
-  ctx.lineTo(gx + 3, hipY);
-  ctx.moveTo(gx + 3, hipY);
-  ctx.lineTo(gx - 5, gFootY);
-  ctx.moveTo(gx + 3, hipY);
-  ctx.lineTo(gx + 7, gFootY);
-  ctx.moveTo(gx + 1, shoulderY);
-  ctx.lineTo(gx - gHeightPx * 0.16, gFootY - gHeightPx * 0.48);
+  ctx.arc(-10 * s, 84 * s, Math.max(3, 56 * s), Math.PI, 0);
+  ctx.lineTo(-116 * s, 96 * s);
+  ctx.closePath();
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.8;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  // Raised swing arm + driver shaft + 460cc driver head
+  ctx.beginPath();
+  ctx.moveTo(-82 * s, 218 * s);
+  ctx.lineTo(74 * s, 88 * s);
+  ctx.lineTo(98 * s, 108 * s);
+  ctx.lineTo(-48 * s, 250 * s);
+  ctx.closePath();
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.fillStyle = palette.foreground;
+  ctx.globalAlpha = 0.26;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.4;
   ctx.stroke();
 
-  // Projector lens dot
+  ctx.beginPath();
+  ctx.moveTo(88 * s, 94 * s);
+  ctx.lineTo(395 * s, 278 * s);
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.ellipse(402 * s, 304 * s, Math.max(3, 28 * s), Math.max(2, 18 * s), 0.45, 0, Math.PI * 2);
+  ctx.fillStyle = palette.foreground;
+  ctx.fill();
+  ctx.restore();
+
+  // Golf ball on mat
   ctx.beginPath();
   ctx.arc(
-    sideMap.toX(sideView.projectorLensPoint.xMm),
-    sideMap.toY(sideView.projectorLensPoint.yMm),
-    5,
+    sideMap.toX(ballSideXMm),
+    gFootY - Math.max(2.5, sideMap.scale(26)),
+    Math.max(2.5, sideMap.scale(32)),
     0,
     Math.PI * 2,
   );
-  ctx.fillStyle = palette.opticsStroke;
+  ctx.fillStyle = palette.card;
   ctx.fill();
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.8;
+  ctx.stroke();
+
+  // Ceiling-mounted short-throw projector bracket & housing
+  const pLensX = sideMap.toX(sideView.projectorLensPoint.xMm);
+  const pLensY = sideMap.toY(sideView.projectorLensPoint.yMm);
+  const pBodyW = Math.max(14, sideMap.scale(280));
+  const pBodyH = Math.max(7, sideMap.scale(114));
+  const pBodyX = pLensX + Math.max(1, sideMap.scale(8));
+  const pBodyY = Math.max(sideRoomPx.y + 3, pLensY - pBodyH * 0.56);
+  // Ceiling plate & vertical drop mast
+  ctx.fillStyle = palette.foreground;
+  ctx.fillRect(pBodyX + pBodyW * 0.2, sideRoomPx.y, pBodyW * 0.6, Math.max(2.5, sideMap.scale(24)));
+  ctx.fillStyle = palette.mutedForeground;
+  ctx.fillRect(
+    pBodyX + pBodyW * 0.43,
+    sideRoomPx.y + 2,
+    Math.max(2.5, sideMap.scale(34)),
+    Math.max(2, pBodyY - sideRoomPx.y),
+  );
+  // Projector body & front lens
+  drawRoundedRect(ctx, pBodyX, pBodyY, pBodyW, pBodyH, 3);
+  ctx.fillStyle = palette.card;
+  ctx.fill();
+  ctx.strokeStyle = palette.foreground;
+  ctx.lineWidth = 1.6;
+  ctx.stroke();
+  ctx.fillStyle = palette.opticsStroke;
+  ctx.fillRect(pLensX - 3, pLensY - Math.max(2.5, pBodyH * 0.24), 5, Math.max(5, pBodyH * 0.48));
 
   ctx.restore();
 
@@ -757,7 +983,7 @@ export async function exportBlueprintShareCard({
   }
 
   const { effectiveRoom, resolvedProducts, tco, checks, overallStatus } = report;
-  const roomEvaluation = resolveBuildDisplayRoomEvaluation(report);
+  const roomEvaluation = resolveBuildDisplayRoomEvaluation(report, unitSystem);
 
   // 1. Outer background canvas
   ctx.fillStyle = palette.background;

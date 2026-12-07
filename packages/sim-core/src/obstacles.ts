@@ -1,4 +1,5 @@
-import { formatFeetInches, formatInchesUnsigned } from "./param-helpers";
+import type { UnitSystem } from "@golfsim/catalog";
+import { formatDimensionByUnit, formatSmallLengthByUnit } from "./param-helpers";
 import {
   BOTH_HANDS_CENTER_MIN_WIDTH_MM,
   calculateSwingClearance,
@@ -19,6 +20,7 @@ export const DEFAULT_OVERHEAD_OPENER_DROP_MM = 305;
 export function detectObstacleConflicts(
   room: RoomSpec,
   precomputedSwing?: SwingClearanceResult,
+  unitSystem: UnitSystem = "imperial",
 ): readonly ObstacleConflict[] {
   const swing = precomputedSwing ?? calculateSwingClearance(room);
   const conflicts: ObstacleConflict[] = [];
@@ -34,8 +36,8 @@ export function detectObstacleConflicts(
       severity: isHardCollision ? "danger" : "warn",
       title: "Overhead Garage Door Opener in Swing Zone",
       detail: isHardCollision
-        ? `Center trolley motor drops ${formatInchesUnsigned(dropMm, 0)} to ${formatFeetInches(openerClearanceAboveMatMm)} above mat, colliding with driver follow-through. Convert to a wall-mounted jackshaft opener.`
-        : `Center opener rail hangs at ${formatFeetInches(openerClearanceAboveMatMm)} above mat along central bay axis and may obstruct swing or projector throw. Consider a jackshaft opener.`,
+        ? `Center trolley motor drops ${formatSmallLengthByUnit(dropMm, 0, unitSystem)} to ${formatDimensionByUnit(openerClearanceAboveMatMm, unitSystem)} above mat, colliding with driver follow-through. Convert to a wall-mounted jackshaft opener.`
+        : `Center opener rail hangs at ${formatDimensionByUnit(openerClearanceAboveMatMm, unitSystem)} above mat along central bay axis and may obstruct swing or projector throw. Consider a jackshaft opener.`,
       clearanceHeightMm: openerClearanceAboveMatMm,
       shortfallMm,
       suggestedAccessoryKind: "jackshaft_opener",
@@ -50,7 +52,7 @@ export function detectObstacleConflicts(
         kind: "low_beam_or_duct",
         severity: "danger",
         title: "Low Beam / Duct Below Driver Arc",
-        detail: `Beam clearance is ${formatFeetInches(beamClearanceAboveMatMm)} above mat (${formatInchesUnsigned(shortfallMm, 1)} below driver minimum). Shift hitting zone clear of beam or add ceiling baffle protection.`,
+        detail: `Beam clearance is ${formatDimensionByUnit(beamClearanceAboveMatMm, unitSystem)} above mat (${formatSmallLengthByUnit(shortfallMm, 1, unitSystem)} below driver minimum). Shift hitting zone clear of beam or add ceiling baffle protection.`,
         clearanceHeightMm: beamClearanceAboveMatMm,
         shortfallMm,
         suggestedAccessoryKind: "ceiling_baffle",
@@ -61,7 +63,7 @@ export function detectObstacleConflicts(
         kind: "low_beam_or_duct",
         severity: "warn",
         title: "Tight Clearance Under Beam / Duct",
-        detail: `Beam leaves ${formatFeetInches(beamClearanceAboveMatMm)} above mat (${formatInchesUnsigned(shortfallMm, 1)} below comfort buffer). Add foam ceiling baffle if positioned downrange.`,
+        detail: `Beam leaves ${formatDimensionByUnit(beamClearanceAboveMatMm, unitSystem)} above mat (${formatSmallLengthByUnit(shortfallMm, 1, unitSystem)} below comfort buffer). Add foam ceiling baffle if positioned downrange.`,
         clearanceHeightMm: beamClearanceAboveMatMm,
         shortfallMm,
         suggestedAccessoryKind: "ceiling_baffle",
@@ -85,8 +87,8 @@ export function detectObstacleConflicts(
       severity: isUnplayable ? "danger" : "warn",
       title: isUnplayable ? "Side Door Clearance Blocks Safe Swing" : "Side Clearance Forces Hitting Offset",
       detail: isUnplayable
-        ? `Reserving ${formatInchesUnsigned(totalSideClearanceMm, 0)} for side door/window clearance shrinks usable width to ${formatFeetInches(swing.usableWidthMm)}, below the 9'0" minimum.`
-        : `Reserving ${formatInchesUnsigned(totalSideClearanceMm, 0)} for side door/window clearance narrows usable width to ${formatFeetInches(swing.usableWidthMm)}, requiring off-center hitting.`,
+        ? `Reserving ${formatSmallLengthByUnit(totalSideClearanceMm, 0, unitSystem)} for side door/window clearance shrinks usable width to ${formatDimensionByUnit(swing.usableWidthMm, unitSystem)}, below the ${formatDimensionByUnit(MIN_OFFSET_VIABLE_WIDTH_MM, unitSystem)} minimum.`
+        : `Reserving ${formatSmallLengthByUnit(totalSideClearanceMm, 0, unitSystem)} for side door/window clearance narrows usable width to ${formatDimensionByUnit(swing.usableWidthMm, unitSystem)}, requiring off-center hitting.`,
       shortfallMm,
       suggestedAccessoryKind: null,
     });

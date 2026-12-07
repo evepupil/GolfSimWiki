@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
-import { formatUsd, type CatalogBundle, type CatalogProduct, type CategoryId } from "@golfsim/catalog";
+import { formatUsd, type CatalogBundle, type CatalogProduct, type CategoryId, type UnitSystem } from "@golfsim/catalog";
 import {
   encodeShareState,
   formatProductDisplayName,
@@ -18,6 +18,7 @@ export interface TierRecommendationsSectionProps {
   readonly room: RoomSpec;
   readonly selection?: SimBuildSelection | undefined;
   readonly bundle: CatalogBundle;
+  readonly unitSystem?: UnitSystem | undefined;
 }
 
 function StatusIcon({ status }: { readonly status: SafetyStatus }) {
@@ -50,8 +51,13 @@ function formatItemPriceTag(product: CatalogProduct): string {
   return product.msrpUsd !== null ? formatUsd(product.msrpUsd) : "TBD";
 }
 
-export function TierRecommendationsSection({ room, selection, bundle }: TierRecommendationsSectionProps) {
-  const tiers = recommendThreeTierBuilds(room, bundle);
+export function TierRecommendationsSection({
+  room,
+  selection,
+  bundle,
+  unitSystem = "imperial",
+}: TierRecommendationsSectionProps) {
+  const tiers = recommendThreeTierBuilds(room, bundle, unitSystem);
 
   return (
     <section aria-labelledby="tier-builds-heading" className="flex flex-col gap-4">

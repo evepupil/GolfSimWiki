@@ -180,7 +180,7 @@ export function GuideDetailClient({ guide, category, categoryProducts, compatibi
     let fitTotal = 0;
     for (const p of matchedProducts) {
       if (roomFilterState.enabled) {
-        const fit = checkProductRoomFit(p, roomSpec);
+        const fit = checkProductRoomFit(p, roomSpec, null, unitSystem);
         fitMap.set(p.slug, fit);
         if (fit.fits) fitTotal += 1;
       } else {
@@ -197,7 +197,7 @@ export function GuideDetailClient({ guide, category, categoryProducts, compatibi
       roomFitBySlug: fitMap,
       fittingCount: fitTotal,
     };
-  }, [matchedProducts, roomFilterState, roomSpec]);
+  }, [matchedProducts, roomFilterState, roomSpec, unitSystem]);
 
   const ruleChips = React.useMemo(() => {
     return Object.entries(guide.filterPreset)

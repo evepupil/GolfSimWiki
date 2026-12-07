@@ -202,6 +202,20 @@ async function triggerEmptyFilterResults(page) {
   }
 }
 
+async function switchToMetricUnits(page) {
+  const metricBtn = page.getByRole("radio", { name: /Metric/i }).first();
+  if ((await metricBtn.count()) > 0) {
+    await metricBtn.click();
+    await page.waitForTimeout(200);
+    return;
+  }
+  const fallbackBtn = page.locator("header button", { hasText: "m / cm" }).first();
+  if ((await fallbackBtn.count()) > 0) {
+    await fallbackBtn.click();
+    await page.waitForTimeout(200);
+  }
+}
+
 function buildScenes(fixtures) {
   // 10' W x 16' D x 9'0" H single-car narrow garage with overhead opener -> lateral offset + opener conflict
   const narrowCalculatorPath = "/calculator/?w=3048&d=4877&h=2743&gh=1803&hand=r&mt=38&ar=4%3A3&op=1";
@@ -217,8 +231,14 @@ function buildScenes(fixtures) {
     "home-mobile": { context: mobile, path: "/", fullPage: true },
     "home-dark": { context: dark, path: "/" },
 
-    // 2. Narrow-Garage Offset Calculator Page (1440, 1024, 800, 390, Dark)
+    // 2. Narrow-Garage Offset Calculator Page (1440, Metric 1440, 1024, 800, 390, Dark)
     "calculator-desktop": { context: desktop, path: narrowCalculatorPath, fullPage: true },
+    "calculator-metric-desktop": {
+      context: desktop,
+      path: narrowCalculatorPath,
+      act: switchToMetricUnits,
+      fullPage: true,
+    },
     "calculator-laptop": { context: laptop, path: narrowCalculatorPath },
     "calculator-tablet": { context: tablet, path: narrowCalculatorPath },
     "calculator-mobile": { context: mobile, path: narrowCalculatorPath, fullPage: true },

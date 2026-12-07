@@ -91,7 +91,10 @@ export function BuilderWorkbench() {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  const report = useMemo(() => evaluateSimBuild(room, selection, bundle), [bundle, room, selection]);
+  const report = useMemo(
+    () => evaluateSimBuild(room, selection, bundle, unitSystem),
+    [bundle, room, selection, unitSystem],
+  );
 
   const handleOpenPicker = useCallback((slot: BuilderSlotDefinition) => {
     setActivePickerSlot(slot);

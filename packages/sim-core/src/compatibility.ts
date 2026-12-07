@@ -4,6 +4,7 @@ import {
   type CatalogProduct,
   type CategoryId,
   type SoftwareCompatibilityRule,
+  type UnitSystem,
 } from "@golfsim/catalog";
 import { evaluateRoom } from "./blueprint";
 import {
@@ -14,10 +15,10 @@ import {
   calculateOpticsLayout,
 } from "./optics";
 import {
-  formatFeetInches,
-  formatInchesSigned,
-  formatInchesUnsigned,
-  formatNonZeroOffsetInches,
+  formatDimensionByUnit,
+  formatNonZeroOffsetByUnit,
+  formatSignedMarginByUnit,
+  formatSmallLengthByUnit,
   formatUsd,
   getBooleanParam,
   getMissingParamReason,
@@ -26,7 +27,12 @@ import {
   getStringParam,
   worstSafetyStatus,
 } from "./param-helpers";
-import { calculateSwingClearance } from "./swing";
+import {
+  BOTH_HANDS_CENTER_MIN_WIDTH_MM,
+  calculateSwingClearance,
+  MIN_OFFSET_VIABLE_WIDTH_MM,
+  SINGLE_HAND_CENTER_MIN_WIDTH_MM,
+} from "./swing";
 import { calculateThreeYearTco } from "./tco";
 import type {
   BuildCompatibilityReport,
@@ -105,10 +111,13 @@ export function checkProductRoomFit(
   product: CatalogProduct,
   room: RoomSpec,
   referenceEnclosure?: CatalogProduct | null,
+  unitSystem: UnitSystem = "imperial",
 ): ProductRoomFitResult {
   const swing = calculateSwingClearance(room);
   const reasons: string[] = [];
   let status: SafetyStatus = "safe";
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+  const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
 
   const rearBufferMm =
     getNumberParam(referenceEnclosure, STANDARD_PARAM_KEYS.enclosure.rearWallBufferMm) ?? DEFAULT_REAR_WALL_BUFFER_MM;
@@ -122,7 +131,7 @@ export function checkProductRoomFit(
 
     if (minDepthMm !== null && room.depthMm < minDepthMm) {
       status = "danger";
-      reasons.push(`Needs ${formatFeetInches(minDepthMm)} room depth (room is ${formatFeetInches(room.depthMm)}).`);
+      reasons.push(`Needs ${fmtDim(minDepthMm)} room depth (room is ${fmtDim(room.depthMm)}).`);
     }
 
     if (isRearPlacedMonitor(product)) {
@@ -132,7 +141,7 @@ export function checkProductRoomFit(
       if (room.depthMm < totalRequiredDepthMm) {
         status = "danger";
         reasons.push(
-          `Rear radar requires ${formatFeetInches(totalRequiredDepthMm)} total depth (${formatInchesUnsigned(rearBufferMm, 0)} screen buffer + ${formatFeetInches(flightNeededMm)} ball flight + ${formatFeetInches(rearUnitNeededMm)} behind ball).`,
+          `Rear radar requires ${fmtDim(totalRequiredDepthMm)} total depth (${fmtSmall(rearBufferMm, 0)} screen buffer + ${fmtDim(flightNeededMm)} ball flight + ${fmtDim(rearUnitNeededMm)} behind ball).`,
         );
       }
     } else if (ballToScreenMinMm !== null) {
@@ -140,23 +149,19 @@ export function checkProductRoomFit(
       if (room.depthMm < totalFrontDepthNeededMm) {
         status = "danger";
         reasons.push(
-          `Minimum ball-to-screen distance (${formatFeetInches(ballToScreenMinMm)}) leaves insufficient backswing depth in ${formatFeetInches(room.depthMm)} room.`,
+          `Minimum ball-to-screen distance (${fmtDim(ballToScreenMinMm)}) leaves insufficient backswing depth in ${fmtDim(room.depthMm)} room.`,
         );
       }
     }
 
     if (minCeilingMm !== null && room.ceilingMm < minCeilingMm) {
       status = "danger";
-      reasons.push(
-        `Requires ${formatFeetInches(minCeilingMm)} ceiling height (room is ${formatFeetInches(room.ceilingMm)}).`,
-      );
+      reasons.push(`Requires ${fmtDim(minCeilingMm)} ceiling height (room is ${fmtDim(room.ceilingMm)}).`);
     }
 
     if (minWidthMm !== null && swing.usableWidthMm < minWidthMm) {
       status = "danger";
-      reasons.push(
-        `Requires ${formatFeetInches(minWidthMm)} usable width (room has ${formatFeetInches(swing.usableWidthMm)}).`,
-      );
+      reasons.push(`Requires ${fmtDim(minWidthMm)} usable width (room has ${fmtDim(swing.usableWidthMm)}).`);
     }
 
     const depthMissingReason = getMissingParamReason(product, STANDARD_PARAM_KEYS.launchMonitor.minRoomDepthMm);
@@ -188,13 +193,13 @@ export function checkProductRoomFit(
     if (outerWidthMm !== null && outerWidthMm > swing.usableWidthMm) {
       status = "danger";
       reasons.push(
-        `Enclosure outer width (${formatFeetInches(outerWidthMm)}) exceeds usable bay width (${formatFeetInches(swing.usableWidthMm)}).`,
+        `Enclosure outer width (${fmtDim(outerWidthMm)}) exceeds usable bay width (${fmtDim(swing.usableWidthMm)}).`,
       );
     }
     if (outerHeightMm !== null && outerHeightMm > room.ceilingMm) {
       status = "danger";
       reasons.push(
-        `Enclosure outer height (${formatFeetInches(outerHeightMm)}) exceeds room ceiling (${formatFeetInches(room.ceilingMm)}).`,
+        `Enclosure outer height (${fmtDim(outerHeightMm)}) exceeds room ceiling (${fmtDim(room.ceilingMm)}).`,
       );
     }
     if (encRearBufferMm + outerDepthMm > room.depthMm - MIN_REAR_BACKSWING_DEPTH_MM) {
@@ -208,7 +213,7 @@ export function checkProductRoomFit(
     });
     if (!optics.throwFitsRoomDepth) {
       status = "danger";
-      reasons.push(`Minimum throw distance (${formatFeetInches(optics.throwMinMm)}) exceeds available room depth.`);
+      reasons.push(`Minimum throw distance (${fmtDim(optics.throwMinMm)}) exceeds available room depth.`);
     } else if (optics.shadowStatus === "danger") {
       status = "danger";
       reasons.push(
@@ -225,9 +230,7 @@ export function checkProductRoomFit(
 
     if (matWidthMm !== null && matWidthMm > swing.usableWidthMm) {
       status = "danger";
-      reasons.push(
-        `Mat width (${formatFeetInches(matWidthMm)}) exceeds usable width (${formatFeetInches(swing.usableWidthMm)}).`,
-      );
+      reasons.push(`Mat width (${fmtDim(matWidthMm)}) exceeds usable width (${fmtDim(swing.usableWidthMm)}).`);
     }
     if (matLengthMm !== null && matLengthMm > room.depthMm - rearBufferMm - 600) {
       status = "danger";
@@ -237,14 +240,10 @@ export function checkProductRoomFit(
       const swingWithMat = calculateSwingClearance({ ...room, matThicknessMm: Math.round(thicknessMm) });
       if (!swingWithMat.canSwingIrons) {
         status = "danger";
-        reasons.push(
-          `${formatInchesUnsigned(thicknessMm, 1)} mat thickness leaves insufficient ceiling height even for irons.`,
-        );
+        reasons.push(`${fmtSmall(thicknessMm, 1)} mat thickness leaves insufficient ceiling height even for irons.`);
       } else if (!swingWithMat.canSwingDriver && swing.canSwingDriver) {
         status = worstSafetyStatus([status, "warn"]);
-        reasons.push(
-          `${formatInchesUnsigned(thicknessMm, 1)} thick mat reduces effective ceiling below driver threshold.`,
-        );
+        reasons.push(`${fmtSmall(thicknessMm, 1)} thick mat reduces effective ceiling below driver threshold.`);
       }
     }
   } else if (product.category === "accessory") {
@@ -252,7 +251,7 @@ export function checkProductRoomFit(
     const maxWallSideMm = Math.max(room.obstacles.sideClearanceLeftMm, room.obstacles.sideClearanceRightMm, 305);
     if (reqSideMm !== null && reqSideMm > room.widthMm && reqSideMm > maxWallSideMm) {
       status = "danger";
-      reasons.push(`Requires ${formatInchesUnsigned(reqSideMm, 0)} side mounting clearance.`);
+      reasons.push(`Requires ${fmtSmall(reqSideMm, 0)} side mounting clearance.`);
     }
   }
 
@@ -269,21 +268,25 @@ function buildSpaceFitCheck(
   obstacles: readonly ObstacleConflict[],
   optics: OpticsLayoutResult,
   resolved: ResolvedBuildProducts,
+  unitSystem: UnitSystem = "imperial",
 ): CompatibilityCheckItem {
   const details: string[] = [];
   const statuses: SafetyStatus[] = [swing.ceilingStatus, swing.lateralStatus, optics.depthStatus];
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+  const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
+  const fmtSigned = (mm: number, decimals = 1) => formatSignedMarginByUnit(mm, decimals, unitSystem);
 
   if (swing.canSwingDriver) {
     details.push(
-      `Effective ceiling after ${formatInchesUnsigned(effectiveRoom.matThicknessMm, 1)} mat is ${formatFeetInches(swing.effectiveCeilingMm)} (${formatInchesSigned(swing.driverMarginMm, 1)} driver margin).`,
+      `Effective ceiling after ${fmtSmall(effectiveRoom.matThicknessMm, 1)} mat is ${fmtDim(swing.effectiveCeilingMm)} (${fmtSigned(swing.driverMarginMm, 1)} driver margin).`,
     );
   } else if (swing.canSwingIrons) {
     details.push(
-      `Effective ceiling after ${formatInchesUnsigned(effectiveRoom.matThicknessMm, 1)} mat is ${formatFeetInches(swing.effectiveCeilingMm)} (${formatInchesSigned(swing.driverMarginMm, 1)} short for driver; irons fit).`,
+      `Effective ceiling after ${fmtSmall(effectiveRoom.matThicknessMm, 1)} mat is ${fmtDim(swing.effectiveCeilingMm)} (${fmtSigned(swing.driverMarginMm, 1)} short for driver; irons fit).`,
     );
   } else {
     details.push(
-      `Effective ceiling (${formatFeetInches(swing.effectiveCeilingMm)}) is too low for both driver and full iron swings.`,
+      `Effective ceiling (${fmtDim(swing.effectiveCeilingMm)}) is too low for both driver and full iron swings.`,
     );
   }
 
@@ -300,19 +303,19 @@ function buildSpaceFitCheck(
   }
 
   if (resolved.enclosure !== null) {
-    const encFit = checkProductRoomFit(resolved.enclosure, effectiveRoom);
+    const encFit = checkProductRoomFit(resolved.enclosure, effectiveRoom, null, unitSystem);
     statuses.push(encFit.status);
     if (encFit.reasons.length > 0) {
       details.push(...encFit.reasons);
     } else {
       details.push(
-        `${resolved.enclosure.modelName} outer frame (${formatFeetInches(optics.enclosureOuterWidthMm)} W x ${formatFeetInches(optics.enclosureOuterHeightMm)} H) fits with ${formatInchesUnsigned(optics.rearWallBufferMm, 0)} rear wall buffer.`,
+        `${resolved.enclosure.modelName} outer frame (${fmtDim(optics.enclosureOuterWidthMm)} W x ${fmtDim(optics.enclosureOuterHeightMm)} H) fits with ${fmtSmall(optics.rearWallBufferMm, 0)} rear wall buffer.`,
       );
     }
   }
 
   if (resolved.launchMonitor !== null) {
-    const lmFit = checkProductRoomFit(resolved.launchMonitor, effectiveRoom, resolved.enclosure);
+    const lmFit = checkProductRoomFit(resolved.launchMonitor, effectiveRoom, resolved.enclosure, unitSystem);
     // Separate handedness warning from pure physical space check
     const spatialReasons = lmFit.reasons.filter((reason) => !reason.includes("physically moved between"));
     if (!lmFit.fits) {
@@ -327,7 +330,7 @@ function buildSpaceFitCheck(
   }
 
   if (resolved.mat !== null) {
-    const matFit = checkProductRoomFit(resolved.mat, effectiveRoom, resolved.enclosure);
+    const matFit = checkProductRoomFit(resolved.mat, effectiveRoom, resolved.enclosure, unitSystem);
     if (!matFit.fits) {
       statuses.push("danger");
       details.push(...matFit.reasons);
@@ -353,10 +356,10 @@ function buildSpaceFitCheck(
   } else if (finalStatus === "warn") {
     summary =
       swing.recommendedOffsetMm > 0
-        ? `Fits room height & depth; narrow ${formatFeetInches(swing.usableWidthMm)} width requires ${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} offset.`
+        ? `Fits room height & depth; narrow ${fmtDim(swing.usableWidthMm)} width requires ${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)} offset.`
         : (details[0] ?? "Tight clearance margin — verify measurements carefully.");
   } else {
-    summary = `Full driver clearance (${formatInchesSigned(swing.driverMarginMm, 1)}) and hardware footprint fit cleanly.`;
+    summary = `Full driver clearance (${fmtSigned(swing.driverMarginMm, 1)}) and hardware footprint fit cleanly.`;
   }
 
   return {
@@ -372,17 +375,21 @@ function buildOffsetAndHandednessCheck(
   effectiveRoom: RoomSpec,
   swing: SwingClearanceResult,
   resolved: ResolvedBuildProducts,
+  unitSystem: UnitSystem = "imperial",
 ): CompatibilityCheckItem {
   const details: string[] = [];
   const statuses: SafetyStatus[] = [];
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+  const fmtOffset = (mm: number) => formatNonZeroOffsetByUnit(mm, unitSystem);
 
   if (swing.lateralStatus === "danger") {
+    const minViableStr = fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM);
     return {
       id: "offset_and_handedness",
       title: "Hitting Offset & Handedness",
       status: "danger",
-      summary: `Usable width (${formatFeetInches(swing.usableWidthMm)}) is under the 9'0" minimum even with maximum hitting offset.`,
-      details: [`At least 9'0" (2743 mm) usable width is needed for safe driver backswing + 3.5 ft front-wall buffer.`],
+      summary: `Usable width (${fmtDim(swing.usableWidthMm)}) is under the ${minViableStr} minimum even with maximum hitting offset.`,
+      details: [`At least ${minViableStr} usable width is needed for safe driver backswing + front-wall buffer.`],
     };
   }
 
@@ -394,14 +401,13 @@ function buildOffsetAndHandednessCheck(
   const swSupportsOffset = getBooleanParam(sw, STANDARD_PARAM_KEYS.software.supportsOffsetAim);
 
   if (effectiveRoom.handedness === "both") {
+    const bothMinStr = fmtDim(BOTH_HANDS_CENTER_MIN_WIDTH_MM);
     if (swing.bothHandsCenterViable) {
-      details.push(
-        `Usable width (${formatFeetInches(swing.usableWidthMm)}) supports centered RH & LH play (>= 14'0").`,
-      );
+      details.push(`Usable width (${fmtDim(swing.usableWidthMm)}) supports centered RH & LH play (>= ${bothMinStr}).`);
     } else {
       statuses.push("warn");
       details.push(
-        `Room width under 14'0" requires split RH/LH hitting positions (${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} each side of center).`,
+        `Room width under ${bothMinStr} requires split RH/LH hitting positions (${fmtOffset(swing.recommendedOffsetMm)} each side of center).`,
       );
     }
 
@@ -415,7 +421,7 @@ function buildOffsetAndHandednessCheck(
         if (!swing.bothHandsCenterViable && lmZoneWidthMm !== null && lmZoneWidthMm < swing.recommendedOffsetMm * 2) {
           statuses.push("warn");
           details.push(
-            `${lm.modelName} hitting zone width (${formatInchesUnsigned(lmZoneWidthMm, 1)}) is narrower than the split RH/LH tee spacing.`,
+            `${lm.modelName} hitting zone width (${formatSmallLengthByUnit(lmZoneWidthMm, 1, unitSystem)}) is narrower than the split RH/LH tee spacing.`,
           );
         } else {
           details.push(`${lm.modelName} supports seamless right- and left-handed play without moving the unit.`);
@@ -428,7 +434,7 @@ function buildOffsetAndHandednessCheck(
     const dirText =
       swing.offsetDirection === "left" ? "left" : swing.offsetDirection === "right" ? "right" : "off-center";
     details.push(
-      `Ball position shifts ${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} ${dirText} of screen center to protect driver backswing.`,
+      `Ball position shifts ${fmtOffset(swing.recommendedOffsetMm)} ${dirText} of screen center to protect driver backswing.`,
     );
 
     if (sw !== null && swSupportsOffset === false && lmSupportsOffset !== true) {
@@ -462,7 +468,9 @@ function buildOffsetAndHandednessCheck(
       }
     }
   } else if (effectiveRoom.handedness !== "both") {
-    details.push("Room is wide enough (>= 13'0\") for dead-center hitting with zero offset compensation.");
+    details.push(
+      `Room is wide enough (>= ${fmtDim(SINGLE_HAND_CENTER_MIN_WIDTH_MM)}) for dead-center hitting with zero offset compensation.`,
+    );
   }
 
   const finalStatus = worstSafetyStatus(statuses);
@@ -473,9 +481,9 @@ function buildOffsetAndHandednessCheck(
     summary =
       effectiveRoom.handedness === "both" && lmBothSeamless === false
         ? `${lm?.modelName ?? "Side monitor"} requires manual repositioning between RH and LH golfers.`
-        : `${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} hitting offset required — verify software offset aim setting.`;
+        : `${fmtOffset(swing.recommendedOffsetMm)} hitting offset required — verify software offset aim setting.`;
   } else if (swing.recommendedOffsetMm > 0) {
-    summary = `${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} hitting offset is supported by selected software/monitor aim shift.`;
+    summary = `${fmtOffset(swing.recommendedOffsetMm)} hitting offset is supported by selected software/monitor aim shift.`;
   } else {
     summary =
       effectiveRoom.handedness === "both"
@@ -610,10 +618,13 @@ function buildOpticsFitCheck(
   effectiveRoom: RoomSpec,
   optics: OpticsLayoutResult,
   resolved: ResolvedBuildProducts,
+  unitSystem: UnitSystem = "imperial",
 ): CompatibilityCheckItem {
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+  const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
   const details: string[] = [
-    `Viewable ${optics.aspectRatio} screen: ${formatFeetInches(optics.screenViewableWidthMm)} W x ${formatFeetInches(optics.screenViewableHeightMm)} H (outer frame ${formatFeetInches(optics.enclosureOuterWidthMm)} x ${formatFeetInches(optics.enclosureOuterHeightMm)}).`,
-    `Throw range: ${formatFeetInches(optics.throwMinMm)} to ${formatFeetInches(optics.throwMaxMm)} from screen (recommended mount at ${formatFeetInches(optics.recommendedMountThrowMm)}).`,
+    `Viewable ${optics.aspectRatio} screen: ${fmtDim(optics.screenViewableWidthMm)} W x ${fmtDim(optics.screenViewableHeightMm)} H (outer frame ${fmtDim(optics.enclosureOuterWidthMm)} x ${fmtDim(optics.enclosureOuterHeightMm)}).`,
+    `Throw range: ${fmtDim(optics.throwMinMm)} to ${fmtDim(optics.throwMaxMm)} from screen (recommended ceiling mount at ${fmtDim(optics.recommendedMountThrowMm)}).`,
   ];
   const statuses: SafetyStatus[] = [];
 
@@ -625,20 +636,27 @@ function buildOpticsFitCheck(
   if (!optics.throwFitsRoomDepth) {
     statuses.push("danger");
     details.push(
-      `Projector minimum throw (${formatFeetInches(optics.throwMinMm)}) plus ${formatInchesUnsigned(optics.rearWallBufferMm, 0)} screen buffer exceeds room depth.`,
+      `Projector minimum throw (${fmtDim(optics.throwMinMm)}) plus ${fmtSmall(optics.rearWallBufferMm, 0)} screen buffer exceeds room depth.`,
     );
   }
 
   if (optics.shadowStatus === "danger") {
     statuses.push("danger");
     details.push(
-      `Rear-mounted beam crosses hitting line at ${formatFeetInches(optics.bottomRayHeightAtGolferMm)} high (below ${formatFeetInches(optics.golferShoulderHeightMm)} golfer shoulder) and projector lacks horizontal lens shift.`,
+      `Rear-mounted beam crosses hitting line at ${fmtDim(optics.bottomRayHeightAtGolferMm)} high (below ${fmtDim(optics.golferShoulderHeightMm)} golfer shoulder) and projector lacks horizontal lens shift.`,
     );
   } else if (optics.shadowStatus === "warn") {
     statuses.push("warn");
     details.push("Mount projector laterally off-center and engage horizontal lens shift to avoid player shadow.");
   } else {
     details.push("Projection light cone clears golfer stance with zero screen shadow.");
+  }
+
+  if (optics.wedgeHitsProjector) {
+    statuses.push("warn");
+    details.push(
+      `${String(optics.wedgeLaunchAngleDeg)}° high-lofted lob wedge trajectory reaches ceiling projector height ahead of the enclosure canopy — add a protective ceiling projector cage or foam baffle.`,
+    );
   }
 
   const projector = resolved.projector;
@@ -667,13 +685,15 @@ function buildOpticsFitCheck(
   if (!optics.enclosureFitsRoom) {
     summary = "Enclosure outer frame exceeds room dimensions.";
   } else if (!optics.throwFitsRoomDepth) {
-    summary = `Projector requires ${formatFeetInches(optics.throwMinMm)} throw — too long for room depth.`;
+    summary = `Projector requires ${fmtDim(optics.throwMinMm)} throw — too long for room depth.`;
   } else if (optics.shadowStatus === "danger") {
     summary = "Player shadow hazard — switch to a short-throw projector or model with horizontal lens shift.";
+  } else if (optics.wedgeHitsProjector && optics.shadowStatus === "safe") {
+    summary = `${String(optics.wedgeLaunchAngleDeg)}° lob wedge trajectory reaches ceiling projector — add protective ceiling baffle.`;
   } else if (finalStatus === "warn") {
     summary = "Off-center mount with horizontal lens shift required to clear golfer/ceiling rail.";
   } else {
-    summary = `Shadow-free ${optics.aspectRatio} throw (${formatFeetInches(optics.throwMinMm)}–${formatFeetInches(optics.throwMaxMm)} mount zone).`;
+    summary = `Shadow-free ${optics.aspectRatio} throw (${fmtDim(optics.throwMinMm)}–${fmtDim(optics.throwMaxMm)} mount zone).`;
   }
 
   return {
@@ -743,6 +763,7 @@ export function evaluateSimBuild(
   room: RoomSpec,
   selection: SimBuildSelection,
   bundle: CatalogBundle,
+  unitSystem: UnitSystem = "imperial",
 ): BuildCompatibilityReport {
   const resolvedProducts: ResolvedBuildProducts = {
     launchMonitor: findProduct(bundle, "launch-monitor", selection.launchMonitorSlug),
@@ -762,6 +783,7 @@ export function evaluateSimBuild(
     projector: resolvedProducts.projector,
     launchMonitor: resolvedProducts.launchMonitor,
     mat: resolvedProducts.mat,
+    unitSystem,
   });
 
   const hardwareList: CatalogProduct[] = [
@@ -785,10 +807,11 @@ export function evaluateSimBuild(
       roomEvaluation.obstacles,
       roomEvaluation.optics,
       resolvedProducts,
+      unitSystem,
     ),
-    buildOffsetAndHandednessCheck(effectiveRoom, roomEvaluation.swing, resolvedProducts),
+    buildOffsetAndHandednessCheck(effectiveRoom, roomEvaluation.swing, resolvedProducts, unitSystem),
     buildSoftwareLinkCheck(resolvedProducts, bundle.softwareCompatibility),
-    buildOpticsFitCheck(effectiveRoom, roomEvaluation.optics, resolvedProducts),
+    buildOpticsFitCheck(effectiveRoom, roomEvaluation.optics, resolvedProducts, unitSystem),
     buildPcAndBudgetCheck(resolvedProducts, tco),
   ];
 
@@ -902,8 +925,13 @@ function pickTierItemByPrice<T extends CatalogProduct>(
  * If a tier has no physically compatible hardware (e.g., low ceiling eliminating overhead tour units,
  * or ultra-small room), returns `available: false` with the exact physical reason instead of crashing.
  */
-export function recommendThreeTierBuilds(room: RoomSpec, bundle: CatalogBundle): readonly RecommendedTierBuild[] {
+export function recommendThreeTierBuilds(
+  room: RoomSpec,
+  bundle: CatalogBundle,
+  unitSystem: UnitSystem = "imperial",
+): readonly RecommendedTierBuild[] {
   const baseSwing = calculateSwingClearance(room);
+  const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
   const activeProducts = bundle.products.filter((product) => product.availability !== "discontinued");
 
   const allMonitors = activeProducts.filter((product) => product.category === "launch-monitor");
@@ -961,14 +989,14 @@ export function recommendThreeTierBuilds(room: RoomSpec, bundle: CatalogBundle):
     ? (allAccessories.find((acc) => accessorySolvesOverheadOpener(acc) && checkProductRoomFit(acc, room).fits) ?? null)
     : null;
 
-  const emptyReport = evaluateSimBuild(room, {}, bundle);
+  const emptyReport = evaluateSimBuild(room, {}, bundle, unitSystem);
 
   // Check if room itself is completely unplayable (< 9' wide or cannot even swing irons)
   if (baseSwing.lateralStatus === "danger" || !baseSwing.canSwingIrons) {
     const roomBlockReason =
       baseSwing.lateralStatus === "danger"
-        ? `Usable room width (${formatFeetInches(baseSwing.usableWidthMm)}) is below the 9'0" minimum required for safe indoor swings.`
-        : `Effective ceiling (${formatFeetInches(baseSwing.effectiveCeilingMm)}) is below iron swing minimum.`;
+        ? `Usable room width (${fmtDim(baseSwing.usableWidthMm)}) is below the ${fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM)} minimum required for safe indoor swings.`
+        : `Effective ceiling (${fmtDim(baseSwing.effectiveCeilingMm)}) is below iron swing minimum.`;
 
     const tiers: readonly { readonly id: BuildTierId; readonly label: string }[] = [
       { id: "budget", label: "Budget Value" },
@@ -1049,11 +1077,11 @@ export function recommendThreeTierBuilds(room: RoomSpec, bundle: CatalogBundle):
   return tierSpecs.map((spec) => {
     if (spec.monitor === null) {
       const sampleRejection = spec.catalogPoolForFailure
-        .map((candidate) => checkProductRoomFit(candidate, room))
+        .map((candidate) => checkProductRoomFit(candidate, room, null, unitSystem))
         .find((res) => !res.fits && res.reasons.length > 0);
       const reason =
         sampleRejection?.reasons[0] ??
-        `No ${spec.label.toLowerCase()} launch monitor in the catalog fits ${formatFeetInches(room.widthMm)} W x ${formatFeetInches(room.depthMm)} D x ${formatFeetInches(room.ceilingMm)} H.`;
+        `No ${spec.label.toLowerCase()} launch monitor in the catalog fits ${fmtDim(room.widthMm)} W x ${fmtDim(room.depthMm)} D x ${fmtDim(room.ceilingMm)} H.`;
       return {
         tier: spec.tier,
         label: spec.label,
@@ -1103,7 +1131,7 @@ export function recommendThreeTierBuilds(room: RoomSpec, bundle: CatalogBundle):
       ...(jackshaftAccessory !== null ? { accessorySlug: jackshaftAccessory.slug } : {}),
     };
 
-    const report = evaluateSimBuild(room, selection, bundle);
+    const report = evaluateSimBuild(room, selection, bundle, unitSystem);
     const note =
       spec.tier === "budget"
         ? "Lowest 3-year ownership cost that physically fits your space without hidden wall/depth collisions."

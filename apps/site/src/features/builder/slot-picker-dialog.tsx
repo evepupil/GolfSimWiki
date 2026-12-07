@@ -65,7 +65,12 @@ export function SlotPickerDialog({
     return pool
       .map((product): { readonly product: CatalogProduct; readonly fit: ProductRoomFitResult } => ({
         product,
-        fit: checkProductRoomFit(product, room, slot.categoryId === "enclosure" ? null : referenceEnclosure),
+        fit: checkProductRoomFit(
+          product,
+          room,
+          slot.categoryId === "enclosure" ? null : referenceEnclosure,
+          unitSystem,
+        ),
       }))
       .sort((a, b) => {
         if (a.fit.fits !== b.fit.fits) {
@@ -73,7 +78,7 @@ export function SlotPickerDialog({
         }
         return (a.product.msrpUsd ?? 999999) - (b.product.msrpUsd ?? 999999);
       });
-  }, [bundle.products, referenceEnclosure, room, slot]);
+  }, [bundle.products, referenceEnclosure, room, slot, unitSystem]);
 
   const fittingCount = useMemo(() => candidates.filter((item) => item.fit.fits).length, [candidates]);
 

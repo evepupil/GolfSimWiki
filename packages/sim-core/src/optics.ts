@@ -50,6 +50,10 @@ const PROJECTOR_REAR_WALL_CLEARANCE_MM = 200;
 /** Shoulder/upper-torso shadow cutoff ratio relative to standing golfer height. */
 export const GOLFER_SHOULDER_HEIGHT_RATIO = 0.88;
 
+/** High-lofted 56°/60° lob wedge upper launch angle (degrees) for ceiling & projector strike checks. */
+export const WEDGE_LAUNCH_ANGLE_DEG = 55;
+const WEDGE_LAUNCH_TAN = Math.tan((WEDGE_LAUNCH_ANGLE_DEG * Math.PI) / 180);
+
 function resolveProjectorNativeAspect(rawAspect: string | null, fallbackAspect: number): number {
   if (rawAspect === null) {
     return fallbackAspect;
@@ -258,6 +262,27 @@ export function calculateOpticsLayout(
     requiresHorizontalLensShift = true;
   }
 
+  // 55-degree high-lofted lob wedge trajectory clearance check against bare ceiling and exposed ceiling projector
+  const ballSurfaceHeightMm = Math.min(safeCeilingMm, Math.max(0, room.matThicknessMm) + 22);
+  const canopyFrontYMm = screenPlaneYMm + enclosureOuterDepthMm;
+  const dxToCeilingMm = Math.max(0, (safeCeilingMm - ballSurfaceHeightMm) / WEDGE_LAUNCH_TAN);
+  const yAtBareCeilingMm = ballYMm - dxToCeilingMm;
+  const wedgeHitsBareCeiling =
+    safeCeilingMm > ballSurfaceHeightMm && ballYMm > canopyFrontYMm && yAtBareCeilingMm >= canopyFrontYMm;
+
+  const projLensYMm = screenPlaneYMm + recommendedMountThrowMm;
+  const projFrontEdgeYMm = Math.max(screenPlaneYMm, projLensYMm - 170);
+  const projHousingBottomZMm = Math.max(0, projectorLensHeightMm - 80);
+  const wedgeHeightAtProjFrontMm =
+    projFrontEdgeYMm < ballYMm
+      ? ballSurfaceHeightMm + (ballYMm - projFrontEdgeYMm) * WEDGE_LAUNCH_TAN
+      : ballSurfaceHeightMm;
+  const wedgeHitsProjector =
+    throwFitsRoomDepth &&
+    projFrontEdgeYMm < ballYMm &&
+    projLensYMm > canopyFrontYMm &&
+    wedgeHeightAtProjFrontMm >= projHousingBottomZMm;
+
   const fitPenaltyStatus: SafetyStatus = !enclosureFitsRoom || !throwFitsRoomDepth ? "danger" : "safe";
   const opticsStatus = worstSafetyStatus([depthStatus, shadowStatus, fitPenaltyStatus]);
 
@@ -290,6 +315,9 @@ export function calculateOpticsLayout(
     supportsHorizontalLensShift,
     requiresHorizontalLensShift,
     shadowStatus,
+    wedgeLaunchAngleDeg: WEDGE_LAUNCH_ANGLE_DEG,
+    wedgeHitsBareCeiling,
+    wedgeHitsProjector,
     opticsStatus,
   };
 }

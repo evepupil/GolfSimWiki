@@ -49,30 +49,30 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
   const { unitSystem } = useUnitSystem();
   const [room, setRoom] = useState<RoomSpec>(() => presetToRoomSpec(ROOM_PRESETS["single-garage"]));
 
-  const evaluation = useMemo(() => evaluateRoom(room), [room]);
+  const evaluation = useMemo(() => evaluateRoom(room, { unitSystem }), [room, unitSystem]);
   const { swing } = evaluation;
 
   const monitorStats = useMemo(() => {
     const activeMonitors = bundle.products.filter(
       (p) => p.category === "launch-monitor" && p.availability !== "discontinued",
     );
-    const fitting = activeMonitors.filter((p) => checkProductRoomFit(p, room).fits);
+    const fitting = activeMonitors.filter((p) => checkProductRoomFit(p, room, null, unitSystem).fits);
     return {
       fittingCount: fitting.length,
       totalCount: activeMonitors.length,
     };
-  }, [bundle.products, room]);
+  }, [bundle.products, room, unitSystem]);
 
   const plannerHref = useMemo(() => `/calculator/?${encodeShareState({ room })}`, [room]);
 
   const builderHref = useMemo(() => {
-    const tiers = recommendThreeTierBuilds(room, bundle);
+    const tiers = recommendThreeTierBuilds(room, bundle, unitSystem);
     const preferred = tiers.find((t) => t.tier === "mid" && t.available) ?? tiers.find((t) => t.available) ?? null;
     return `/builder/?${encodeShareState({
       room,
       ...(preferred !== null ? { selection: preferred.selection } : {}),
     })}`;
-  }, [bundle, room]);
+  }, [bundle, room, unitSystem]);
 
   return (
     <section aria-labelledby="quick-checker-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-6">

@@ -67,7 +67,7 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
   const evaluated: readonly { readonly product: CatalogProduct; readonly fit: ProductRoomFitResult }[] =
     activeMonitors.map((product) => ({
       product,
-      fit: checkProductRoomFit(product, room),
+      fit: checkProductRoomFit(product, room, null, unitSystem),
     }));
 
   const compatible = evaluated

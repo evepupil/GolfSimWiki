@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { AlertTriangle, Check, XCircle } from "lucide-react";
 import type { UnitSystem } from "@golfsim/catalog";
-import type { BlueprintPoint, RoomEvaluationResult, SafetyStatus } from "@golfsim/sim-core";
+import type { BlueprintPoint, Handedness, RoomEvaluationResult, SafetyStatus } from "@golfsim/sim-core";
 import { cn } from "@/lib/utils";
 import {
   buildBlueprintAriaLabel,
@@ -122,6 +122,420 @@ function SvgCalloutOverlay({ callouts, compact }: SvgCalloutOverlayProps) {
   );
 }
 
+interface TopViewGolferProps {
+  readonly ballX: number;
+  readonly ballY: number;
+  readonly roomWidthMm: number;
+  readonly handedness: Handedness;
+}
+
+/**
+ * Architectural CAD overhead golfer silhouette (Direction A):
+ * Renders stance golf shoes, ergonomic shoulder/torso capsule, forearms gripping a driver shaft,
+ * 460cc driver clubhead behind the ball, and a directional golf cap visor facing the ball.
+ */
+function TopViewGolferSilhouette({ ballX, ballY, roomWidthMm, handedness }: TopViewGolferProps) {
+  // Facing screen (y = 0): right-handed stands left (-X) of ball facing +X; left-handed stands right (+X) facing -X.
+  const dir = handedness === "left" ? -1 : 1;
+  const rawStanceX = ballX - dir * 500;
+  const stanceX = Math.max(210, Math.min(Math.max(210, roomWidthMm - 210), rawStanceX));
+  const gripX = stanceX + dir * 235;
+  const gripY = ballY + 48;
+  const clubheadX = ballX - dir * 12;
+  const clubheadY = ballY + 76;
+
+  // Optional ghosted opposite-hand shoe footprints when handedness === "both"
+  const ghostStanceX = Math.max(210, Math.min(Math.max(210, roomWidthMm - 210), ballX + 500));
+
+  return (
+    <g aria-hidden="true">
+      {handedness === "both" && Math.abs(ghostStanceX - stanceX) > 350 && (
+        <g
+          fill="var(--foreground)"
+          fillOpacity={0.05}
+          stroke="var(--muted-foreground)"
+          strokeWidth={1.1}
+          strokeDasharray="3 3"
+        >
+          <rect
+            x={ghostStanceX - 115}
+            y={ballY - 170}
+            width={215}
+            height={88}
+            rx={42}
+            transform={`rotate(7 ${String(ghostStanceX)} ${String(ballY - 126)})`}
+            vectorEffect="non-scaling-stroke"
+          />
+          <rect
+            x={ghostStanceX - 105}
+            y={ballY + 210}
+            width={215}
+            height={88}
+            rx={42}
+            transform={`rotate(-9 ${String(ghostStanceX)} ${String(ballY + 254)})`}
+            vectorEffect="non-scaling-stroke"
+          />
+        </g>
+      )}
+
+      {/* Stance golf shoes (lead foot closer to screen, trail foot behind) */}
+      <g fill="var(--foreground)" fillOpacity={0.22} stroke="var(--foreground)" strokeWidth={1.35}>
+        <rect
+          x={stanceX - 100 + dir * 18}
+          y={ballY - 170}
+          width={215}
+          height={88}
+          rx={42}
+          transform={`rotate(${String(-7 * dir)} ${String(stanceX + dir * 18)} ${String(ballY - 126)})`}
+          vectorEffect="non-scaling-stroke"
+        />
+        <rect
+          x={stanceX - 108 - dir * 8}
+          y={ballY + 210}
+          width={215}
+          height={88}
+          rx={42}
+          transform={`rotate(${String(9 * dir)} ${String(stanceX - dir * 8)} ${String(ballY + 254)})`}
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+
+      {/* Tapered forearms reaching address grip */}
+      <path
+        d={`M ${String(stanceX + dir * 32)} ${String(ballY - 115)} L ${String(gripX)} ${String(gripY - 16)} L ${String(gripX)} ${String(gripY + 20)} L ${String(stanceX + dir * 24)} ${String(ballY + 225)} Z`}
+        fill="var(--foreground)"
+        fillOpacity={0.14}
+        stroke="var(--foreground)"
+        strokeWidth={1.35}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Ergonomic overhead shoulders & polo back silhouette */}
+      <ellipse
+        cx={stanceX - dir * 12}
+        cy={ballY + 65}
+        rx={126}
+        ry={238}
+        fill="var(--card)"
+        vectorEffect="non-scaling-stroke"
+      />
+      <ellipse
+        cx={stanceX - dir * 12}
+        cy={ballY + 65}
+        rx={126}
+        ry={238}
+        fill="var(--foreground)"
+        fillOpacity={0.2}
+        stroke="var(--foreground)"
+        strokeWidth={1.65}
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Driver graphite shaft & 460cc clubhead behind ball */}
+      <line
+        x1={gripX}
+        y1={gripY}
+        x2={clubheadX}
+        y2={clubheadY}
+        stroke="var(--foreground)"
+        strokeWidth={1.9}
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d={`M ${String(ballX - 36)} ${String(clubheadY - 16)} Q ${String(ballX + 42)} ${String(clubheadY - 20)} ${String(ballX + 38)} ${String(clubheadY + 30)} Q ${String(ballX)} ${String(clubheadY + 46)} ${String(ballX - 36)} ${String(clubheadY + 20)} Z`}
+        fill="var(--foreground)"
+        fillOpacity={0.82}
+        stroke="var(--foreground)"
+        strokeWidth={1.2}
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Golf cap visor pointing toward ball + head crown */}
+      <ellipse
+        cx={stanceX + dir * 74}
+        cy={ballY + 62}
+        rx={62}
+        ry={72}
+        fill="var(--foreground)"
+        fillOpacity={0.72}
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle
+        cx={stanceX + dir * 22}
+        cy={ballY + 62}
+        r={96}
+        fill="var(--card)"
+        stroke="var(--foreground)"
+        strokeWidth={1.75}
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle
+        cx={stanceX + dir * 22}
+        cy={ballY + 62}
+        r={96}
+        fill="var(--foreground)"
+        fillOpacity={0.12}
+        vectorEffect="non-scaling-stroke"
+      />
+    </g>
+  );
+}
+
+interface SideViewGolferProps {
+  readonly stanceCenterX: number;
+  readonly headTopY: number;
+  readonly footY: number;
+}
+
+/**
+ * Architectural CAD side-elevation golfer silhouette (Direction A):
+ * Replaces stick-figure lines with an anatomical, proportional golfer in dynamic high-hands
+ * driver swing posture (structured golf cap, coiled polo torso, belted trousers, golf shoes,
+ * gloved hands, tapered driver shaft & 460cc driver head), scaled isotropically to `golferHeightMm`.
+ */
+function SideViewGolferSilhouette({ stanceCenterX, headTopY, footY }: SideViewGolferProps) {
+  const golferH = Math.max(600, footY - headTopY);
+  const scale = golferH / 1000;
+
+  return (
+    <g
+      transform={`translate(${String(Math.round(stanceCenterX))} ${String(Math.round(headTopY))}) scale(${scale.toFixed(4)})`}
+      aria-hidden="true"
+    >
+      {/* Solid white underlay so grid lines do not cut noisily through the human silhouette */}
+      <g fill="var(--card)">
+        <path d="M -70 486 L -150 956 L -74 956 L -10 582 L 74 956 L 146 956 L 76 486 Z" />
+        <path d="M -92 208 C -106 270 -84 392 -72 490 L 76 490 C 90 392 102 276 92 198 Z" />
+        <circle cx="-10" cy="96" r="62" />
+      </g>
+
+      {/* Golf shoes planted on mat (y = 952..1000) */}
+      <g fill="var(--foreground)" fillOpacity={0.78} stroke="var(--foreground)" strokeWidth={1.5}>
+        {/* Lead shoe (left / screen side) */}
+        <path
+          d="M -154 954 L -74 954 L -68 996 L -196 996 C -198 978 -178 964 -154 954 Z"
+          vectorEffect="non-scaling-stroke"
+        />
+        {/* Trail shoe (right / rear side) */}
+        <path d="M 74 954 L 148 954 C 166 968 176 980 174 996 L 68 996 Z" vectorEffect="non-scaling-stroke" />
+      </g>
+
+      {/* Tailored athletic golf trousers */}
+      <path
+        d="M -72 488 L -150 956 L -80 956 L -8 594 L 76 956 L 144 956 L 76 488 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.18}
+        stroke="var(--foreground)"
+        strokeWidth={1.65}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Coiled polo shirt torso & beltline */}
+      <path
+        d="M -92 206 C -54 176 46 174 90 198 C 102 278 88 394 76 488 L -72 488 C -84 392 -102 276 -92 206 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.28}
+        stroke="var(--foreground)"
+        strokeWidth={1.7}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Belt detail */}
+      <rect x={-73} y={476} width={149} height={16} rx={4} fill="var(--foreground)" fillOpacity={0.62} />
+
+      {/* Neck, structured head & golf cap with forward visor */}
+      <path
+        d="M -32 146 L 16 146 L 24 188 L -38 188 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.18}
+        stroke="var(--foreground)"
+        strokeWidth={1.4}
+        vectorEffect="non-scaling-stroke"
+      />
+      <circle
+        cx={-10}
+        cy={98}
+        r={58}
+        fill="var(--foreground)"
+        fillOpacity={0.15}
+        stroke="var(--foreground)"
+        strokeWidth={1.65}
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Structured golf cap crown & forward brim */}
+      <path
+        d="M -68 86 C -68 32 48 28 48 84 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.78}
+        stroke="var(--foreground)"
+        strokeWidth={1.4}
+        vectorEffect="non-scaling-stroke"
+      />
+      <path d="M -66 82 L -118 96 C -106 104 -82 102 -54 92 Z" fill="var(--foreground)" fillOpacity={0.85} />
+
+      {/* Raised athletic swing arms & gloved hands at top of driver coil */}
+      <path d="M -84 218 L 72 86 L 98 106 L -48 252 Z" fill="var(--card)" />
+      <path
+        d="M -84 218 L 72 86 L 98 106 L -48 252 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.24}
+        stroke="var(--foreground)"
+        strokeWidth={1.6}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Trail bent elbow supporting grip */}
+      <path
+        d="M 86 206 L 138 148 L 96 92 L 72 106 L 106 148 L 62 198 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.22}
+        stroke="var(--foreground)"
+        strokeWidth={1.5}
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Golf glove at grip */}
+      <circle
+        cx={86}
+        cy={94}
+        r={22}
+        fill="var(--card)"
+        stroke="var(--foreground)"
+        strokeWidth={1.6}
+        vectorEffect="non-scaling-stroke"
+      />
+
+      {/* Tapered graphite driver shaft & 460cc driver clubhead (echoing Direction A CAD pose) */}
+      <line
+        x1={88}
+        y1={94}
+        x2={395}
+        y2={278}
+        stroke="var(--foreground)"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+        vectorEffect="non-scaling-stroke"
+      />
+      <path
+        d="M 388 272 C 424 282 442 308 424 334 C 406 352 376 336 372 308 Z"
+        fill="var(--foreground)"
+        fillOpacity={0.88}
+        stroke="var(--foreground)"
+        strokeWidth={1.4}
+        vectorEffect="non-scaling-stroke"
+      />
+    </g>
+  );
+}
+
+interface SideViewProjectorProps {
+  readonly lensX: number;
+  readonly lensY: number;
+}
+
+/**
+ * Architectural ceiling-mounted short-throw projector assembly (Direction A):
+ * Renders a flush ceiling flange bolted at y = 0, telescopic drop pipe, projector body with
+ * cooling vents, and front optical lens barrel at `(lensX, lensY)` so the light cone clearly
+ * originates from a ceiling-mounted projector rather than floating in mid-air.
+ */
+function SideViewProjectorUnit({ lensX, lensY }: SideViewProjectorProps) {
+  const bodyWidth = 280;
+  const bodyHeight = 114;
+  const bodyX = lensX + 10;
+  const bodyY = Math.max(26, lensY - Math.round(bodyHeight * 0.56));
+  const plateWidth = 190;
+  const plateX = bodyX + Math.round((bodyWidth - plateWidth) / 2);
+  const mastWidth = 34;
+  const mastX = bodyX + Math.round((bodyWidth - mastWidth) / 2);
+  const mastHeight = Math.max(12, bodyY - 22);
+
+  return (
+    <g aria-hidden="true">
+      {/* Flush ceiling mounting plate at y = 0 */}
+      <rect x={plateX} y={0} width={plateWidth} height={24} rx={6} fill="var(--foreground)" fillOpacity={0.75} />
+      {/* Vertical ceiling drop mast */}
+      <rect
+        x={mastX}
+        y={22}
+        width={mastWidth}
+        height={mastHeight + 6}
+        fill="var(--muted-foreground)"
+        stroke="var(--foreground)"
+        strokeWidth={1.2}
+        vectorEffect="non-scaling-stroke"
+      />
+      {/* Tilted projector chassis & front optical lens barrel */}
+      <g transform={`rotate(-5 ${String(lensX)} ${String(lensY)})`}>
+        {/* Front optical lens barrel */}
+        <rect
+          x={lensX - 16}
+          y={lensY - 28}
+          width={36}
+          height={56}
+          rx={10}
+          fill="var(--optics-stroke)"
+          stroke="var(--card)"
+          strokeWidth={1.5}
+          vectorEffect="non-scaling-stroke"
+        />
+        {/* Projector main housing */}
+        <rect
+          x={bodyX}
+          y={bodyY}
+          width={bodyWidth}
+          height={bodyHeight}
+          rx={22}
+          fill="var(--card)"
+          stroke="var(--foreground)"
+          strokeWidth={1.85}
+          vectorEffect="non-scaling-stroke"
+        />
+        <rect
+          x={bodyX}
+          y={bodyY}
+          width={bodyWidth}
+          height={bodyHeight}
+          rx={22}
+          fill="var(--optics-bg)"
+          fillOpacity={0.55}
+        />
+        {/* Side intake louver details */}
+        <line
+          x1={bodyX + 74}
+          y1={bodyY + 34}
+          x2={bodyX + bodyWidth - 44}
+          y2={bodyY + 34}
+          stroke="var(--muted-foreground)"
+          strokeWidth={1.2}
+          vectorEffect="non-scaling-stroke"
+        />
+        <line
+          x1={bodyX + 74}
+          y1={bodyY + 58}
+          x2={bodyX + bodyWidth - 44}
+          y2={bodyY + 58}
+          stroke="var(--muted-foreground)"
+          strokeWidth={1.2}
+          vectorEffect="non-scaling-stroke"
+        />
+        <line
+          x1={bodyX + 74}
+          y1={bodyY + 82}
+          x2={bodyX + bodyWidth - 74}
+          y2={bodyY + 82}
+          stroke="var(--muted-foreground)"
+          strokeWidth={1.2}
+          vectorEffect="non-scaling-stroke"
+        />
+      </g>
+    </g>
+  );
+}
+
 export function RoomBlueprintSvg({
   evaluation,
   unitSystem,
@@ -130,11 +544,15 @@ export function RoomBlueprintSvg({
   className,
 }: RoomBlueprintSvgProps) {
   const rawId = useId().replace(/:/g, "");
+  const wallHatchId = `bp-wall-${rawId}`;
   const bufferHatchId = `bp-buffer-${rawId}`;
   const dangerHatchId = `bp-danger-${rawId}`;
   const warnHatchId = `bp-warn-${rawId}`;
   const offsetWarnArrowId = `bp-arrow-warn-${rawId}`;
   const offsetDangerArrowId = `bp-arrow-danger-${rawId}`;
+  const wedgeSafeArrowId = `bp-wedge-safe-${rawId}`;
+  const wedgeWarnArrowId = `bp-wedge-warn-${rawId}`;
+  const coneGradSideId = `bp-cone-grad-${rawId}`;
   const topClipId = `bp-top-clip-${rawId}`;
   const sideClipId = `bp-side-clip-${rawId}`;
 
@@ -143,21 +561,22 @@ export function RoomBlueprintSvg({
 
   const ariaLabel = buildBlueprintAriaLabel(evaluation, unitSystem);
 
-  // Top View padding & grid ticks (x: 0..widthMm, y: 0..depthMm)
-  const topPadMm = Math.round(Math.max(room.widthMm, room.depthMm) * 0.08);
+  // Architectural wall thickness & outer padding for Top View and Side View
+  const topWallMm = Math.round(Math.max(65, Math.min(115, Math.max(room.widthMm, room.depthMm) * 0.02)));
+  const topPadMm = Math.round(Math.max(room.widthMm, room.depthMm) * 0.1) + topWallMm;
   const topVbWidth = room.widthMm + topPadMm * 2;
   const topVbHeight = room.depthMm + topPadMm * 2;
   const topXTicks = computeGridLines(room.widthMm, unitSystem);
   const topYTicks = computeGridLines(room.depthMm, unitSystem);
-  const topFontMm = Math.max(110, Math.round(Math.max(room.widthMm, room.depthMm) * 0.028));
+  const topFontMm = Math.max(115, Math.round(Math.max(room.widthMm, room.depthMm) * 0.028));
 
-  // Side View padding & grid ticks (x: 0..depthMm, y: 0..ceilingMm)
-  const sidePadMm = Math.round(Math.max(room.depthMm, room.ceilingMm) * 0.08);
+  const sideWallMm = Math.round(Math.max(60, Math.min(105, Math.max(room.depthMm, room.ceilingMm) * 0.02)));
+  const sidePadMm = Math.round(Math.max(room.depthMm, room.ceilingMm) * 0.1) + sideWallMm;
   const sideVbWidth = room.depthMm + sidePadMm * 2;
   const sideVbHeight = room.ceilingMm + sidePadMm * 2;
   const sideXTicks = computeGridLines(room.depthMm, unitSystem);
   const sideYTicks = computeGridLines(room.ceilingMm, unitSystem);
-  const sideFontMm = Math.max(95, Math.round(Math.max(room.depthMm, room.ceilingMm) * 0.032));
+  const sideFontMm = Math.max(100, Math.round(Math.max(room.depthMm, room.ceilingMm) * 0.032));
 
   // Build unit-aware Top View callout pills
   const topCallouts: BlueprintCallout[] = [
@@ -171,7 +590,7 @@ export function RoomBlueprintSvg({
     {
       id: "top-flight",
       xRatio: (topPadMm + swing.hittingPointXMm) / topVbWidth,
-      yRatio: (topPadMm + (optics.screenPlaneYMm + optics.ballYMm) * 0.48) / topVbHeight,
+      yRatio: (topPadMm + (optics.screenPlaneYMm + optics.ballYMm) * 0.44) / topVbHeight,
       text: `${formatBlueprintDimension(optics.ballToScreenMm, unitSystem)} to Screen`,
       status: optics.depthStatus,
     },
@@ -187,7 +606,7 @@ export function RoomBlueprintSvg({
     topCallouts.push({
       id: "top-offset",
       xRatio: (topPadMm + (topView.hittingOffsetArrow.fromXMm + topView.hittingOffsetArrow.toXMm) / 2) / topVbWidth,
-      yRatio: (topPadMm + Math.min(room.depthMm - 220, optics.ballYMm + 420)) / topVbHeight,
+      yRatio: (topPadMm + Math.min(room.depthMm - 220, optics.ballYMm + 520)) / topVbHeight,
       text: `Offset ${formatBlueprintSmallLength(topView.hittingOffsetArrow.offsetMm, unitSystem, 0)} ${dirLabel}`,
       status: swing.lateralStatus === "danger" ? "danger" : "warn",
     });
@@ -218,18 +637,56 @@ export function RoomBlueprintSvg({
     topCallouts.push({
       id: `top-obs-${obs.kind}`,
       xRatio: (topPadMm + obs.rect.xMm + obs.rect.widthMm / 2) / topVbWidth,
-      yRatio: (topPadMm + obs.rect.yMm + obs.rect.heightMm / 2) / topVbHeight,
+      yRatio: (topPadMm + obs.rect.yMm + obs.rect.heightMm * 0.22) / topVbHeight,
       text: obs.label,
       status: obs.severity,
     });
   }
 
-  // Build unit-aware Side View callout pills
+  // Golfer & swing geometry in Side View
+  const ballSideX = sideView.golferSilhouette.xMm;
+  const footY = sideView.golferSilhouette.footYMm;
+  const headTopY = sideView.golferSilhouette.headTopYMm;
+  const golferH = Math.max(600, footY - headTopY);
+  // Align golf ball off the golfer's lead heel (closer to screen on the left)
+  const stanceCenterX = Math.min(
+    Math.max(optics.screenPlaneYMm + 240, room.depthMm - 260),
+    ballSideX + Math.round(golferH * 0.115),
+  );
+
+  // Asymmetric biomechanical driver swing envelope peaking strictly at sideView.swingArc.peakYMm
+  const forwardReachMm = Math.min(1180, Math.round(room.depthMm * 0.22));
+  const rearReachMm = Math.min(1420, Math.round(room.depthMm * 0.27));
+  const maxSafeStartMm = Math.max(0, room.depthMm - 80);
+  const arcStartX = Math.min(maxSafeStartMm, Math.max(optics.screenPlaneYMm + 90, ballSideX - forwardReachMm));
+  const arcEndX = Math.max(arcStartX, Math.min(Math.max(arcStartX, room.depthMm - 70), stanceCenterX + rearReachMm));
+  const collisionBandWidthMm = Math.max(0, Math.round(arcEndX - arcStartX));
+
+  const apexX = Math.min(Math.max(arcStartX + 120, arcEndX - 120), stanceCenterX + Math.round(golferH * 0.075));
+  const apexY = sideView.swingArc.peakYMm;
+  const frontArcY = Math.min(room.ceilingMm - 220, sideView.golferSilhouette.shoulderYMm + 180);
+  const rearArcY = Math.min(room.ceilingMm - 180, sideView.golferSilhouette.shoulderYMm + 360);
+
+  const c1X = Math.round(arcStartX);
+  const c1Y = Math.round(apexY + (frontArcY - apexY) * 0.34);
+  const c2X = Math.round(apexX - (apexX - arcStartX) * 0.48);
+  const c3X = Math.round(apexX + (arcEndX - apexX) * 0.54);
+  const c4X = Math.round(arcEndX);
+  const c4Y = Math.round(apexY + (rearArcY - apexY) * 0.38);
+
+  const swingArcPathD = `M ${String(Math.round(arcStartX))} ${String(Math.round(frontArcY))} C ${String(c1X)} ${String(c1Y)}, ${String(c2X)} ${String(Math.round(apexY))}, ${String(Math.round(apexX))} ${String(Math.round(apexY))} C ${String(c3X)} ${String(Math.round(apexY))}, ${String(c4X)} ${String(c4Y)}, ${String(Math.round(arcEndX))} ${String(Math.round(rearArcY))}`;
+  const swingBandFillD = `${swingArcPathD} L ${String(Math.round(stanceCenterX + 120))} ${String(Math.round(footY - golferH * 0.46))} L ${String(Math.round(ballSideX))} ${String(Math.round(footY - 30))} Z`;
+
+  // Build unit-aware Side View callout pills positioned away from the ceiling projector mount & chassis
+  const projLensX = sideView.projectorLensPoint.xMm;
+  const coneMidX = Math.round(optics.screenPlaneYMm + (projLensX - optics.screenPlaneYMm) * 0.42);
+  const ceilingBadgeX = Math.min(room.depthMm - 360, Math.max(projLensX + 620, apexX + 220));
+
   const sideCallouts: BlueprintCallout[] = [
     {
       id: "side-ceiling",
-      xRatio: (sidePadMm + optics.ballYMm) / sideVbWidth,
-      yRatio: (sidePadMm + Math.max(200, sideView.swingArc.peakYMm + 130)) / sideVbHeight,
+      xRatio: (sidePadMm + ceilingBadgeX) / sideVbWidth,
+      yRatio: (sidePadMm + Math.max(310, apexY + 210)) / sideVbHeight,
       text: compact
         ? `Driver ${formatSignedClearance(swing.driverMarginMm, unitSystem)}`
         : `Net Ceiling ${formatBlueprintDimension(swing.effectiveCeilingMm, unitSystem)} (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`,
@@ -237,69 +694,69 @@ export function RoomBlueprintSvg({
     },
     {
       id: "side-throw",
-      xRatio: (sidePadMm + sideView.projectorLensPoint.xMm) / sideVbWidth,
-      yRatio: (sidePadMm + Math.min(room.ceilingMm - 320, sideView.projectorLensPoint.yMm + 260)) / sideVbHeight,
+      xRatio: (sidePadMm + coneMidX) / sideVbWidth,
+      yRatio: (sidePadMm + Math.round(room.ceilingMm * 0.36)) / sideVbHeight,
       text: `Throw ${formatBlueprintDimension(optics.throwMinMm, unitSystem)}–${formatBlueprintDimension(optics.throwMaxMm, unitSystem)}`,
       status: !optics.throwFitsRoomDepth ? "danger" : "optics",
     },
   ];
 
+  if (sideView.wedgeTrajectory.hitsProjector) {
+    sideCallouts.push({
+      id: "side-wedge-risk",
+      xRatio: (sidePadMm + Math.round((ballSideX + projLensX) / 2)) / sideVbWidth,
+      yRatio: (sidePadMm + Math.round(room.ceilingMm * 0.34)) / sideVbHeight,
+      text: `${String(sideView.wedgeTrajectory.launchAngleDeg)}° Wedge Projector Risk`,
+      status: "warn",
+    });
+  }
+
   if (sideView.shadowZone !== null) {
     sideCallouts.push({
       id: "side-shadow",
       xRatio: (sidePadMm + (optics.screenPlaneYMm + optics.ballYMm) * 0.5) / sideVbWidth,
-      yRatio: (sidePadMm + room.ceilingMm * 0.76) / sideVbHeight,
+      yRatio: (sidePadMm + room.ceilingMm * 0.78) / sideVbHeight,
       text: optics.shadowStatus === "danger" ? "Shadow Hazard" : "Use Horizontal Lens Shift",
       status: optics.shadowStatus,
     });
   }
 
   for (const obs of sideView.obstacleShapes) {
+    // Shift overhead opener callout toward rear half of motor rail so it never covers the ceiling projector mount
+    const obsAnchorX =
+      obs.kind === "overhead_garage_opener"
+        ? Math.min(room.depthMm - 320, Math.max(projLensX + 680, obs.rect.xMm + Math.round(obs.rect.widthMm * 0.72)))
+        : obs.rect.xMm + Math.round(obs.rect.widthMm / 2);
     sideCallouts.push({
       id: `side-obs-${obs.kind}`,
-      xRatio: (sidePadMm + obs.rect.xMm + obs.rect.widthMm / 2) / sideVbWidth,
-      yRatio: (sidePadMm + Math.max(140, obs.rect.heightMm * 0.55)) / sideVbHeight,
+      xRatio: (sidePadMm + obsAnchorX) / sideVbWidth,
+      yRatio: (sidePadMm + Math.max(150, obs.rect.heightMm * 0.55)) / sideVbHeight,
       text: obs.label,
       status: obs.severity,
     });
   }
 
-  // Side-view swing arc path around golfer stance with strict non-negative width protection
-  const arcHalfSpanMm = Math.min(1350, Math.round(room.depthMm * 0.24));
-  const maxSafeStartMm = Math.max(0, room.depthMm - 80);
-  const arcStartX = Math.min(
-    maxSafeStartMm,
-    Math.max(optics.screenPlaneYMm + 80, sideView.swingArc.centerXMm - arcHalfSpanMm),
-  );
-  const arcEndX = Math.max(
-    arcStartX,
-    Math.min(Math.max(arcStartX, room.depthMm - 60), sideView.swingArc.centerXMm + arcHalfSpanMm),
-  );
-  const collisionBandWidthMm = Math.max(0, Math.round(arcEndX - arcStartX));
-  const arcStartY = Math.min(room.ceilingMm - 200, sideView.golferSilhouette.shoulderYMm + 240);
-  const controlPeakY = Math.max(-120, 2 * sideView.swingArc.peakYMm - arcStartY);
-  const swingArcPathD = `M ${String(Math.round(arcStartX))} ${String(Math.round(arcStartY))} Q ${String(Math.round(sideView.swingArc.centerXMm))} ${String(Math.round(controlPeakY))} ${String(Math.round(arcEndX))} ${String(Math.round(arcStartY))}`;
-
-  // Golfer silhouette coordinates in Side View
-  const golferX = sideView.golferSilhouette.xMm;
-  const footY = sideView.golferSilhouette.footYMm;
-  const headTopY = sideView.golferSilhouette.headTopYMm;
-  const golferH = Math.max(600, footY - headTopY);
-  const headRadius = Math.round(golferH * 0.068);
-  const headCenterY = headTopY + headRadius;
-  const neckY = headTopY + headRadius * 2 + 25;
-  const hipY = Math.round(footY - golferH * 0.46);
-  const handX = Math.max(optics.screenPlaneYMm + 120, golferX - Math.round(golferH * 0.16));
-  const handY = Math.round(footY - golferH * 0.48);
-  const ballSideX = Math.max(optics.screenPlaneYMm + 80, golferX - Math.round(golferH * 0.24));
-
   const offsetIsDanger = swing.lateralStatus === "danger";
+  const wedgeStart = sideView.wedgeTrajectory.startPoint;
+  const wedgeEnd = sideView.wedgeTrajectory.endPoint;
+  const wedgeMidX = Math.round(wedgeStart.xMm * 0.74 + wedgeEnd.xMm * 0.26);
+  const wedgeMidY = Math.round(wedgeStart.yMm * 0.74 + wedgeEnd.yMm * 0.26);
+  const projTopVertex = topView.projectorCone.points[0] ?? {
+    xMm: swing.usableCenterXMm,
+    yMm: optics.screenPlaneYMm + optics.recommendedMountThrowMm,
+  };
 
   return (
     <div role="region" aria-label={ariaLabel} className={cn("flex flex-col gap-3", className)}>
-      {/* Shared SVG pattern & marker definitions */}
+      {/* Shared SVG pattern, gradient & marker definitions */}
       <svg width="0" height="0" className="sr-only" aria-hidden="true" focusable="false">
         <defs>
+          {/* Architectural structural wall diagonal section hatch */}
+          <pattern id={wallHatchId} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" fill="var(--secondary)" fillOpacity="0.65" />
+            <line x1="0" y1="0" x2="0" y2="8" stroke="var(--foreground)" strokeOpacity="0.24" strokeWidth="1.25" />
+          </pattern>
+
           {/* Neutral 45-degree diagonal hatch for rear safety air buffer */}
           <pattern
             id={bufferHatchId}
@@ -347,7 +804,13 @@ export function RoomBlueprintSvg({
             />
           </pattern>
 
-          {/* Directional arrowheads for hitting offset indicator (warn & danger) */}
+          {/* Optical throw cone gradient from projector lens toward impact screen */}
+          <linearGradient id={coneGradSideId} x1="100%" y1="0%" x2="0%" y2="50%">
+            <stop offset="0%" stopColor="var(--optics-stroke)" stopOpacity="0.26" />
+            <stop offset="100%" stopColor="var(--optics-stroke)" stopOpacity="0.08" />
+          </linearGradient>
+
+          {/* Directional arrowheads */}
           <marker
             id={offsetWarnArrowId}
             viewBox="0 0 10 10"
@@ -369,6 +832,28 @@ export function RoomBlueprintSvg({
             orient="auto-start-reverse"
           >
             <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--status-danger-stroke)" />
+          </marker>
+          <marker
+            id={wedgeSafeArrowId}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--brand)" />
+          </marker>
+          <marker
+            id={wedgeWarnArrowId}
+            viewBox="0 0 10 10"
+            refX="8"
+            refY="5"
+            markerWidth="5.5"
+            markerHeight="5.5"
+            orient="auto"
+          >
+            <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--status-warn-stroke)" />
           </marker>
         </defs>
       </svg>
@@ -404,6 +889,17 @@ export function RoomBlueprintSvg({
                   <rect x={0} y={0} width={Math.max(0, room.widthMm)} height={Math.max(0, room.depthMm)} />
                 </clipPath>
               </defs>
+
+              {/* Architectural double-line hatched structural wall collar */}
+              <path
+                fillRule="evenodd"
+                d={`M ${String(-topWallMm)} ${String(-topWallMm)} H ${String(room.widthMm + topWallMm)} V ${String(room.depthMm + topWallMm)} H ${String(-topWallMm)} Z M 0 0 V ${String(room.depthMm)} H ${String(room.widthMm)} V 0 Z`}
+                fill={`url(#${wallHatchId})`}
+                stroke="var(--foreground)"
+                strokeOpacity={0.45}
+                strokeWidth={1.25}
+                vectorEffect="non-scaling-stroke"
+              />
 
               {/* Scale grid inside room walls (1 ft imperial / 0.5 m metric) */}
               <g clipPath={`url(#${topClipId})`}>
@@ -462,20 +958,22 @@ export function RoomBlueprintSvg({
                   points={pointsToSvgString(topView.projectorCone.points)}
                   fill="var(--optics-bg)"
                   stroke="var(--optics-stroke)"
-                  strokeWidth={1.5}
+                  strokeWidth={1.35}
+                  strokeOpacity={0.8}
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Enclosure outer metal frame footprint */}
+                {/* Enclosure outer metal frame & side barrier walls */}
                 <rect
                   x={topView.enclosureOuterRect.xMm}
                   y={topView.enclosureOuterRect.yMm}
                   width={Math.max(0, topView.enclosureOuterRect.widthMm)}
                   height={Math.max(0, topView.enclosureOuterRect.heightMm)}
                   fill="var(--secondary)"
-                  fillOpacity={0.35}
-                  stroke="var(--muted-foreground)"
-                  strokeWidth={1.5}
+                  fillOpacity={0.32}
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.55}
+                  strokeWidth={1.75}
                   vectorEffect="non-scaling-stroke"
                 />
 
@@ -486,7 +984,7 @@ export function RoomBlueprintSvg({
                   x2={topView.screenLine.x2Mm}
                   y2={topView.screenLine.y2Mm}
                   stroke="var(--brand)"
-                  strokeWidth={4}
+                  strokeWidth={4.5}
                   vectorEffect="non-scaling-stroke"
                 />
 
@@ -498,7 +996,7 @@ export function RoomBlueprintSvg({
                   y2={room.depthMm}
                   stroke="var(--input)"
                   strokeDasharray="4 4"
-                  strokeWidth={1}
+                  strokeWidth={1.1}
                   vectorEffect="non-scaling-stroke"
                 />
 
@@ -515,14 +1013,14 @@ export function RoomBlueprintSvg({
                         ? "var(--status-warn-bg)"
                         : "var(--status-safe-bg)"
                   }
-                  fillOpacity={topView.swingEnvelope.status === "danger" ? 0.85 : 0.35}
+                  fillOpacity={topView.swingEnvelope.status === "danger" ? 0.85 : 0.36}
                   stroke={statusStrokeVar(topView.swingEnvelope.status)}
                   strokeWidth={2}
                   strokeDasharray={topView.swingEnvelope.status === "warn" ? "6 4" : undefined}
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Hitting mat */}
+                {/* Two-tone turf hitting mat (stance turf + replaceable hitting strip) */}
                 <rect
                   x={topView.hittingMatRect.xMm}
                   y={topView.hittingMatRect.yMm}
@@ -530,13 +1028,42 @@ export function RoomBlueprintSvg({
                   height={Math.max(0, topView.hittingMatRect.heightMm)}
                   rx={45}
                   fill="var(--status-safe-bg)"
-                  fillOpacity={0.65}
+                  fillOpacity={0.78}
                   stroke="var(--status-safe-stroke)"
-                  strokeWidth={1.5}
+                  strokeWidth={1.6}
                   vectorEffect="non-scaling-stroke"
                 />
+                {topView.hittingMatRect.widthMm >= 650 && (
+                  <rect
+                    x={Math.max(
+                      topView.hittingMatRect.xMm + 40,
+                      Math.min(
+                        topView.hittingMatRect.xMm + topView.hittingMatRect.widthMm - 320,
+                        topView.hittingBallPoint.xMm - 140,
+                      ),
+                    )}
+                    y={topView.hittingMatRect.yMm + 70}
+                    width={280}
+                    height={Math.max(120, topView.hittingMatRect.heightMm - 140)}
+                    rx={26}
+                    fill="var(--brand)"
+                    fillOpacity={0.18}
+                    stroke="var(--status-safe-stroke)"
+                    strokeOpacity={0.55}
+                    strokeWidth={1}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                )}
 
-                {/* Projector ceiling mount zone */}
+                {/* Proportional Top-Down Architectural Golfer Silhouette */}
+                <TopViewGolferSilhouette
+                  ballX={topView.hittingBallPoint.xMm}
+                  ballY={topView.hittingBallPoint.yMm}
+                  roomWidthMm={room.widthMm}
+                  handedness={room.handedness}
+                />
+
+                {/* Projector ceiling mount zone + top-down projector chassis icon */}
                 <rect
                   x={topView.projectorMountZone.rect.xMm}
                   y={topView.projectorMountZone.rect.yMm}
@@ -556,9 +1083,30 @@ export function RoomBlueprintSvg({
                       : statusStrokeVar(topView.projectorMountZone.status)
                   }
                   strokeDasharray="3 3"
-                  strokeWidth={1.5}
+                  strokeWidth={1.4}
                   vectorEffect="non-scaling-stroke"
                 />
+                <g aria-hidden="true">
+                  <rect
+                    x={projTopVertex.xMm - 140}
+                    y={projTopVertex.yMm - 95}
+                    width={280}
+                    height={190}
+                    rx={26}
+                    fill="var(--card)"
+                    stroke="var(--optics-stroke)"
+                    strokeWidth={1.75}
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <rect
+                    x={projTopVertex.xMm - 42}
+                    y={projTopVertex.yMm - 118}
+                    width={84}
+                    height={30}
+                    rx={8}
+                    fill="var(--optics-stroke)"
+                  />
+                </g>
 
                 {/* Launch monitor placement zone */}
                 <rect
@@ -602,7 +1150,7 @@ export function RoomBlueprintSvg({
                     <circle
                       cx={topView.hittingOffsetArrow.fromXMm}
                       cy={topView.hittingOffsetArrow.yMm}
-                      r={Math.max(40, Math.round(room.widthMm * 0.013))}
+                      r={Math.max(36, Math.round(room.widthMm * 0.012))}
                       fill="var(--card)"
                       stroke="var(--muted-foreground)"
                       strokeWidth={1.5}
@@ -626,7 +1174,7 @@ export function RoomBlueprintSvg({
                 <circle
                   cx={topView.hittingBallPoint.xMm}
                   cy={topView.hittingBallPoint.yMm}
-                  r={Math.max(55, Math.round(room.widthMm * 0.017))}
+                  r={Math.max(46, Math.round(room.widthMm * 0.015))}
                   fill="var(--card)"
                   stroke="var(--foreground)"
                   strokeWidth={2.5}
@@ -634,7 +1182,7 @@ export function RoomBlueprintSvg({
                 />
               </g>
 
-              {/* Sharp 0px right-angle room walls */}
+              {/* Inner crisp room wall perimeter */}
               <rect
                 x={0}
                 y={0}
@@ -642,11 +1190,11 @@ export function RoomBlueprintSvg({
                 height={Math.max(0, room.depthMm)}
                 fill="none"
                 stroke="var(--foreground)"
-                strokeWidth={3}
+                strokeWidth={2.5}
                 vectorEffect="non-scaling-stroke"
               />
 
-              {/* Outer ruler tick labels */}
+              {/* Outer ruler tick labels positioned cleanly outside the hatched wall collar */}
               {!compact &&
                 topXTicks
                   .filter((tick) => tick.label !== null)
@@ -654,7 +1202,7 @@ export function RoomBlueprintSvg({
                     <text
                       key={`tx-lbl-${String(tick.positionMm)}`}
                       x={tick.positionMm}
-                      y={-Math.round(topPadMm * 0.28)}
+                      y={-(topWallMm + Math.round((topPadMm - topWallMm) * 0.34))}
                       textAnchor="middle"
                       fill="var(--muted-foreground)"
                       fontSize={topFontMm}
@@ -669,7 +1217,7 @@ export function RoomBlueprintSvg({
                   .map((tick) => (
                     <text
                       key={`ty-lbl-${String(tick.positionMm)}`}
-                      x={-Math.round(topPadMm * 0.24)}
+                      x={-(topWallMm + Math.round((topPadMm - topWallMm) * 0.24))}
                       y={tick.positionMm + Math.round(topFontMm * 0.34)}
                       textAnchor="end"
                       fill="var(--muted-foreground)"
@@ -715,6 +1263,17 @@ export function RoomBlueprintSvg({
                 </clipPath>
               </defs>
 
+              {/* Architectural double-line hatched ceiling, floor & wall slab collar */}
+              <path
+                fillRule="evenodd"
+                d={`M ${String(-sideWallMm)} ${String(-sideWallMm)} H ${String(room.depthMm + sideWallMm)} V ${String(room.ceilingMm + sideWallMm)} H ${String(-sideWallMm)} Z M 0 0 V ${String(room.ceilingMm)} H ${String(room.depthMm)} V 0 Z`}
+                fill={`url(#${wallHatchId})`}
+                stroke="var(--foreground)"
+                strokeOpacity={0.45}
+                strokeWidth={1.25}
+                vectorEffect="non-scaling-stroke"
+              />
+
               <g clipPath={`url(#${sideClipId})`}>
                 {/* Scale grid */}
                 {sideXTicks.map((tick) => (
@@ -751,25 +1310,27 @@ export function RoomBlueprintSvg({
                   fill={`url(#${bufferHatchId})`}
                 />
 
-                {/* Enclosure canopy profile */}
+                {/* Enclosure canopy side profile */}
                 <rect
                   x={sideView.enclosureOuterRect.xMm}
                   y={sideView.enclosureOuterRect.yMm}
                   width={Math.max(0, sideView.enclosureOuterRect.widthMm)}
                   height={Math.max(0, sideView.enclosureOuterRect.heightMm)}
                   fill="var(--secondary)"
-                  fillOpacity={0.38}
-                  stroke="var(--muted-foreground)"
-                  strokeWidth={1.5}
+                  fillOpacity={0.36}
+                  stroke="var(--foreground)"
+                  strokeOpacity={0.55}
+                  strokeWidth={1.75}
                   vectorEffect="non-scaling-stroke"
                 />
 
                 {/* Projector optical light cone */}
                 <polygon
                   points={pointsToSvgString(sideView.projectorCone.points)}
-                  fill="var(--optics-bg)"
+                  fill={`url(#${coneGradSideId})`}
                   stroke="var(--optics-stroke)"
                   strokeWidth={1.5}
+                  strokeOpacity={0.85}
                   vectorEffect="non-scaling-stroke"
                 />
 
@@ -806,7 +1367,7 @@ export function RoomBlueprintSvg({
                   x2={sideView.screenLine.x2Mm}
                   y2={sideView.screenLine.y2Mm}
                   stroke="var(--brand)"
-                  strokeWidth={4}
+                  strokeWidth={4.5}
                   vectorEffect="non-scaling-stroke"
                 />
 
@@ -816,40 +1377,9 @@ export function RoomBlueprintSvg({
                   y={sideView.hittingMatRect.yMm}
                   width={Math.max(0, sideView.hittingMatRect.widthMm)}
                   height={Math.max(45, sideView.hittingMatRect.heightMm)}
+                  rx={14}
                   fill="var(--status-safe-stroke)"
-                  fillOpacity={0.75}
-                />
-
-                {/* Projector ceiling mount zone & lens dot */}
-                <rect
-                  x={sideView.projectorMountZone.rect.xMm}
-                  y={sideView.projectorMountZone.rect.yMm}
-                  width={Math.max(0, sideView.projectorMountZone.rect.widthMm)}
-                  height={Math.max(0, sideView.projectorMountZone.rect.heightMm)}
-                  fill={
-                    sideView.projectorMountZone.status === "danger"
-                      ? `url(#${dangerHatchId})`
-                      : sideView.projectorMountZone.status === "warn"
-                        ? `url(#${warnHatchId})`
-                        : "var(--optics-bg)"
-                  }
-                  stroke={
-                    sideView.projectorMountZone.status === "safe"
-                      ? "var(--optics-stroke)"
-                      : statusStrokeVar(sideView.projectorMountZone.status)
-                  }
-                  strokeDasharray="3 3"
-                  strokeWidth={1.5}
-                  vectorEffect="non-scaling-stroke"
-                />
-                <circle
-                  cx={sideView.projectorLensPoint.xMm}
-                  cy={sideView.projectorLensPoint.yMm}
-                  r={65}
-                  fill="var(--optics-stroke)"
-                  stroke="var(--card)"
-                  strokeWidth={2}
-                  vectorEffect="non-scaling-stroke"
+                  fillOpacity={0.82}
                 />
 
                 {/* Overhead obstacles (garage opener motor / low beam) */}
@@ -868,7 +1398,48 @@ export function RoomBlueprintSvg({
                   />
                 ))}
 
-                {/* Driver swing peak arc */}
+                {/* 55-degree high-lofted lob wedge launch trajectory ray */}
+                {wedgeStart.xMm > wedgeEnd.xMm + 120 && (
+                  <g aria-hidden="true">
+                    <line
+                      x1={wedgeStart.xMm}
+                      y1={wedgeStart.yMm}
+                      x2={wedgeEnd.xMm}
+                      y2={wedgeEnd.yMm}
+                      stroke={sideView.wedgeTrajectory.hitsProjector ? "var(--status-warn-stroke)" : "var(--brand)"}
+                      strokeWidth={1.75}
+                      strokeDasharray="6 4"
+                      strokeOpacity={0.88}
+                      markerEnd={`url(#${sideView.wedgeTrajectory.hitsProjector ? wedgeWarnArrowId : wedgeSafeArrowId})`}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    {/* 55° launch angle arc indicator at ball */}
+                    <path
+                      d={`M ${String(wedgeStart.xMm - 260)} ${String(wedgeStart.yMm)} A 260 260 0 0 1 ${String(wedgeStart.xMm - 149)} ${String(wedgeStart.yMm - 213)}`}
+                      fill="none"
+                      stroke={sideView.wedgeTrajectory.hitsProjector ? "var(--status-warn-stroke)" : "var(--brand)"}
+                      strokeOpacity={0.65}
+                      strokeWidth={1.25}
+                      vectorEffect="non-scaling-stroke"
+                    />
+                    {!compact && (
+                      <text
+                        x={wedgeMidX - 35}
+                        y={Math.min(room.ceilingMm - 260, Math.max(260, wedgeMidY + 45))}
+                        textAnchor="end"
+                        fill={sideView.wedgeTrajectory.hitsProjector ? "var(--status-warn-fg)" : "var(--brand)"}
+                        fontSize={Math.round(sideFontMm * 0.9)}
+                        fontWeight={600}
+                        className="tabular-nums"
+                      >
+                        {String(sideView.wedgeTrajectory.launchAngleDeg)}° Wedge
+                      </text>
+                    )}
+                  </g>
+                )}
+
+                {/* Asymmetric biomechanical driver swing clearance envelope */}
+                <path d={swingBandFillD} fill={statusBgVar(sideView.swingArc.status)} fillOpacity={0.22} />
                 <path
                   d={swingArcPathD}
                   fill="none"
@@ -878,52 +1449,50 @@ export function RoomBlueprintSvg({
                   vectorEffect="non-scaling-stroke"
                 />
 
-                {/* Golfer standing architectural silhouette + driver club */}
-                <g stroke="var(--foreground)" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
-                  <circle
-                    cx={golferX}
-                    cy={headCenterY}
-                    r={headRadius}
-                    fill="var(--card)"
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  {/* Torso */}
-                  <line x1={golferX} y1={neckY} x2={golferX + 35} y2={hipY} vectorEffect="non-scaling-stroke" />
-                  {/* Legs */}
-                  <line x1={golferX + 35} y1={hipY} x2={golferX - 55} y2={footY} vectorEffect="non-scaling-stroke" />
-                  <line x1={golferX + 35} y1={hipY} x2={golferX + 85} y2={footY} vectorEffect="non-scaling-stroke" />
-                  {/* Arms & address club shaft */}
-                  <line
-                    x1={golferX + 10}
-                    y1={sideView.golferSilhouette.shoulderYMm}
-                    x2={handX}
-                    y2={handY}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                  <line
-                    x1={handX}
-                    y1={handY}
-                    x2={ballSideX}
-                    y2={footY}
-                    stroke="var(--muted-foreground)"
-                    strokeWidth={1.75}
-                    vectorEffect="non-scaling-stroke"
-                  />
-                </g>
+                {/* Proportional Architectural Golfer Silhouette (replaces stickman) */}
+                <SideViewGolferSilhouette stanceCenterX={stanceCenterX} headTopY={headTopY} footY={footY} />
+
+                {/* Projector ceiling mount zone + flush ceiling bracket & projector chassis */}
+                <rect
+                  x={sideView.projectorMountZone.rect.xMm}
+                  y={sideView.projectorMountZone.rect.yMm}
+                  width={Math.max(0, sideView.projectorMountZone.rect.widthMm)}
+                  height={Math.max(0, sideView.projectorMountZone.rect.heightMm)}
+                  fill={
+                    sideView.projectorMountZone.status === "danger"
+                      ? `url(#${dangerHatchId})`
+                      : sideView.projectorMountZone.status === "warn"
+                        ? `url(#${warnHatchId})`
+                        : "var(--optics-bg)"
+                  }
+                  fillOpacity={0.5}
+                  stroke={
+                    sideView.projectorMountZone.status === "safe"
+                      ? "var(--optics-stroke)"
+                      : statusStrokeVar(sideView.projectorMountZone.status)
+                  }
+                  strokeDasharray="3 3"
+                  strokeWidth={1.25}
+                  vectorEffect="non-scaling-stroke"
+                />
+                <SideViewProjectorUnit
+                  lensX={sideView.projectorLensPoint.xMm}
+                  lensY={sideView.projectorLensPoint.yMm}
+                />
 
                 {/* Golf ball on mat */}
                 <circle
                   cx={ballSideX}
-                  cy={footY - 32}
-                  r={38}
+                  cy={footY - 28}
+                  r={34}
                   fill="var(--card)"
                   stroke="var(--foreground)"
-                  strokeWidth={2}
+                  strokeWidth={2.2}
                   vectorEffect="non-scaling-stroke"
                 />
               </g>
 
-              {/* Sharp 0px room boundary (ceiling, floor, front & rear walls) */}
+              {/* Inner crisp room perimeter (ceiling, floor, front & rear walls) */}
               <rect
                 x={0}
                 y={0}
@@ -931,11 +1500,11 @@ export function RoomBlueprintSvg({
                 height={Math.max(0, room.ceilingMm)}
                 fill="none"
                 stroke="var(--foreground)"
-                strokeWidth={3}
+                strokeWidth={2.5}
                 vectorEffect="non-scaling-stroke"
               />
 
-              {/* Outer ruler tick labels */}
+              {/* Outer ruler tick labels positioned cleanly outside the hatched slab collar */}
               {!compact &&
                 sideXTicks
                   .filter((tick) => tick.label !== null)
@@ -943,7 +1512,7 @@ export function RoomBlueprintSvg({
                     <text
                       key={`sx-lbl-${String(tick.positionMm)}`}
                       x={tick.positionMm}
-                      y={room.ceilingMm + Math.round(sidePadMm * 0.68)}
+                      y={room.ceilingMm + sideWallMm + Math.round((sidePadMm - sideWallMm) * 0.68)}
                       textAnchor="middle"
                       fill="var(--muted-foreground)"
                       fontSize={sideFontMm}
@@ -958,7 +1527,7 @@ export function RoomBlueprintSvg({
                   .map((tick) => (
                     <text
                       key={`sy-lbl-${String(tick.positionMm)}`}
-                      x={-Math.round(sidePadMm * 0.22)}
+                      x={-(sideWallMm + Math.round((sidePadMm - sideWallMm) * 0.22))}
                       y={room.ceilingMm - tick.positionMm + Math.round(sideFontMm * 0.34)}
                       textAnchor="end"
                       fill="var(--muted-foreground)"
@@ -975,7 +1544,7 @@ export function RoomBlueprintSvg({
         </div>
       </div>
 
-      {/* Dual-encoded visual legend (including 45-deg red diagonal hatch swatch) */}
+      {/* Dual-encoded visual legend (including 55° Wedge Trajectory & 45-deg red hatch swatch) */}
       {showLegend && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs leading-4 text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
@@ -1009,6 +1578,10 @@ export function RoomBlueprintSvg({
               aria-hidden="true"
             />
             <span>Projector Throw Cone</span>
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="inline-block w-4 border-t-2 border-dashed border-brand" aria-hidden="true" />
+            <span>55° Wedge Trajectory</span>
           </span>
           <span className="ml-auto text-[11px] leading-[14px] tabular-nums">
             Grid: {unitSystem === "metric" ? "0.5 m" : "1 ft"}

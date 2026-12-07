@@ -402,4 +402,118 @@ describe("Code review 9-point regression suite", () => {
     expect(withUtm.recoveredFromPartial).toBe(false);
     expect(withUtm.room.widthMm).toBe(ROOM_PRESETS["double-garage"].widthMm);
   });
+
+  it("10. formats obstacle alerts, product elimination reasons, and build audit checks in metric (m / cm) with zero leftover imperial tokens", () => {
+    const narrowGarageWithOpener = {
+      ...ROOM_PRESETS["single-garage"],
+      depthMm: 4267, // 14 ft (eliminates rear radar units)
+    };
+
+    const metricEval = evaluateRoom(narrowGarageWithOpener, { unitSystem: "metric" });
+    expect(metricEval.obstacles.length).toBeGreaterThan(0);
+    const openerConflict = metricEval.obstacles.find((c) => c.kind === "overhead_garage_opener");
+    expect(openerConflict?.detail).toContain("cm");
+    expect(openerConflict?.detail).toContain("m above mat");
+    expect(openerConflict?.detail).not.toMatch(/\b\d+\s*in\b|\d+'\d*"/);
+
+    const r10 = baseBundle.products.find((p) => p.slug === "garmin-approach-r10");
+    expect(r10).toBeDefined();
+    if (r10) {
+      const metricFit = checkProductRoomFit(r10, narrowGarageWithOpener, null, "metric");
+      expect(metricFit.fits).toBe(false);
+      expect(metricFit.reasons.join(" ")).toContain("m");
+      expect(metricFit.reasons.join(" ")).not.toMatch(/\b\d+\s*in\b|\d+'\d*"/);
+    }
+
+    const metricBuild = evaluateSimBuild(
+      narrowGarageWithOpener,
+      {
+        launchMonitorSlug: "garmin-approach-r10",
+        enclosureSlug: "carls-diy-8x8",
+        projectorSlug: "benq-th671st",
+        softwareSlug: "gspro",
+      },
+      baseBundle,
+      "metric",
+    );
+    const imperialLengthPattern = /(?<!\$)\b\d+(?:\.\d+)?\s*in\b(?!\s+Years)|\d+'\d*"/;
+    for (const check of metricBuild.checks) {
+      expect(check.summary).not.toMatch(imperialLengthPattern);
+      for (const line of check.details) {
+        expect(line).not.toMatch(imperialLengthPattern);
+      }
+    }
+  });
+
+  it("11. computes 55-degree high-lofted lob wedge trajectory geometry and flags exposed ultra-short-throw ceiling projectors", () => {
+    const standardEval = evaluateRoom(ROOM_PRESETS["single-garage"]);
+    const wedge = standardEval.blueprint.sideView.wedgeTrajectory;
+    expect(wedge.launchAngleDeg).toBe(55);
+    expect(wedge.startPoint.xMm).toBe(standardEval.optics.ballYMm);
+    expect(wedge.startPoint.xMm).toBeGreaterThan(wedge.endPoint.xMm);
+    expect(wedge.startPoint.yMm).toBeGreaterThan(wedge.endPoint.yMm);
+
+    // Ultra-short-throw projector mounted ~1.35 m from screen (~1.7 m ahead of ball) outside a shallow 0.6 m retractable canopy
+    const shallowRetractableEnc: CatalogProduct = {
+      slug: "shallow-retractable-screen",
+      category: "enclosure",
+      brandSlug: "test",
+      brandName: "TestScreen",
+      modelName: "Shallow Retractable Screen",
+      availability: "current",
+      releaseYear: 2026,
+      predecessorSlug: null,
+      msrpUsd: 1499,
+      msrpSource: TEST_SOURCE,
+      baseVendorAnnualUsd: 0,
+      lastVerifiedAt: "2026-12-07",
+      images: [],
+      retailerListings: [],
+      parameters: {
+        [STANDARD_PARAM_KEYS.enclosure.aspectRatio]: presentParam("4:3"),
+        [STANDARD_PARAM_KEYS.enclosure.outerWidthMm]: presentParam(2800),
+        [STANDARD_PARAM_KEYS.enclosure.outerHeightMm]: presentParam(2400),
+        [STANDARD_PARAM_KEYS.enclosure.outerDepthMm]: presentParam(450),
+        [STANDARD_PARAM_KEYS.enclosure.viewableWidthMm]: presentParam(2600),
+        [STANDARD_PARAM_KEYS.enclosure.viewableHeightMm]: presentParam(1950),
+        [STANDARD_PARAM_KEYS.enclosure.rearWallBufferMm]: presentParam(305),
+      },
+    };
+    const ustCeilingProj: CatalogProduct = {
+      slug: "ust-forward-proj",
+      category: "projector",
+      brandSlug: "testproj",
+      brandName: "TestProj",
+      modelName: "UST 0.36 Ceiling",
+      availability: "current",
+      releaseYear: 2026,
+      predecessorSlug: null,
+      msrpUsd: 1999,
+      msrpSource: TEST_SOURCE,
+      baseVendorAnnualUsd: 0,
+      lastVerifiedAt: "2026-12-07",
+      images: [],
+      retailerListings: [],
+      parameters: {
+        [STANDARD_PARAM_KEYS.projector.throwRatioMin]: presentParam(0.35),
+        [STANDARD_PARAM_KEYS.projector.throwRatioMax]: presentParam(0.38),
+        [STANDARD_PARAM_KEYS.projector.nativeAspectRatio]: presentParam("4:3"),
+        [STANDARD_PARAM_KEYS.projector.nativeResolution]: presentParam("1080p"),
+        [STANDARD_PARAM_KEYS.projector.supportsHorizontalLensShift]: presentParam(false),
+      },
+    };
+
+    const wedgeRiskEval = evaluateRoom(
+      {
+        ...ROOM_PRESETS.basement, // ceiling 2591 mm (8'6")
+        depthMm: 5486,
+      },
+      {
+        enclosure: shallowRetractableEnc,
+        projector: ustCeilingProj,
+      },
+    );
+    expect(wedgeRiskEval.optics.wedgeHitsProjector).toBe(true);
+    expect(wedgeRiskEval.blueprint.sideView.wedgeTrajectory.hitsProjector).toBe(true);
+  });
 });

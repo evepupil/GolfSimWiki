@@ -1,16 +1,21 @@
-import { STANDARD_PARAM_KEYS, type CatalogProduct } from "@golfsim/catalog";
+import { STANDARD_PARAM_KEYS, type CatalogProduct, type UnitSystem } from "@golfsim/catalog";
 import { DEFAULT_OVERHEAD_OPENER_DROP_MM, detectObstacleConflicts } from "./obstacles";
-import { calculateOpticsLayout, MIN_BALL_TO_SCREEN_MM } from "./optics";
+import { calculateOpticsLayout, MIN_BALL_TO_SCREEN_MM, WEDGE_LAUNCH_ANGLE_DEG } from "./optics";
 import {
-  formatFeetInches,
-  formatInchesSigned,
-  formatInchesUnsigned,
-  formatNonZeroOffsetInches,
+  formatDimensionByUnit,
+  formatNonZeroOffsetByUnit,
+  formatSignedMarginByUnit,
+  formatSmallLengthByUnit,
   getNumberParam,
   getStringParam,
   worstSafetyStatus,
 } from "./param-helpers";
-import { BACK_SWING_COMFORT_CLEARANCE_MM, calculateSwingClearance, FRONT_SIDE_MIN_CLEARANCE_MM } from "./swing";
+import {
+  BACK_SWING_COMFORT_CLEARANCE_MM,
+  calculateSwingClearance,
+  FRONT_SIDE_MIN_CLEARANCE_MM,
+  MIN_OFFSET_VIABLE_WIDTH_MM,
+} from "./swing";
 import type {
   BlueprintAnnotation,
   BlueprintDeviceZone,
@@ -108,6 +113,7 @@ export function buildBlueprintGeometry(
   optics: OpticsLayoutResult,
   options?: RoomEvaluationOptions,
 ): BlueprintGeometry {
+  const unitSystem: UnitSystem = options?.unitSystem ?? "imperial";
   const mat = options?.mat ?? null;
   const launchMonitor = options?.launchMonitor ?? null;
 
@@ -170,7 +176,7 @@ export function buildBlueprintGeometry(
       yMm: optics.ballYMm,
       offsetMm: swing.recommendedOffsetMm,
       direction: swing.offsetDirection,
-      label: `Offset ${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} ${dirLabel}`,
+      label: `Offset ${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)} ${dirLabel}`,
     };
   }
 
@@ -238,14 +244,14 @@ export function buildBlueprintGeometry(
       id: "rear-buffer",
       xMm: swing.usableCenterXMm,
       yMm: Math.round(optics.rearWallBufferMm / 2),
-      text: `${formatInchesUnsigned(optics.rearWallBufferMm, 0)} Rear Buffer`,
+      text: `${formatSmallLengthByUnit(optics.rearWallBufferMm, 0, unitSystem)} Rear Buffer`,
       status: "safe",
     },
     {
       id: "ball-to-screen",
       xMm: swing.hittingPointXMm,
       yMm: Math.round((optics.screenPlaneYMm + optics.ballYMm) / 2),
-      text: `${formatFeetInches(optics.ballToScreenMm)} to Screen`,
+      text: `${formatDimensionByUnit(optics.ballToScreenMm, unitSystem)} to Screen`,
       status: optics.depthStatus,
     },
   ];
@@ -343,14 +349,14 @@ export function buildBlueprintGeometry(
       id: "effective-ceiling",
       xMm: optics.ballYMm,
       yMm: Math.max(120, driverPeakYMm),
-      text: `Effective Ceiling ${formatFeetInches(swing.effectiveCeilingMm)}`,
+      text: `Effective Ceiling ${formatDimensionByUnit(swing.effectiveCeilingMm, unitSystem)}`,
       status: swing.ceilingStatus,
     },
     {
       id: "throw-zone",
       xMm: projLensSideXMm,
       yMm: projLensSideYMm + 140,
-      text: `Throw ${formatFeetInches(optics.throwMinMm)}-${formatFeetInches(optics.throwMaxMm)}`,
+      text: `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}-${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`,
       status: optics.opticsStatus,
     },
   ];
@@ -365,6 +371,33 @@ export function buildBlueprintGeometry(
   }
 
   const bounceBackDepthMm = Math.min(MIN_BALL_TO_SCREEN_MM, Math.max(0, room.depthMm - optics.screenPlaneYMm));
+
+  // 55-degree high-lofted lob wedge launch ray from ball on hitting mat toward impact screen / canopy / ceiling
+  const wedgeTan = Math.tan((WEDGE_LAUNCH_ANGLE_DEG * Math.PI) / 180);
+  const wedgeBallZMm = Math.min(room.ceilingMm, Math.max(0, room.matThicknessMm) + 22);
+  const wedgeStartY = Math.max(0, floorYMm - wedgeBallZMm);
+  const canopyFrontXMm = optics.screenPlaneYMm + optics.enclosureOuterDepthMm;
+  const canopyTopZMm = Math.min(room.ceilingMm, optics.enclosureOuterHeightMm);
+
+  let wedgeEndX = optics.screenPlaneYMm;
+  let wedgeEndZ = wedgeBallZMm + Math.max(0, optics.ballYMm - optics.screenPlaneYMm) * wedgeTan;
+
+  if (optics.ballYMm > optics.screenPlaneYMm && room.ceilingMm > wedgeBallZMm) {
+    const xAtBareCeiling = optics.ballYMm - (room.ceilingMm - wedgeBallZMm) / wedgeTan;
+    const xAtCanopyCeiling = optics.ballYMm - Math.max(0, canopyTopZMm - wedgeBallZMm) / wedgeTan;
+
+    if (optics.ballYMm > canopyFrontXMm && xAtBareCeiling >= canopyFrontXMm) {
+      wedgeEndX = Math.max(optics.screenPlaneYMm, Math.round(xAtBareCeiling));
+      wedgeEndZ = room.ceilingMm;
+    } else if (xAtCanopyCeiling >= optics.screenPlaneYMm && xAtCanopyCeiling <= canopyFrontXMm) {
+      wedgeEndX = Math.max(optics.screenPlaneYMm, Math.round(xAtCanopyCeiling));
+      wedgeEndZ = canopyTopZMm;
+    } else {
+      wedgeEndX = optics.screenPlaneYMm;
+      wedgeEndZ = Math.min(room.ceilingMm, wedgeEndZ);
+    }
+  }
+  const wedgeEndY = Math.max(0, Math.min(floorYMm, floorYMm - Math.round(wedgeEndZ)));
 
   return {
     topView: {
@@ -463,6 +496,13 @@ export function buildBlueprintGeometry(
         radiusMm: Math.round(swing.driverMinCeilingMm * 0.55),
         status: swing.ceilingStatus,
       },
+      wedgeTrajectory: {
+        startPoint: { xMm: optics.ballYMm, yMm: wedgeStartY },
+        endPoint: { xMm: wedgeEndX, yMm: wedgeEndY },
+        launchAngleDeg: WEDGE_LAUNCH_ANGLE_DEG,
+        hitsBareCeiling: optics.wedgeHitsBareCeiling,
+        hitsProjector: optics.wedgeHitsProjector,
+      },
       projectorMountZone: {
         label: "Projector Mount Zone",
         rect: {
@@ -497,6 +537,7 @@ export function buildSummaryPills(
   swing: SwingClearanceResult,
   obstacles: readonly ObstacleConflict[],
   optics: OpticsLayoutResult,
+  unitSystem: UnitSystem = "imperial",
 ): readonly BlueprintSummaryPill[] {
   const pills: BlueprintSummaryPill[] = [];
 
@@ -505,25 +546,25 @@ export function buildSummaryPills(
     pills.push({
       id: "ceiling",
       status: "safe",
-      label: `Driver Swing Clear (${formatInchesSigned(swing.driverMarginMm, 1)})`,
+      label: `Driver Swing Clear (${formatSignedMarginByUnit(swing.driverMarginMm, 1, unitSystem)})`,
     });
   } else if (swing.ceilingStatus === "warn") {
     pills.push({
       id: "ceiling",
       status: "warn",
-      label: `Tight Driver Ceiling (${formatInchesSigned(swing.driverMarginMm, 1)})`,
+      label: `Tight Driver Ceiling (${formatSignedMarginByUnit(swing.driverMarginMm, 1, unitSystem)})`,
     });
   } else if (swing.canSwingIrons) {
     pills.push({
       id: "ceiling",
       status: "danger",
-      label: `Irons Only (${formatInchesSigned(swing.driverMarginMm, 1)} Driver)`,
+      label: `Irons Only (${formatSignedMarginByUnit(swing.driverMarginMm, 1, unitSystem)} Driver)`,
     });
   } else {
     pills.push({
       id: "ceiling",
       status: "danger",
-      label: `Ceiling Too Low (${formatInchesSigned(swing.driverMarginMm, 1)})`,
+      label: `Ceiling Too Low (${formatSignedMarginByUnit(swing.driverMarginMm, 1, unitSystem)})`,
     });
   }
 
@@ -532,28 +573,31 @@ export function buildSummaryPills(
     pills.push({
       id: "offset",
       status: "safe",
-      label: room.handedness === "both" ? "Centered RH/LH Stance Clear" : "Centered Stance (0 in Offset)",
+      label:
+        room.handedness === "both"
+          ? "Centered RH/LH Stance Clear"
+          : `Centered Stance (${unitSystem === "metric" ? "0 cm" : "0 in"} Offset)`,
     });
   } else if (swing.lateralStatus === "warn") {
     if (room.handedness === "both") {
       pills.push({
         id: "offset",
         status: "warn",
-        label: `Split RH/LH Offset (${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} Each Side)`,
+        label: `Split RH/LH Offset (${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)} Each Side)`,
       });
     } else {
       const dirWord = swing.offsetDirection === "left" ? "Left" : "Right";
       pills.push({
         id: "offset",
         status: "warn",
-        label: `${formatNonZeroOffsetInches(swing.recommendedOffsetMm)} ${dirWord} Offset Needed`,
+        label: `${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)} ${dirWord} Offset Needed`,
       });
     }
   } else {
     pills.push({
       id: "offset",
       status: "danger",
-      label: `Width Under 9'0" (${formatFeetInches(swing.usableWidthMm)} Usable)`,
+      label: `Width Under ${formatDimensionByUnit(MIN_OFFSET_VIABLE_WIDTH_MM, unitSystem)} (${formatDimensionByUnit(swing.usableWidthMm, unitSystem)} Usable)`,
     });
   }
 
@@ -562,14 +606,14 @@ export function buildSummaryPills(
     pills.push({
       id: "optics",
       status: "danger",
-      label: `Throw Needs ${formatFeetInches(optics.throwMinMm)} Depth`,
+      label: `Throw Needs ${formatDimensionByUnit(optics.throwMinMm, unitSystem)} Depth`,
     });
   } else if (optics.shadowStatus === "safe") {
     pills.push({
       id: "optics",
       status: "safe",
       label: optics.mountedBehindGolfer
-        ? `Clear Overhead Throw (${formatFeetInches(optics.recommendedMountThrowMm)})`
+        ? `Clear Overhead Throw (${formatDimensionByUnit(optics.recommendedMountThrowMm, unitSystem)})`
         : "Zero Shadow Short-Throw Zone",
     });
   } else if (optics.shadowStatus === "warn") {
@@ -618,14 +662,15 @@ export function evaluateRoom(room: RoomSpec, options?: RoomEvaluationOptions): R
         }
       : room;
 
+  const unitSystem: UnitSystem = options?.unitSystem ?? "imperial";
   const swing = calculateSwingClearance(effectiveRoom);
-  const obstacles = detectObstacleConflicts(effectiveRoom, swing);
+  const obstacles = detectObstacleConflicts(effectiveRoom, swing, unitSystem);
   const optics = calculateOpticsLayout(effectiveRoom, swing, {
     enclosure: options?.enclosure ?? null,
     projector: options?.projector ?? null,
   });
   const blueprint = buildBlueprintGeometry(effectiveRoom, swing, obstacles, optics, options);
-  const summaryPills = buildSummaryPills(effectiveRoom, swing, obstacles, optics);
+  const summaryPills = buildSummaryPills(effectiveRoom, swing, obstacles, optics, unitSystem);
 
   const obstacleStatuses: SafetyStatus[] = obstacles.map((item) => item.severity);
   const overallStatus = worstSafetyStatus([swing.overallStatus, optics.opticsStatus, ...obstacleStatuses]);

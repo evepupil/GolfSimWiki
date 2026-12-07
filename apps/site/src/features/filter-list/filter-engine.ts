@@ -453,7 +453,7 @@ export function buildFilterRelaxations(options: {
     const deeperSpec: RoomSpec = { ...roomSpec, depthMm: deeperDepthMm };
     const deeperFitMap = new Map<string, ProductRoomFitResult>();
     for (const p of allProducts) {
-      deeperFitMap.set(p.slug, checkProductRoomFit(p, deeperSpec));
+      deeperFitMap.set(p.slug, checkProductRoomFit(p, deeperSpec, null, unitSystem));
     }
     const deeperCount = countMatching(filter, { ...roomFilter, depthMm: deeperDepthMm }, deeperFitMap);
     if (deeperCount > 0) {
@@ -599,12 +599,13 @@ export function filterAndSortCategoryProducts(options: {
   readonly filter: CategoryFilterState;
   readonly roomFilter: StoredRoomFilterState;
   readonly roomSpec: RoomSpec;
+  readonly unitSystem?: UnitSystem | undefined;
 }): {
   readonly filteredProducts: readonly CatalogProduct[];
   readonly roomFitBySlug: ReadonlyMap<string, ProductRoomFitResult>;
   readonly fittingTotalCount: number;
 } {
-  const { products, filter, roomFilter, roomSpec } = options;
+  const { products, filter, roomFilter, roomSpec, unitSystem = "imperial" } = options;
   const softwareCompatibility = getSoftwareCompatibility();
   const catalogProducts = getAllProducts();
 
@@ -613,7 +614,7 @@ export function filterAndSortCategoryProducts(options: {
 
   if (roomFilter.enabled) {
     for (const product of products) {
-      const fit = checkProductRoomFit(product, roomSpec);
+      const fit = checkProductRoomFit(product, roomSpec, null, unitSystem);
       roomFitBySlug.set(product.slug, fit);
       if (fit.fits) {
         fittingTotalCount += 1;

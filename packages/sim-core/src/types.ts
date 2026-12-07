@@ -229,6 +229,12 @@ export interface OpticsLayoutResult {
   readonly supportsHorizontalLensShift: boolean;
   readonly requiresHorizontalLensShift: boolean;
   readonly shadowStatus: SafetyStatus;
+  /** Vertical launch angle (degrees) used for high-lofted lob wedge ceiling/projector strike checking. */
+  readonly wedgeLaunchAngleDeg: number;
+  /** True when a 55° lob wedge shot hits the bare room ceiling before reaching the enclosure top canopy. */
+  readonly wedgeHitsBareCeiling: boolean;
+  /** True when a 55° lob wedge shot intersects an exposed ceiling-mounted projector housing ahead of the canopy. */
+  readonly wedgeHitsProjector: boolean;
   readonly opticsStatus: SafetyStatus;
 }
 
@@ -335,6 +341,14 @@ export interface BlueprintTopView {
   readonly annotations: readonly BlueprintAnnotation[];
 }
 
+export interface BlueprintWedgeTrajectorySide {
+  readonly startPoint: BlueprintPoint;
+  readonly endPoint: BlueprintPoint;
+  readonly launchAngleDeg: number;
+  readonly hitsBareCeiling: boolean;
+  readonly hitsProjector: boolean;
+}
+
 /**
  * Side-view 2D geometry in integer millimeters, mapped directly to SVG top-left coordinates.
  * Coordinate system (viewing from the side, impact screen on the left):
@@ -350,6 +364,7 @@ export interface BlueprintSideView {
   readonly hittingMatRect: BlueprintRect;
   readonly golferSilhouette: BlueprintGolferSilhouetteSide;
   readonly swingArc: BlueprintSwingArcSide;
+  readonly wedgeTrajectory: BlueprintWedgeTrajectorySide;
   readonly projectorMountZone: BlueprintDeviceZone;
   readonly projectorLensPoint: BlueprintPoint;
   readonly projectorCone: BlueprintPolygon;
@@ -374,6 +389,7 @@ export interface RoomEvaluationOptions {
   readonly projector?: CatalogProduct | null;
   readonly launchMonitor?: CatalogProduct | null;
   readonly mat?: CatalogProduct | null;
+  readonly unitSystem?: UnitSystem;
 }
 
 export interface RoomEvaluationResult {

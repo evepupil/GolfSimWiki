@@ -92,14 +92,16 @@ export function BuilderSlotList({
   const { effectiveRoom, resolvedProducts } = report;
 
   // Reflect jackshaft opener conflict resolution in the 2D blueprint preview & pills
-  const displayEvaluation = useMemo(() => resolveBuildDisplayRoomEvaluation(report), [report]);
+  const displayEvaluation = useMemo(() => resolveBuildDisplayRoomEvaluation(report, unitSystem), [report, unitSystem]);
 
   const selectedCount = BUILDER_SLOTS.filter(
     (slot) => getResolvedProductForSlot(resolvedProducts, slot.slotKey) !== null,
   ).length;
 
   const starterTiers =
-    selectedCount === 0 ? recommendThreeTierBuilds(effectiveRoom, bundle).filter((tier) => tier.available) : [];
+    selectedCount === 0
+      ? recommendThreeTierBuilds(effectiveRoom, bundle, unitSystem).filter((tier) => tier.available)
+      : [];
 
   return (
     <div className="flex flex-col gap-4">
@@ -229,6 +231,7 @@ export function BuilderSlotList({
             product,
             effectiveRoom,
             slot.categoryId === "enclosure" ? null : resolvedProducts.enclosure,
+            unitSystem,
           );
           const firstImage = product.images[0];
           const detailHref = `/${routeSlug}/${product.slug}/`;

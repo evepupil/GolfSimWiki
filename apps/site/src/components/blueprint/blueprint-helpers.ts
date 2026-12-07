@@ -304,7 +304,10 @@ export function doesAccessorySolveOverheadOpener(accessory: CatalogProduct | nul
  * that clears the overhead garage opener conflict when a wall-mounted jackshaft opener
  * has been selected in Slot 6, keeping the 2D blueprint aligned with the 5-point audit.
  */
-export function resolveBuildDisplayRoomEvaluation(report: BuildCompatibilityReport): RoomEvaluationResult {
+export function resolveBuildDisplayRoomEvaluation(
+  report: BuildCompatibilityReport,
+  unitSystem: UnitSystem = "imperial",
+): RoomEvaluationResult {
   const { effectiveRoom, resolvedProducts, roomEvaluation } = report;
   if (effectiveRoom.obstacles.hasOverheadGarageOpener && doesAccessorySolveOverheadOpener(resolvedProducts.accessory)) {
     return evaluateRoom(
@@ -320,6 +323,7 @@ export function resolveBuildDisplayRoomEvaluation(report: BuildCompatibilityRepo
         projector: resolvedProducts.projector,
         launchMonitor: resolvedProducts.launchMonitor,
         mat: resolvedProducts.mat,
+        unitSystem,
       },
     );
   }

@@ -3,12 +3,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Copy, Wrench, X, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Download, Share2, Wrench, X, XCircle } from "lucide-react";
 import { STANDARD_PARAM_KEYS, type CatalogProduct, type CategoryId } from "@golfsim/catalog";
 import {
   decodeShareState,
   encodeShareState,
   evaluateRoom,
+  evaluateSimBuild,
   getNumberParam,
   getStringParam,
   type RoomSpec,
@@ -22,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import {
   RoomBlueprintSvg,
   copyTextToClipboard,
+  exportBlueprintShareCard,
   formatBlueprintDimension,
   formatUnitAwareSummaryPill,
 } from "@/components/blueprint";
@@ -59,6 +61,7 @@ export function CalculatorWorkbench() {
   const [showRecoveryBanner, setShowRecoveryBanner] = useState<boolean>(initialDecoded.recoveredFromPartial);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
 
   // Preserve all 6-slot build selections across URL updates and links to /builder/
   const roomQuery = useMemo(() => encodeShareState({ room, selection }), [room, selection]);
@@ -134,8 +137,9 @@ export function CalculatorWorkbench() {
       projector: selectedProjector,
       enclosure: enclosureForEval,
       mat: matForEval,
+      unitSystem,
     });
-  }, [bundle.products, room, selection]);
+  }, [bundle.products, room, selection, unitSystem]);
 
   // Find a wall-mounted jackshaft opener in the catalog if present for quick jump
   const jackshaftProduct = useMemo(
@@ -162,12 +166,28 @@ export function CalculatorWorkbench() {
     if (ok) {
       setCopyError(null);
       setCopiedLink(true);
-      window.setTimeout(() => setCopiedLink(false), 2000);
+      window.setTimeout(() => setCopiedLink(false), 2200);
     } else {
       setCopiedLink(false);
       setCopyError("Clipboard access was blocked by your browser. Copy the room link directly from the address bar.");
     }
   }, [roomQuery]);
+
+  const handleExportBlueprintPng = useCallback(async () => {
+    setIsExportingPng(true);
+    setCopyError(null);
+    try {
+      const buildReport = evaluateSimBuild(room, selection, bundle, unitSystem);
+      await exportBlueprintShareCard({
+        report: buildReport,
+        unitSystem,
+      });
+    } catch (err) {
+      setCopyError(err instanceof Error ? err.message : "Unable to export PNG blueprint in this browser.");
+    } finally {
+      setIsExportingPng(false);
+    }
+  }, [bundle, room, selection, unitSystem]);
 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-6 sm:px-6 lg:py-8">
@@ -203,12 +223,12 @@ export function CalculatorWorkbench() {
             {copiedLink ? (
               <>
                 <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
-                Room Link Copied
+                Blueprint Link Copied
               </>
             ) : (
               <>
-                <Copy className="size-3.5" aria-hidden="true" />
-                Copy Room Link
+                <Share2 className="size-3.5" aria-hidden="true" />
+                Share Build URL
               </>
             )}
           </Button>
@@ -249,8 +269,8 @@ export function CalculatorWorkbench() {
             aria-label="2D Engineering Blueprint and Clearance Verdict"
             className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
           >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <div className="flex flex-wrap items-baseline gap-2">
                 <h2 className="text-base leading-6 font-semibold text-foreground">
                   Dual-View 2D Room &amp; Light-Cone Blueprint
                 </h2>
@@ -259,6 +279,38 @@ export function CalculatorWorkbench() {
                   {formatBlueprintDimension(evaluation.optics.screenViewableHeightMm, unitSystem)} viewable{" "}
                   {evaluation.optics.aspectRatio})
                 </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant={copiedLink ? "outline" : "brand"}
+                  size="xs"
+                  onClick={handleCopyShareLink}
+                  aria-label="Copy shareable room and blueprint URL"
+                >
+                  {copiedLink ? (
+                    <>
+                      <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
+                      Link Copied!
+                    </>
+                  ) : (
+                    <>
+                      <Share2 className="size-3.5" aria-hidden="true" />
+                      Copy Shareable URL
+                    </>
+                  )}
+                </Button>
+
+                <Button
+                  variant="outline"
+                  size="xs"
+                  disabled={isExportingPng}
+                  onClick={handleExportBlueprintPng}
+                  aria-label="Download 1600x1000 PNG blueprint share card"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  {isExportingPng ? "Exporting..." : "Export PNG"}
+                </Button>
               </div>
             </div>
 
@@ -336,7 +388,7 @@ export function CalculatorWorkbench() {
           </section>
 
           {/* Lower Right Part A: 3-Tier Room-Matched Full Builds */}
-          <TierRecommendationsSection room={room} selection={selection} bundle={bundle} />
+          <TierRecommendationsSection room={room} selection={selection} bundle={bundle} unitSystem={unitSystem} />
 
           {/* Lower Right Part B: Compatible vs Eliminated Launch Monitors */}
           <RoomMonitorFitList room={room} selection={selection} bundle={bundle} unitSystem={unitSystem} />
