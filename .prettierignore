@@ -1,0 +1,13 @@
+node_modules
+pnpm-lock.yaml
+docs
+artifacts
+workspace-data
+.fleet
+.codegraph
+apps/site/.next
+apps/site/out
+apps/site/next-env.d.ts
+apps/site/src/data
+apps/site/public/catalog-images
+apps/site/public/brand-marks

@@ -1,0 +1,40 @@
+{
+  "name": "golfsim-wiki",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.5",
+  "engines": {
+    "node": ">=24.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "scripts": {
+    "wiki": "tsx apps/cli/src/main.ts",
+    "dev": "pnpm --filter @golfsim/site dev",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint packages apps/cli && pnpm --filter @golfsim/site run lint",
+    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --filter @golfsim/site run typecheck",
+    "test": "vitest run",
+    "build": "pnpm --filter @golfsim/site run build",
+    "check": "pnpm run format:check && pnpm run lint && pnpm run typecheck && pnpm run test && pnpm run build"
+  },
+  "devDependencies": {
+    "@eslint/js": "9.39.5",
+    "@golfsim/build": "workspace:*",
+    "@golfsim/catalog": "workspace:*",
+    "@golfsim/sim-core": "workspace:*",
+    "@golfsim/storage": "workspace:*",
+    "@types/better-sqlite3": "9.6.0",
+    "@types/node": "24.19.0",
+    "eslint": "9.39.5",
+    "globals": "17.12.0",
+    "playwright": "1.63.0",
+    "prettier": "3.9.9",
+    "sharp": "0.35.4",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.1",
+    "vitest": "5.0.2"
+  }
+}

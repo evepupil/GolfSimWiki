@@ -1,0 +1,13 @@
+{
+  "name": "@golfsim/cli",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@golfsim/build": "workspace:*",
+    "@golfsim/catalog": "workspace:*",
+    "@golfsim/sim-core": "workspace:*",
+    "@golfsim/storage": "workspace:*",
+    "wrangler": "4.144.0"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "@golfsim/storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@golfsim/catalog": "workspace:*",
+    "better-sqlite3": "13.0.3",
+    "sharp": "0.35.4"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "9.6.0"
+  }
+}
