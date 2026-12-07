@@ -387,15 +387,16 @@ async function fetchPage(options) {
 async function fetchImage(options) {
   const directory = join(options.out, "images");
   mkdirSync(directory, { recursive: true });
-  const result = await download(options.url, "image/avif,image/webp,image/png,image/jpeg,*/*;q=0.5");
+  const result = await download(options.url, "image/webp,image/png,image/jpeg,image/avif;q=0.8,*/*;q=0.5");
   if (result.status !== 200) throw new Error(`图片下载失败：HTTP ${String(result.status)}`);
   const metadata = await sharp(result.body)
     .metadata()
     .catch(() => null);
-  if (metadata === null || !["jpeg", "png", "webp", "avif"].includes(metadata.format ?? "")) {
+  const resolvedFormat = metadata?.format === "heif" && metadata?.compression === "av1" ? "avif" : metadata?.format;
+  if (metadata === null || !["jpeg", "png", "webp", "avif"].includes(resolvedFormat ?? "")) {
     throw new Error(`目标文件无法作为栅格商品图打开（Content-Type: ${result.type || "unknown"}）`);
   }
-  const extension = { jpeg: "jpg", png: "png", webp: "webp", avif: "avif" }[metadata.format];
+  const extension = { jpeg: "jpg", png: "png", webp: "webp", avif: "avif" }[resolvedFormat];
   const fallbackBase =
     (new URL(result.finalUrl).pathname.split("/").pop() ?? "1").replace(/\.[a-z0-9]+$/i, "").slice(0, 40) || "1";
   const base = options.name ?? fallbackBase;
