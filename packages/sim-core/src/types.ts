@@ -151,6 +151,10 @@ export interface SwingClearanceResult {
   readonly usableCenterXMm: number;
   /** Recommended ball X coordinate in top-view coordinates (mm from left wall). */
   readonly hittingPointXMm: number;
+  /** Recommended ball X coordinate for a right-handed golfer (right-shifted in dual-tee both mode). */
+  readonly rightHandedPointXMm: number;
+  /** Recommended ball X coordinate for a left-handed golfer (left-shifted in dual-tee both mode). */
+  readonly leftHandedPointXMm: number;
   /** Distance from ball to the usable left boundary (mm). */
   readonly leftClearanceFromBallMm: number;
   /** Distance from ball to the usable right boundary (mm). */
@@ -184,6 +188,7 @@ export interface ObstacleConflict {
 export interface OpticsCalculationOptions {
   readonly enclosure?: CatalogProduct | null;
   readonly projector?: CatalogProduct | null;
+  readonly launchMonitor?: CatalogProduct | null;
 }
 
 export interface OpticsLayoutResult {
@@ -261,12 +266,18 @@ export interface BlueprintPolygon {
   readonly points: readonly BlueprintPoint[];
 }
 
+export interface BlueprintHittingPoint extends BlueprintPoint {
+  readonly handedness: Handedness;
+}
+
 export interface BlueprintOffsetIndicator {
   readonly fromXMm: number;
   readonly toXMm: number;
   readonly yMm: number;
   readonly offsetMm: number;
   readonly direction: OffsetDirection;
+  /** True when both RH and LH golfers require split hitting points on opposite sides of center. */
+  readonly isBidirectional: boolean;
   readonly label: string;
 }
 
@@ -280,10 +291,17 @@ export interface BlueprintSwingEnvelopeTop {
 
 export interface BlueprintSwingArcSide {
   readonly centerXMm: number;
+  /** Unclamped apex Y coordinate in side-view space (negative when driver arc pierces ceiling). */
   readonly peakYMm: number;
+  /** Millimeters the driver swing arc exceeds above the ceiling (0 when driver clears ceiling). */
+  readonly ceilingOvershootMm: number;
   readonly requiredCeilingFromFloorMm: number;
   readonly radiusMm: number;
   readonly status: SafetyStatus;
+  readonly startPoint: BlueprintPoint;
+  readonly apexPoint: BlueprintPoint;
+  readonly endPoint: BlueprintPoint;
+  readonly controlPoints: readonly [BlueprintPoint, BlueprintPoint, BlueprintPoint, BlueprintPoint];
 }
 
 export interface BlueprintGolferSilhouetteSide {
@@ -332,6 +350,8 @@ export interface BlueprintTopView {
   readonly hittingMatRect: BlueprintRect;
   readonly screenCenterPoint: BlueprintPoint;
   readonly hittingBallPoint: BlueprintPoint;
+  /** Individual ball markers (two separate RH/LH markers when both-handed split tees are required). */
+  readonly hittingBallPoints: readonly BlueprintHittingPoint[];
   readonly hittingOffsetArrow: BlueprintOffsetIndicator | null;
   readonly swingEnvelope: BlueprintSwingEnvelopeTop;
   readonly launchMonitorZone: BlueprintDeviceZone;
@@ -483,6 +503,16 @@ export interface BuildCompatibilityReport {
   readonly checks: readonly CompatibilityCheckItem[];
 }
 
+export interface ProductRoomFitResult {
+  readonly fits: boolean;
+  readonly status: SafetyStatus;
+  readonly reasons: readonly string[];
+  /** True when room depth was assessed using general 3-part guidelines because manufacturer minimum depth was not published. */
+  readonly isDepthEstimated: boolean;
+  /** Non-null human-readable estimation notice when general depth guidelines were applied. */
+  readonly depthEstimateNote: string | null;
+}
+
 export type BuildTierId = "budget" | "mid" | "tour";
 
 export interface RecommendedTierBuild {
@@ -493,6 +523,10 @@ export interface RecommendedTierBuild {
   readonly note: string;
   readonly selection: SimBuildSelection;
   readonly report: BuildCompatibilityReport;
+  /** Inherent room constraints (e.g., irons-only ceiling, narrow-bay offset, structural beam) regardless of gear chosen. */
+  readonly roomLimitedReasons: readonly string[];
+  /** Conflicts caused by the chosen hardware/software combination itself (empty when gear fits cleanly). */
+  readonly productConflicts: readonly string[];
 }
 
 export interface ShareableSimState {

@@ -6,6 +6,7 @@ export type WeightInputUnit = "g" | "kg" | "lb" | "oz";
 
 export interface FormatLengthOptions {
   readonly precision?: "feet_inches" | "inches_only";
+  readonly metricDecimals?: 0 | 1;
 }
 
 const MM_PER_INCH = 25.4;
@@ -316,9 +317,19 @@ export function formatLength(mm: number, system: UnitSystem, options?: FormatLen
   }
 
   if (system === "metric") {
+    const metricDecimals = options?.metricDecimals ?? 1;
+    if (metricDecimals === 0) {
+      const roundedCm = Math.round(mm / 10);
+      if (roundedCm >= 100) {
+        const roundedMeters = Math.round((mm / 1000) * 100) / 100;
+        return `${roundedMeters.toFixed(2)} m`;
+      }
+      return `${String(roundedCm)} cm`;
+    }
     const roundedMm = Math.round(mm);
     if (roundedMm >= 1000) {
-      return `${(mm / 1000).toFixed(2)} m`;
+      const roundedMeters = Math.round((mm / 1000) * 100) / 100;
+      return `${roundedMeters.toFixed(2)} m`;
     }
     return `${(roundedMm / 10).toFixed(1)} cm`;
   }

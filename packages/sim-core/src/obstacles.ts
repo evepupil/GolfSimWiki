@@ -1,5 +1,5 @@
 import type { UnitSystem } from "@golfsim/catalog";
-import { formatDimensionByUnit, formatSmallLengthByUnit } from "./param-helpers";
+import { formatDimensionByUnit, formatSmallLengthByUnit, MIN_OPENER_DROP_MM, normalizeRoomSpec } from "./param-helpers";
 import {
   BOTH_HANDS_CENTER_MIN_WIDTH_MM,
   calculateSwingClearance,
@@ -18,15 +18,16 @@ export const DEFAULT_OVERHEAD_OPENER_DROP_MM = 305;
  * 3. Side door/window clearances squeezing effective hitting bay width into offset/collision territory.
  */
 export function detectObstacleConflicts(
-  room: RoomSpec,
+  rawRoom: RoomSpec,
   precomputedSwing?: SwingClearanceResult,
   unitSystem: UnitSystem = "imperial",
 ): readonly ObstacleConflict[] {
+  const room = normalizeRoomSpec(rawRoom);
   const swing = precomputedSwing ?? calculateSwingClearance(room);
   const conflicts: ObstacleConflict[] = [];
 
   if (room.obstacles.hasOverheadGarageOpener) {
-    const dropMm = Math.max(50, room.obstacles.openerDropMm ?? DEFAULT_OVERHEAD_OPENER_DROP_MM);
+    const dropMm = Math.max(MIN_OPENER_DROP_MM, room.obstacles.openerDropMm ?? DEFAULT_OVERHEAD_OPENER_DROP_MM);
     const openerClearanceAboveMatMm = Math.max(0, swing.effectiveCeilingMm - dropMm);
     const isHardCollision = openerClearanceAboveMatMm < swing.driverMinCeilingMm;
     const shortfallMm = Math.max(0, swing.driverComfortCeilingMm - openerClearanceAboveMatMm);
@@ -76,8 +77,8 @@ export function detectObstacleConflicts(
   const centerTargetWidthMm =
     room.handedness === "both" ? BOTH_HANDS_CENTER_MIN_WIDTH_MM : SINGLE_HAND_CENTER_MIN_WIDTH_MM;
 
-  if (totalSideClearanceMm > 0 && swing.usableWidthMm < centerTargetWidthMm) {
-    const isUnplayable = swing.usableWidthMm < MIN_OFFSET_VIABLE_WIDTH_MM;
+  if (totalSideClearanceMm > 0 && swing.lateralStatus !== "safe") {
+    const isUnplayable = swing.lateralStatus === "danger";
     const shortfallMm = Math.max(
       0,
       (isUnplayable ? MIN_OFFSET_VIABLE_WIDTH_MM : centerTargetWidthMm) - swing.usableWidthMm,

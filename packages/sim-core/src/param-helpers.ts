@@ -1,8 +1,96 @@
-import { formatFullProductName } from "@golfsim/catalog";
+import { formatFullProductName, formatLength } from "@golfsim/catalog";
 import type { AspectRatioId, CatalogProduct, MissingReason, ParameterValueRecord, UnitSystem } from "@golfsim/catalog";
-import type { RoomPreset, RoomSpec, SafetyStatus } from "./types";
+import { ROOM_PRESETS, type RoomObstaclesSpec, type RoomPreset, type RoomSpec, type SafetyStatus } from "./types";
 
 const MM_PER_INCH = 25.4;
+
+export const MIN_ROOM_WIDTH_MM = 600;
+export const MAX_ROOM_WIDTH_MM = 30000;
+export const MIN_ROOM_DEPTH_MM = 600;
+export const MAX_ROOM_DEPTH_MM = 30000;
+export const MIN_ROOM_CEILING_MM = 300;
+export const MAX_ROOM_CEILING_MM = 12000;
+export const MIN_GOLFER_HEIGHT_MM = 1200;
+export const MAX_GOLFER_HEIGHT_MM = 2500;
+export const MIN_MAT_THICKNESS_MM = 0;
+export const MAX_MAT_THICKNESS_MM = 600;
+export const MIN_OPENER_DROP_MM = 50;
+export const MAX_OPENER_DROP_MM = 1500;
+
+function sanitizeFiniteInt(value: number, fallback: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) {
+    return fallback;
+  }
+  return Math.min(max, Math.max(min, Math.round(value)));
+}
+
+/**
+ * Sanitizes and clamps a `RoomSpec` so every geometry module operates on finite,
+ * physically bounded integer millimeters regardless of untrusted UI or test inputs.
+ */
+export function normalizeRoomSpec(room: RoomSpec): RoomSpec {
+  const defaults = ROOM_PRESETS["single-garage"];
+  const widthMm = sanitizeFiniteInt(room.widthMm, defaults.widthMm, MIN_ROOM_WIDTH_MM, MAX_ROOM_WIDTH_MM);
+  const depthMm = sanitizeFiniteInt(room.depthMm, defaults.depthMm, MIN_ROOM_DEPTH_MM, MAX_ROOM_DEPTH_MM);
+  const ceilingMm = sanitizeFiniteInt(room.ceilingMm, defaults.ceilingMm, MIN_ROOM_CEILING_MM, MAX_ROOM_CEILING_MM);
+  const golferHeightMm = sanitizeFiniteInt(
+    room.golferHeightMm,
+    defaults.golferHeightMm,
+    MIN_GOLFER_HEIGHT_MM,
+    MAX_GOLFER_HEIGHT_MM,
+  );
+  const matThicknessMm = sanitizeFiniteInt(
+    room.matThicknessMm,
+    defaults.matThicknessMm,
+    MIN_MAT_THICKNESS_MM,
+    MAX_MAT_THICKNESS_MM,
+  );
+
+  const openerDropMm =
+    room.obstacles.openerDropMm !== undefined
+      ? sanitizeFiniteInt(
+          room.obstacles.openerDropMm,
+          defaults.obstacles.openerDropMm ?? 305,
+          MIN_OPENER_DROP_MM,
+          MAX_OPENER_DROP_MM,
+        )
+      : undefined;
+
+  const lowBeamHeightMm =
+    room.obstacles.lowBeamHeightMm !== null && Number.isFinite(room.obstacles.lowBeamHeightMm)
+      ? Math.min(MAX_ROOM_CEILING_MM, Math.max(0, Math.round(room.obstacles.lowBeamHeightMm)))
+      : null;
+
+  const sideClearanceLeftMm = sanitizeFiniteInt(room.obstacles.sideClearanceLeftMm, 0, 0, MAX_ROOM_WIDTH_MM);
+  const sideClearanceRightMm = sanitizeFiniteInt(room.obstacles.sideClearanceRightMm, 0, 0, MAX_ROOM_WIDTH_MM);
+
+  const obstacles: RoomObstaclesSpec =
+    openerDropMm !== undefined
+      ? {
+          hasOverheadGarageOpener: room.obstacles.hasOverheadGarageOpener,
+          openerDropMm,
+          lowBeamHeightMm,
+          sideClearanceLeftMm,
+          sideClearanceRightMm,
+        }
+      : {
+          hasOverheadGarageOpener: room.obstacles.hasOverheadGarageOpener,
+          lowBeamHeightMm,
+          sideClearanceLeftMm,
+          sideClearanceRightMm,
+        };
+
+  return {
+    widthMm,
+    depthMm,
+    ceilingMm,
+    golferHeightMm,
+    handedness: room.handedness,
+    matThicknessMm,
+    targetAspectRatio: room.targetAspectRatio,
+    obstacles,
+  };
+}
 
 const STATUS_RANK: Readonly<Record<SafetyStatus, number>> = {
   safe: 0,
@@ -125,9 +213,10 @@ export function mmToInches(mm: number, decimals = 1): number {
 }
 
 export function formatInchesSigned(mm: number, decimals = 1): string {
-  const inches = mmToInches(mm, decimals);
-  const sign = inches >= 0 ? "+" : "";
-  return `${sign}${inches.toFixed(decimals)} in`;
+  const safeMm = Number.isFinite(mm) ? mm : 0;
+  const sign = safeMm < 0 ? "-" : "+";
+  const absInches = Math.abs(mmToInches(safeMm, decimals));
+  return `${sign}${absInches.toFixed(decimals)} in`;
 }
 
 export function formatInchesUnsigned(mm: number, decimals = 0): string {
@@ -157,40 +246,40 @@ export function formatFeetInches(mm: number): string {
 }
 
 export function formatMeters(mm: number): string {
-  return `${(mm / 1000).toFixed(2)} m`;
+  const safeMm = Number.isFinite(mm) ? mm : 0;
+  const roundedMeters = Math.round((safeMm / 1000) * 100) / 100;
+  return `${roundedMeters.toFixed(2)} m`;
 }
 
 export function formatDimensionByUnit(mm: number, unitSystem: UnitSystem = "imperial"): string {
+  const safeMm = Number.isFinite(mm) ? mm : 0;
   if (unitSystem === "metric") {
-    const sign = mm < 0 ? "-" : "";
-    const absMm = Math.abs(mm);
-    if (absMm >= 1000) {
-      return `${sign}${(absMm / 1000).toFixed(2)} m`;
-    }
-    return `${sign}${String(Math.round(absMm / 10))} cm`;
+    const sign = safeMm < 0 ? "-" : "";
+    return `${sign}${formatLength(Math.abs(safeMm), "metric")}`;
   }
-  return formatFeetInches(mm);
+  return formatFeetInches(safeMm);
 }
 
 export function formatSmallLengthByUnit(mm: number, decimals = 0, unitSystem: UnitSystem = "imperial"): string {
+  const safeMm = Number.isFinite(mm) ? mm : 0;
   if (unitSystem === "metric") {
-    const absMm = Math.abs(mm);
-    if (absMm >= 1000) {
-      return `${(absMm / 1000).toFixed(2)} m`;
+    const absMm = Math.abs(safeMm);
+    if (absMm === 0) {
+      return decimals === 0 ? "0 cm" : "0.0 cm";
     }
-    const cm = absMm / 10;
-    return `${cm.toFixed(decimals === 0 ? 0 : 1)} cm`;
+    return formatLength(absMm, "metric", { metricDecimals: decimals === 0 ? 0 : 1 });
   }
-  return formatInchesUnsigned(mm, decimals);
+  return formatInchesUnsigned(safeMm, decimals);
 }
 
 export function formatSignedMarginByUnit(mm: number, decimals = 1, unitSystem: UnitSystem = "imperial"): string {
+  const safeMm = Number.isFinite(mm) ? mm : 0;
   if (unitSystem === "metric") {
-    const sign = mm >= 0 ? "+" : "-";
-    const cm = Math.abs(mm) / 10;
+    const sign = safeMm < 0 ? "-" : "+";
+    const cm = Math.abs(safeMm) / 10;
     return `${sign}${cm.toFixed(decimals)} cm`;
   }
-  return formatInchesSigned(mm, decimals);
+  return formatInchesSigned(safeMm, decimals);
 }
 
 export function formatNonZeroOffsetByUnit(mm: number, unitSystem: UnitSystem = "imperial"): string {

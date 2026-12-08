@@ -12,6 +12,7 @@ import {
   isAspectRatioId,
   presetToRoomSpec,
 } from "./param-helpers";
+import { ROOM_DIMENSION_BOUNDS, getLowBeamHeightBounds, getSideClearanceBounds } from "./room-bounds";
 import {
   ROOM_PRESETS,
   type BuildCompatibilityReport,
@@ -117,6 +118,113 @@ function parseValidSlug(raw: string | null): string | null {
 
 const EXTERNAL_PARAM_KEY_PATTERN = /^[a-zA-Z_][a-zA-Z0-9_.-]*$/;
 
+export function isKnownShareQueryKey(key: string): boolean {
+  return KNOWN_QUERY_KEYS.has(key);
+}
+
+/**
+ * Extracts non-calculator query parameters (e.g. `utm_source`, `fbclid`, `gclid`) from a URL or
+ * query string so address-bar sync preserves attribution and external tracking tags.
+ */
+export function extractExternalQueryEntries(input: string | URLSearchParams): readonly (readonly [string, string])[] {
+  const entries: [string, string][] = [];
+
+  if (typeof input !== "string") {
+    for (const [key, value] of input.entries()) {
+      if (!KNOWN_QUERY_KEYS.has(key) && EXTERNAL_PARAM_KEY_PATTERN.test(key)) {
+        entries.push([key, value]);
+      }
+    }
+    return entries;
+  }
+
+  let queryPart = input.trim();
+  if (queryPart === "" || queryPart === "?") {
+    return entries;
+  }
+  const hashIndex = queryPart.indexOf("#");
+  if (hashIndex >= 0) {
+    queryPart = queryPart.slice(0, hashIndex);
+  }
+  const questionIndex = queryPart.indexOf("?");
+  if (questionIndex >= 0) {
+    queryPart = queryPart.slice(questionIndex + 1);
+  } else if (/^https?:\/\//i.test(queryPart) || queryPart.startsWith("/")) {
+    return entries;
+  }
+
+  if (queryPart === "") {
+    return entries;
+  }
+
+  for (const segment of queryPart.split("&")) {
+    if (segment === "" || !segment.includes("=") || segment.startsWith("=")) {
+      continue;
+    }
+    const eqIndex = segment.indexOf("=");
+    const rawKey = segment.slice(0, eqIndex);
+    const rawValue = segment.slice(eqIndex + 1);
+    try {
+      const key = decodeURIComponent(rawKey.replace(/\+/g, " "));
+      const value = decodeURIComponent(rawValue.replace(/\+/g, " "));
+      if (!KNOWN_QUERY_KEYS.has(key) && EXTERNAL_PARAM_KEY_PATTERN.test(key)) {
+        entries.push([key, value]);
+      }
+    } catch {
+      // Skip malformed percent-encoded segments when harvesting external parameters
+    }
+  }
+
+  return entries;
+}
+
+/**
+ * Merges a serialized share query string with external query parameters preserved from `existingSearch`.
+ */
+export function mergeShareQueryWithExternalParams(
+  shareQuery: string,
+  existingSearch: string | URLSearchParams,
+): string {
+  const externalEntries = extractExternalQueryEntries(existingSearch);
+  if (externalEntries.length === 0) {
+    return shareQuery;
+  }
+  const params = new URLSearchParams(shareQuery);
+  for (const [key, value] of externalEntries) {
+    params.append(key, value);
+  }
+  return params.toString();
+}
+
+/**
+ * Returns true if the URL/query contains any simulator share parameter or malformed/corrupt key syntax.
+ */
+export function hasShareQueryParams(input: string | URLSearchParams): boolean {
+  if (typeof input === "string") {
+    const extracted = extractSearchString(input);
+    if (extracted.query === "") {
+      return extracted.hadCorruptSyntax;
+    }
+    if (extracted.hadCorruptSyntax || extracted.hadKeylessSegment) {
+      return true;
+    }
+    const params = new URLSearchParams(extracted.query);
+    for (const key of params.keys()) {
+      if (KNOWN_QUERY_KEYS.has(key) || key.trim() === "" || !EXTERNAL_PARAM_KEY_PATTERN.test(key)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  for (const key of input.keys()) {
+    if (KNOWN_QUERY_KEYS.has(key) || key.trim() === "" || !EXTERNAL_PARAM_KEY_PATTERN.test(key)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function extractSearchString(rawInput: string): {
   readonly query: string;
   readonly hadCorruptSyntax: boolean;
@@ -184,7 +292,7 @@ export function encodeShareState(state: ShareableSimState): string {
   params.set("ar", room.targetAspectRatio);
   params.set("op", room.obstacles.hasOverheadGarageOpener ? "1" : "0");
 
-  if (room.obstacles.openerDropMm !== undefined) {
+  if (room.obstacles.hasOverheadGarageOpener && room.obstacles.openerDropMm !== undefined) {
     params.set("opd", String(Math.round(room.obstacles.openerDropMm)));
   }
   if (room.obstacles.lowBeamHeightMm !== null) {
@@ -302,11 +410,36 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
     return parsed;
   };
 
-  const widthMm = readIntOrFallback("w", 1200, 30000, defaultRoom.widthMm);
-  const depthMm = readIntOrFallback("d", 1500, 30000, defaultRoom.depthMm);
-  const ceilingMm = readIntOrFallback("h", 1800, 12000, defaultRoom.ceilingMm);
-  const golferHeightMm = readIntOrFallback("gh", 1200, 2500, defaultRoom.golferHeightMm);
-  const matThicknessMm = readIntOrFallback("mt", 0, 300, defaultRoom.matThicknessMm);
+  const widthMm = readIntOrFallback(
+    "w",
+    ROOM_DIMENSION_BOUNDS.widthMm.minMm,
+    ROOM_DIMENSION_BOUNDS.widthMm.maxMm,
+    defaultRoom.widthMm,
+  );
+  const depthMm = readIntOrFallback(
+    "d",
+    ROOM_DIMENSION_BOUNDS.depthMm.minMm,
+    ROOM_DIMENSION_BOUNDS.depthMm.maxMm,
+    defaultRoom.depthMm,
+  );
+  const ceilingMm = readIntOrFallback(
+    "h",
+    ROOM_DIMENSION_BOUNDS.ceilingMm.minMm,
+    ROOM_DIMENSION_BOUNDS.ceilingMm.maxMm,
+    defaultRoom.ceilingMm,
+  );
+  const golferHeightMm = readIntOrFallback(
+    "gh",
+    ROOM_DIMENSION_BOUNDS.golferHeightMm.minMm,
+    ROOM_DIMENSION_BOUNDS.golferHeightMm.maxMm,
+    defaultRoom.golferHeightMm,
+  );
+  const matThicknessMm = readIntOrFallback(
+    "mt",
+    ROOM_DIMENSION_BOUNDS.matThicknessMm.minMm,
+    ROOM_DIMENSION_BOUNDS.matThicknessMm.maxMm,
+    defaultRoom.matThicknessMm,
+  );
 
   let handedness: Handedness = defaultRoom.handedness;
   const handRaw = params.get("hand");
@@ -353,7 +486,11 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
   let openerDropMm: number | undefined;
   const opdRaw = params.get("opd");
   if (opdRaw !== null) {
-    const parsedOpd = parseBoundedInt(opdRaw, 50, 1500);
+    const parsedOpd = parseBoundedInt(
+      opdRaw,
+      ROOM_DIMENSION_BOUNDS.openerDropMm.minMm,
+      ROOM_DIMENSION_BOUNDS.openerDropMm.maxMm,
+    );
     if (parsedOpd === null) {
       recoveredFromPartial = true;
       recoveredFields.push("opd");
@@ -368,7 +505,8 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
   let lowBeamHeightMm: number | null = null;
   const bmRaw = params.get("bm");
   if (bmRaw !== null && bmRaw.trim().toLowerCase() !== "none" && bmRaw.trim() !== "") {
-    const parsedBm = parseBoundedInt(bmRaw, 1200, 12000);
+    const beamBounds = getLowBeamHeightBounds(ceilingMm);
+    const parsedBm = parseBoundedInt(bmRaw, beamBounds.minMm, beamBounds.maxMm);
     if (parsedBm === null) {
       recoveredFromPartial = true;
       recoveredFields.push("bm");
@@ -380,8 +518,9 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
     recoveredFields.push("bm");
   }
 
-  const sideClearanceLeftMm = readIntOrFallback("scl", 0, 10000, 0);
-  const sideClearanceRightMm = readIntOrFallback("scr", 0, 10000, 0);
+  const sideBounds = getSideClearanceBounds(widthMm);
+  const sideClearanceLeftMm = readIntOrFallback("scl", sideBounds.minMm, sideBounds.maxMm, 0);
+  const sideClearanceRightMm = readIntOrFallback("scr", sideBounds.minMm, sideBounds.maxMm, 0);
 
   const obstacles: RoomObstaclesSpec =
     openerDropMm !== undefined

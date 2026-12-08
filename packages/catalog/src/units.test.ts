@@ -87,8 +87,13 @@ describe("units.ts - length & weight parsing and formatting", () => {
     expect(formatLength(2743, "metric")).toBe("2.74 m");
     expect(formatLength(60, "metric")).toBe("6.0 cm");
     expect(formatLength(305, "metric")).toBe("30.5 cm");
+    expect(formatLength(996, "metric")).toBe("99.6 cm");
     expect(formatLength(999.4, "metric")).toBe("99.9 cm");
     expect(formatLength(999.6, "metric")).toBe("1.00 m");
+    expect(formatLength(1000, "metric")).toBe("1.00 m");
+    expect(formatLength(994, "metric", { metricDecimals: 0 })).toBe("99 cm");
+    expect(formatLength(995, "metric", { metricDecimals: 0 })).toBe("1.00 m");
+    expect(formatLength(996, "metric", { metricDecimals: 0 })).toBe("1.00 m");
     expect(formatLength(0, "metric")).toBe("0 mm");
   });
 

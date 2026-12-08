@@ -1,4 +1,5 @@
 export * from "./types";
+export * from "./room-bounds";
 export * from "./param-helpers";
 export * from "./swing";
 export * from "./obstacles";

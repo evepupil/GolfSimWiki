@@ -10,12 +10,28 @@ interface ResolvedSoftwareCost {
   readonly missingPrice: boolean;
 }
 
+function toCents(amountUsd: number): number {
+  if (!Number.isFinite(amountUsd)) {
+    return 0;
+  }
+  return Math.round(amountUsd * 100);
+}
+
+function fromCents(cents: number): number {
+  return cents / 100;
+}
+
+function roundUsdCents(amountUsd: number): number {
+  return fromCents(toCents(amountUsd));
+}
+
 function resolveSoftwareCosts(software: CatalogProduct): ResolvedSoftwareCost {
   const mode = software.softwareBillingMode;
-  const annualUsd = Math.max(0, software.softwareAnnualUsd ?? 0);
+  const annualUsd = roundUsdCents(Math.max(0, software.softwareAnnualUsd ?? 0));
   const rawLifetime = software.softwareLifetimeUsd;
-  const lifetimeUsd = rawLifetime !== undefined && rawLifetime !== null && rawLifetime > 0 ? rawLifetime : null;
-  const fallbackMsrp = Math.max(0, software.msrpUsd ?? 0);
+  const lifetimeUsd =
+    rawLifetime !== undefined && rawLifetime !== null && rawLifetime > 0 ? roundUsdCents(rawLifetime) : null;
+  const fallbackMsrp = roundUsdCents(Math.max(0, software.msrpUsd ?? 0));
 
   if (mode === "free") {
     return {
@@ -41,7 +57,7 @@ function resolveSoftwareCosts(software: CatalogProduct): ResolvedSoftwareCost {
     return {
       chosenMode: "annual",
       year1Usd: effectiveAnnual,
-      years2To3Usd: effectiveAnnual * 2,
+      years2To3Usd: roundUsdCents(effectiveAnnual * 2),
       billingNote: `${formatUsd(effectiveAnnual)}/yr annual software subscription`,
       missingPrice: false,
     };
@@ -82,7 +98,7 @@ function resolveSoftwareCosts(software: CatalogProduct): ResolvedSoftwareCost {
       return {
         chosenMode: "annual",
         year1Usd: effectiveAnnual,
-        years2To3Usd: effectiveAnnual * 2,
+        years2To3Usd: roundUsdCents(effectiveAnnual * 2),
         billingNote:
           lifetimeUsd !== null
             ? `${formatUsd(effectiveAnnual)}/yr annual plan selected (lower 3-year cost than lifetime buyout)`
@@ -113,7 +129,7 @@ function resolveSoftwareCosts(software: CatalogProduct): ResolvedSoftwareCost {
     return {
       chosenMode: "annual",
       year1Usd: annualUsd,
-      years2To3Usd: annualUsd * 2,
+      years2To3Usd: roundUsdCents(annualUsd * 2),
       billingNote: `${formatUsd(annualUsd)}/yr annual subscription`,
       missingPrice: false,
     };
@@ -123,7 +139,7 @@ function resolveSoftwareCosts(software: CatalogProduct): ResolvedSoftwareCost {
     return {
       chosenMode: "annual",
       year1Usd: annualUsd,
-      years2To3Usd: annualUsd * 2,
+      years2To3Usd: roundUsdCents(annualUsd * 2),
       billingNote: `${formatUsd(annualUsd)}/yr annual software subscription`,
       missingPrice: false,
     };
@@ -161,7 +177,7 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
   const launchMonitor = nonSoftwareHardware.find((product) => product.category === "launch-monitor") ?? null;
 
   const lineItems: TcoLineItem[] = [];
-  let hardwareMsrpTotalUsd = 0;
+  let hardwareMsrpTotalCents = 0;
   let hasMissingMsrp = false;
 
   for (const product of nonSoftwareHardware) {
@@ -169,8 +185,8 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
     if (isMissing) {
       hasMissingMsrp = true;
     }
-    const msrpUsd = Math.max(0, product.msrpUsd ?? 0);
-    hardwareMsrpTotalUsd += msrpUsd;
+    const msrpUsd = roundUsdCents(Math.max(0, product.msrpUsd ?? 0));
+    hardwareMsrpTotalCents += toCents(msrpUsd);
 
     const baseItem: TcoLineItem = {
       kind: "hardware_msrp",
@@ -195,14 +211,15 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
       ) ?? null;
   }
 
-  let oneTimeUnlockUsd = 0;
+  let oneTimeUnlockCents = 0;
   if (
     launchMonitor !== null &&
     appliedCompatibilityRule !== null &&
     appliedCompatibilityRule.supportLevel !== "unsupported" &&
     appliedCompatibilityRule.oneTimeUnlockUsd > 0
   ) {
-    oneTimeUnlockUsd = Math.max(0, appliedCompatibilityRule.oneTimeUnlockUsd);
+    const oneTimeUnlockUsd = roundUsdCents(Math.max(0, appliedCompatibilityRule.oneTimeUnlockUsd));
+    oneTimeUnlockCents = toCents(oneTimeUnlockUsd);
     lineItems.push({
       kind: "vendor_unlock_one_time",
       category: "launch-monitor",
@@ -227,11 +244,13 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
         ? appliedCompatibilityRule
         : null;
 
-    const baseAnnualUsd = Math.max(0, launchMonitor.baseVendorAnnualUsd);
-    const ruleAnnualUsd = supportedRule !== null ? Math.max(0, supportedRule.requiredVendorAnnualUsd) : 0;
+    const baseAnnualUsd = roundUsdCents(Math.max(0, launchMonitor.baseVendorAnnualUsd));
+    const ruleAnnualUsd =
+      supportedRule !== null ? roundUsdCents(Math.max(0, supportedRule.requiredVendorAnnualUsd)) : 0;
     const lmAnnualUsd = supportedRule !== null ? Math.max(baseAnnualUsd, ruleAnnualUsd) : baseAnnualUsd;
 
     if (lmAnnualUsd > 0) {
+      const lmAnnualCents = toCents(lmAnnualUsd);
       const connectorContext =
         supportedRule !== null && softwareProduct !== null && ruleAnnualUsd >= baseAnnualUsd && ruleAnnualUsd > 0
           ? { tierName: supportedRule.requiredVendorTierName, softwareName: softwareProduct.modelName }
@@ -254,15 +273,16 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
         billingNote,
         upfrontUsd: 0,
         year1SubscriptionUsd: lmAnnualUsd,
-        years2To3SubscriptionUsd: lmAnnualUsd * 2,
-        threeYearTotalUsd: lmAnnualUsd * 3,
+        years2To3SubscriptionUsd: fromCents(lmAnnualCents * 2),
+        threeYearTotalUsd: fromCents(lmAnnualCents * 3),
       });
     }
   }
 
   for (const product of nonSoftwareHardware) {
     if (product !== launchMonitor && product.baseVendorAnnualUsd > 0) {
-      const annualUsd = Math.max(0, product.baseVendorAnnualUsd);
+      const annualUsd = roundUsdCents(Math.max(0, product.baseVendorAnnualUsd));
+      const annualCents = toCents(annualUsd);
       lineItems.push({
         kind: "vendor_subscription",
         category: product.category,
@@ -271,8 +291,8 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
         billingNote: `${formatUsd(annualUsd)}/yr vendor subscription`,
         upfrontUsd: 0,
         year1SubscriptionUsd: annualUsd,
-        years2To3SubscriptionUsd: annualUsd * 2,
-        threeYearTotalUsd: annualUsd * 3,
+        years2To3SubscriptionUsd: fromCents(annualCents * 2),
+        threeYearTotalUsd: fromCents(annualCents * 3),
       });
     }
   }
@@ -286,6 +306,9 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
       hasMissingMsrp = true;
     }
 
+    const year1Cents = toCents(resolvedSoftware.year1Usd);
+    const years2To3Cents = toCents(resolvedSoftware.years2To3Usd);
+
     lineItems.push({
       kind: "software_license",
       category: "software",
@@ -293,28 +316,28 @@ export function calculateThreeYearTco(input: ThreeYearTcoInput): ThreeYearTcoRes
       label: formatProductDisplayName(softwareProduct),
       billingNote: resolvedSoftware.billingNote,
       upfrontUsd: 0,
-      year1SubscriptionUsd: resolvedSoftware.year1Usd,
-      years2To3SubscriptionUsd: resolvedSoftware.years2To3Usd,
-      threeYearTotalUsd: resolvedSoftware.year1Usd + resolvedSoftware.years2To3Usd,
+      year1SubscriptionUsd: fromCents(year1Cents),
+      years2To3SubscriptionUsd: fromCents(years2To3Cents),
+      threeYearTotalUsd: fromCents(year1Cents + years2To3Cents),
       ...(resolvedSoftware.missingPrice ? { missingMsrp: true } : {}),
     });
   }
 
-  const upfrontHardwareUsd = hardwareMsrpTotalUsd + oneTimeUnlockUsd;
-  const year1SubscriptionsUsd = lineItems.reduce((sum, item) => sum + item.year1SubscriptionUsd, 0);
-  const year1TotalUsd = upfrontHardwareUsd + year1SubscriptionsUsd;
-  const years2To3SubscriptionsUsd = lineItems.reduce((sum, item) => sum + item.years2To3SubscriptionUsd, 0);
-  const threeYearSubscriptionsTotalUsd = year1SubscriptionsUsd + years2To3SubscriptionsUsd;
-  const threeYearTotalUsd = year1TotalUsd + years2To3SubscriptionsUsd;
+  const upfrontHardwareCents = hardwareMsrpTotalCents + oneTimeUnlockCents;
+  const year1SubscriptionsCents = lineItems.reduce((sum, item) => sum + toCents(item.year1SubscriptionUsd), 0);
+  const year1TotalCents = upfrontHardwareCents + year1SubscriptionsCents;
+  const years2To3SubscriptionsCents = lineItems.reduce((sum, item) => sum + toCents(item.years2To3SubscriptionUsd), 0);
+  const threeYearSubscriptionsTotalCents = year1SubscriptionsCents + years2To3SubscriptionsCents;
+  const threeYearTotalCents = year1TotalCents + years2To3SubscriptionsCents;
 
   return {
-    upfrontHardwareUsd,
-    oneTimeUnlockUsd,
-    year1SubscriptionsUsd,
-    year1TotalUsd,
-    years2To3SubscriptionsUsd,
-    threeYearSubscriptionsTotalUsd,
-    threeYearTotalUsd,
+    upfrontHardwareUsd: fromCents(upfrontHardwareCents),
+    oneTimeUnlockUsd: fromCents(oneTimeUnlockCents),
+    year1SubscriptionsUsd: fromCents(year1SubscriptionsCents),
+    year1TotalUsd: fromCents(year1TotalCents),
+    years2To3SubscriptionsUsd: fromCents(years2To3SubscriptionsCents),
+    threeYearSubscriptionsTotalUsd: fromCents(threeYearSubscriptionsTotalCents),
+    threeYearTotalUsd: fromCents(threeYearTotalCents),
     chosenSoftwareBillingMode,
     appliedCompatibilityRule,
     hasMissingMsrp,

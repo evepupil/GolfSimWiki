@@ -1,4 +1,4 @@
-import { worstSafetyStatus } from "./param-helpers";
+import { normalizeRoomSpec, worstSafetyStatus } from "./param-helpers";
 import type { OffsetDirection, RoomSpec, SafetyStatus, SwingClearanceResult } from "./types";
 
 /** Baseline golfer height: 5'11" (71 in = 1803 mm). */
@@ -31,6 +31,9 @@ export const SINGLE_HAND_CENTER_MIN_WIDTH_MM = 3962;
 /** Minimum usable width for RH + LH centered play without moving mat: 14.0 ft (4267 mm). */
 export const BOTH_HANDS_CENTER_MIN_WIDTH_MM = 4267;
 
+/** Half of BOTH_HANDS_CENTER_MIN_WIDTH_MM so dual-tee split offset stays continuous across 3962 mm and 4267 mm. */
+const BOTH_HANDS_HALF_TARGET_MM = BOTH_HANDS_CENTER_MIN_WIDTH_MM / 2;
+
 /** Absolute minimum usable width to swing driver even with maximum hitting offset: 9.0 ft (2743 mm). */
 export const MIN_OFFSET_VIABLE_WIDTH_MM = 2743;
 
@@ -47,8 +50,9 @@ export const MIN_OFFSET_VIABLE_WIDTH_MM = 2743;
  * - A Left-Handed ("left") golfer mirrors this, standing to the RIGHT (+X) of the ball and
  *   offsetting the ball LEFT (-X) of center in narrow rooms.
  */
-export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
-  const effectiveCeilingMm = Math.max(0, Math.round(room.ceilingMm - Math.max(0, room.matThicknessMm)));
+export function calculateSwingClearance(rawRoom: RoomSpec): SwingClearanceResult {
+  const room = normalizeRoomSpec(rawRoom);
+  const effectiveCeilingMm = Math.max(0, Math.round(room.ceilingMm - room.matThicknessMm));
   const heightAdjustmentMm = Math.round(
     (room.golferHeightMm - REFERENCE_GOLFER_HEIGHT_MM) * GOLFER_HEIGHT_CEILING_SLOPE,
   );
@@ -85,6 +89,8 @@ export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
   const bothHandsCenterViable = usableWidthMm >= BOTH_HANDS_CENTER_MIN_WIDTH_MM;
 
   let hittingPointXMm = usableCenterXMm;
+  let rightHandedPointXMm = usableCenterXMm;
+  let leftHandedPointXMm = usableCenterXMm;
   let recommendedOffsetMm = 0;
   let offsetDirection: OffsetDirection = "none";
   let requiresDualHittingPositions = false;
@@ -115,6 +121,8 @@ export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
       offsetDirection = recommendedOffsetMm > 0 ? "right" : "none";
       lateralStatus = "danger";
     }
+    rightHandedPointXMm = hittingPointXMm;
+    leftHandedPointXMm = hittingPointXMm;
   } else if (room.handedness === "left") {
     if (usableWidthMm >= SINGLE_HAND_CENTER_MIN_WIDTH_MM) {
       hittingPointXMm = usableCenterXMm;
@@ -140,29 +148,26 @@ export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
       offsetDirection = recommendedOffsetMm > 0 ? "left" : "none";
       lateralStatus = "danger";
     }
+    rightHandedPointXMm = hittingPointXMm;
+    leftHandedPointXMm = hittingPointXMm;
   } else {
     // room.handedness === "both"
     if (bothHandsCenterViable) {
       hittingPointXMm = usableCenterXMm;
+      rightHandedPointXMm = usableCenterXMm;
+      leftHandedPointXMm = usableCenterXMm;
       recommendedOffsetMm = 0;
       offsetDirection = "none";
       requiresDualHittingPositions = false;
       lateralStatus = "safe";
-    } else if (usableWidthMm >= SINGLE_HAND_CENTER_MIN_WIDTH_MM) {
-      const splitOffsetMm = Math.max(76, Math.round((BOTH_HANDS_CENTER_MIN_WIDTH_MM - usableWidthMm) / 2));
+    } else if (usableWidthMm >= MIN_OFFSET_VIABLE_WIDTH_MM) {
+      // Continuous and monotonic across 3962 mm and 4267 mm boundaries, keeping >= 1 mm split whenever < 4267 mm
+      const targetBackClearanceMm = Math.min(BOTH_HANDS_HALF_TARGET_MM, usableWidthMm - FRONT_SIDE_MIN_CLEARANCE_MM);
+      const splitOffsetMm = Math.max(1, Math.round(usableLeftXMm + targetBackClearanceMm - usableCenterXMm));
       hittingPointXMm = usableCenterXMm;
       recommendedOffsetMm = splitOffsetMm;
-      offsetDirection = "none";
-      requiresDualHittingPositions = true;
-      lateralStatus = "warn";
-    } else if (usableWidthMm >= MIN_OFFSET_VIABLE_WIDTH_MM) {
-      const targetBackClearanceMm = Math.min(
-        BACK_SWING_COMFORT_CLEARANCE_MM,
-        usableWidthMm - FRONT_SIDE_MIN_CLEARANCE_MM,
-      );
-      const singleSideOffsetMm = Math.max(0, usableLeftXMm + targetBackClearanceMm - usableCenterXMm);
-      hittingPointXMm = usableCenterXMm;
-      recommendedOffsetMm = singleSideOffsetMm;
+      leftHandedPointXMm = Math.max(usableLeftXMm, usableCenterXMm - splitOffsetMm);
+      rightHandedPointXMm = Math.min(usableRightXMm, usableCenterXMm + splitOffsetMm);
       offsetDirection = "none";
       requiresDualHittingPositions = true;
       lateralStatus = "warn";
@@ -171,9 +176,11 @@ export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
         Math.round(usableWidthMm / 2),
         usableWidthMm - FRONT_SIDE_MIN_CLEARANCE_MM,
       );
-      const singleSideOffsetMm = Math.max(0, usableLeftXMm + clampedBackClearanceMm - usableCenterXMm);
+      const splitOffsetMm = Math.max(0, Math.round(usableLeftXMm + clampedBackClearanceMm - usableCenterXMm));
       hittingPointXMm = usableCenterXMm;
-      recommendedOffsetMm = singleSideOffsetMm;
+      recommendedOffsetMm = splitOffsetMm;
+      leftHandedPointXMm = Math.max(usableLeftXMm, usableCenterXMm - splitOffsetMm);
+      rightHandedPointXMm = Math.min(usableRightXMm, usableCenterXMm + splitOffsetMm);
       offsetDirection = "none";
       requiresDualHittingPositions = true;
       lateralStatus = "danger";
@@ -198,6 +205,8 @@ export function calculateSwingClearance(room: RoomSpec): SwingClearanceResult {
     usableWidthMm,
     usableCenterXMm,
     hittingPointXMm,
+    rightHandedPointXMm,
+    leftHandedPointXMm,
     leftClearanceFromBallMm,
     rightClearanceFromBallMm,
     recommendedOffsetMm,
