@@ -8,6 +8,29 @@ export interface RoomDimensionBound {
   readonly stepMm: number;
 }
 
+export interface NumericBound {
+  readonly min: number;
+  readonly max: number;
+  readonly step: number;
+}
+
+export const CUSTOM_THROW_RATIO_BOUNDS = {
+  min: 0.2,
+  max: 3.0,
+  step: 0.01,
+} as const satisfies NumericBound;
+
+/**
+ * Clamps and rounds a custom projector throw ratio to 3 decimal places, returning null for non-finite inputs.
+ */
+export function normalizeCustomThrowRatio(value: number | null | undefined): number | null {
+  if (value === null || value === undefined || !Number.isFinite(value)) {
+    return null;
+  }
+  const clamped = Math.min(CUSTOM_THROW_RATIO_BOUNDS.max, Math.max(CUSTOM_THROW_RATIO_BOUNDS.min, value));
+  return Math.round(clamped * 1000) / 1000;
+}
+
 export const ROOM_DIMENSION_BOUNDS = {
   widthMm: { minMm: 1829, maxMm: 8534, stepMm: 25 },
   depthMm: { minMm: 2438, maxMm: 9144, stepMm: 25 },

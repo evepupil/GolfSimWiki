@@ -1,4 +1,4 @@
-import { STANDARD_PARAM_KEYS, type CatalogProduct, type UnitSystem } from "@golfsim/catalog";
+import { STANDARD_PARAM_KEYS, formatLength, type CatalogProduct, type UnitSystem } from "@golfsim/catalog";
 import { DEFAULT_OVERHEAD_OPENER_DROP_MM, detectObstacleConflicts } from "./obstacles";
 import {
   DEFAULT_OVERHEAD_UNIT_TO_BALL_MM,
@@ -6,10 +6,17 @@ import {
   DEFAULT_SIDE_UNIT_TO_BALL_MM,
   GOLF_BALL_RADIUS_MM,
   MIN_BALL_TO_SCREEN_MM,
+  OVERHEAD_MIN_SCREEN_GAP_MM,
+  OVERHEAD_MONITOR_CEILING_DROP_MM,
   OVERHEAD_MONITOR_ZONE_DEPTH_MM,
   OVERHEAD_MONITOR_ZONE_WIDTH_MM,
   PROJECTOR_CEILING_MOUNT_DROP_MM,
+  PROJECTOR_LENS_SHIFT_OFFSET_MM,
+  PROJECTOR_MOUNT_CHASSIS_DEPTH_MM,
+  PROJECTOR_MOUNT_ZONE_WIDTH_MM,
+  PROJECTOR_SIDE_WALL_MARGIN_MM,
   REAR_MONITOR_HALF_DEPTH_MM,
+  REAR_MONITOR_STAND_HEIGHT_MM,
   REAR_MONITOR_ZONE_DEPTH_MM,
   REAR_MONITOR_ZONE_WIDTH_MM,
   SIDE_MONITOR_ZONE_DEPTH_MM,
@@ -27,6 +34,7 @@ import {
   getBooleanParam,
   getNumberParam,
   normalizeRoomSpec,
+  worstSafetyStatus,
 } from "./param-helpers";
 import { BACK_SWING_COMFORT_CLEARANCE_MM, FRONT_SIDE_MIN_CLEARANCE_MM, calculateSwingClearance } from "./swing";
 import type {
@@ -34,6 +42,8 @@ import type {
   BlueprintDeviceZone,
   BlueprintGeometry,
   BlueprintHittingPoint,
+  BlueprintLaunchMonitorPlacement,
+  BlueprintLine,
   BlueprintObstacleShape,
   BlueprintOffsetIndicator,
   BlueprintPoint,
@@ -54,12 +64,8 @@ const MIN_MAT_RENDER_THICKNESS_MM = 10;
 const RIGHT_HANDED_MAT_STANCE_SHIFT_MM = -300;
 const LEFT_HANDED_MAT_STANCE_SHIFT_MM = 300;
 
-const OVERHEAD_MIN_SCREEN_GAP_MM = 200;
 const SWING_ENVELOPE_RADIUS_Y_MM = 1524;
-const PROJECTOR_MOUNT_ZONE_WIDTH_MM = 460;
 const PROJECTOR_MOUNT_ZONE_MIN_DEPTH_MM = 160;
-const PROJECTOR_LENS_SHIFT_OFFSET_MM = 750;
-const PROJECTOR_SIDE_WALL_MARGIN_MM = 300;
 
 const OPENER_MOTOR_WIDTH_MM = 520;
 const OPENER_MOTOR_MIN_SPAN_MM = 900;
@@ -87,13 +93,63 @@ const SWING_ARC_RIGHT_HANDLE_X_RATIO = 0.54;
 const SWING_ARC_REAR_HANDLE_Y_RATIO = 0.38;
 const SWING_ARC_RADIUS_SCALE = 0.55;
 
-function resolveLaunchMonitorZoneTop(
+function formatPlacementInchesOrCm(mm: number, unitSystem: UnitSystem): string {
+  if (unitSystem === "metric") {
+    return formatSmallLengthByUnit(mm, 0, "metric");
+  }
+  return `${String(Math.round(Math.abs(mm) / 25.4))}"`;
+}
+
+function formatPlacementFeetOrMeters(mm: number, unitSystem: UnitSystem): string {
+  return formatLength(Math.max(0, Math.round(mm)), unitSystem, { precision: "feet_inches" });
+}
+
+function buildHittingZoneGeometry(
+  launchMonitor: CatalogProduct | null,
+  centerXMm: number,
+  ballYMm: number,
+  unitSystem: UnitSystem,
+): {
+  readonly rect: BlueprintRect | null;
+  readonly widthMm: number | null;
+  readonly lengthMm: number | null;
+  readonly label: string | null;
+} {
+  if (launchMonitor === null) {
+    return { rect: null, widthMm: null, lengthMm: null, label: null };
+  }
+  const rawW = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.hittingZoneWidthMm);
+  const rawL = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.hittingZoneLengthMm);
+  if (rawW === null || rawL === null || rawW <= 0 || rawL <= 0) {
+    return { rect: null, widthMm: null, lengthMm: null, label: null };
+  }
+  const widthMm = Math.round(rawW);
+  const lengthMm = Math.round(rawL);
+  return {
+    rect: {
+      xMm: Math.round(centerXMm - widthMm / 2),
+      yMm: Math.round(ballYMm - lengthMm / 2),
+      widthMm,
+      heightMm: lengthMm,
+    },
+    widthMm,
+    lengthMm,
+    label: `${formatPlacementInchesOrCm(widthMm, unitSystem)} × ${formatPlacementInchesOrCm(lengthMm, unitSystem)} Zone`,
+  };
+}
+
+function resolveLaunchMonitorPlacement(
   room: RoomSpec,
   swing: SwingClearanceResult,
   optics: OpticsLayoutResult,
   launchMonitor: CatalogProduct | null,
-): BlueprintDeviceZone {
-  const unitToBallMm = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm);
+  unitSystem: UnitSystem,
+): {
+  readonly zone: BlueprintDeviceZone;
+  readonly placement: BlueprintLaunchMonitorPlacement;
+  readonly sideZone: BlueprintDeviceZone | null;
+} {
+  const unitToBallMmParam = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm);
   const minDepthMm = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.minRoomDepthMm);
   const minWidthMm = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.minRoomWidthMm);
   const minCeilingMm = getNumberParam(launchMonitor, STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm);
@@ -105,66 +161,194 @@ function resolveLaunchMonitorZoneTop(
   const handednessWarn: SafetyStatus = room.handedness === "both" && bothHandsSeamless === false ? "warn" : "safe";
 
   if (launchMonitor !== null && isRearPlacedMonitor(launchMonitor)) {
-    const rearOffsetMm = unitToBallMm ?? DEFAULT_REAR_UNIT_TO_BALL_MM;
+    const isDistanceEstimated = unitToBallMmParam === null;
+    const rearOffsetMm = Math.round(unitToBallMmParam ?? DEFAULT_REAR_UNIT_TO_BALL_MM);
     const zoneWidthMm = REAR_MONITOR_ZONE_WIDTH_MM;
     const zoneDepthMm = REAR_MONITOR_ZONE_DEPTH_MM;
     const targetYMm = optics.ballYMm + rearOffsetMm;
     const fitsRearZone = targetYMm + REAR_MONITOR_HALF_DEPTH_MM <= room.depthMm;
     const fitsAll = fitsRearZone && fitsWidth && fitsCeiling && fitsDeclaredDepth && optics.depthStatus !== "danger";
+    const status: SafetyStatus = fitsAll ? handednessWarn : "danger";
+    const rect: BlueprintRect = {
+      xMm: Math.round(swing.hittingPointXMm - zoneWidthMm / 2),
+      yMm: Math.min(Math.max(0, room.depthMm - zoneDepthMm), Math.round(targetYMm - REAR_MONITOR_HALF_DEPTH_MM)),
+      widthMm: zoneWidthMm,
+      heightMm: zoneDepthMm,
+    };
+    const prefix = isDistanceEstimated ? "~" : "";
+    const distanceLabel = `${prefix}${formatPlacementFeetOrMeters(rearOffsetMm, unitSystem)} behind ball`;
+    const hittingZone = buildHittingZoneGeometry(launchMonitor, swing.hittingPointXMm, optics.ballYMm, unitSystem);
+    const distanceAnchorLine: BlueprintLine = {
+      x1Mm: swing.hittingPointXMm,
+      y1Mm: optics.ballYMm,
+      x2Mm: swing.hittingPointXMm,
+      y2Mm: rect.yMm,
+    };
+    const sideRect: BlueprintRect = {
+      xMm: rect.yMm,
+      yMm: Math.max(0, room.ceilingMm - REAR_MONITOR_STAND_HEIGHT_MM),
+      widthMm: rect.heightMm,
+      heightMm: REAR_MONITOR_STAND_HEIGHT_MM,
+    };
 
+    const zone: BlueprintDeviceZone = { label: launchMonitor.modelName, rect, status };
     return {
-      label: launchMonitor.modelName,
-      rect: {
-        xMm: Math.round(swing.hittingPointXMm - zoneWidthMm / 2),
-        yMm: Math.min(Math.max(0, room.depthMm - zoneDepthMm), Math.round(targetYMm - REAR_MONITOR_HALF_DEPTH_MM)),
-        widthMm: zoneWidthMm,
-        heightMm: zoneDepthMm,
+      zone,
+      placement: {
+        placementKind: "rear",
+        label: launchMonitor.modelName,
+        rect,
+        status,
+        unitToBallMm: rearOffsetMm,
+        isDistanceEstimated,
+        mountHeightMm: null,
+        distanceLabel,
+        hittingZoneRect: hittingZone.rect,
+        hittingZoneWidthMm: hittingZone.widthMm,
+        hittingZoneLengthMm: hittingZone.lengthMm,
+        hittingZoneLabel: hittingZone.label,
+        distanceAnchorLine,
+        sideRect,
       },
-      status: fitsAll ? handednessWarn : "danger",
+      sideZone: { label: launchMonitor.modelName, rect: sideRect, status },
     };
   }
 
   if (launchMonitor !== null && isOverheadPlacedMonitor(launchMonitor)) {
+    const isDistanceEstimated = unitToBallMmParam === null;
     const zoneWidthMm = OVERHEAD_MONITOR_ZONE_WIDTH_MM;
     const zoneDepthMm = OVERHEAD_MONITOR_ZONE_DEPTH_MM;
-    const aheadOffsetMm = unitToBallMm ?? DEFAULT_OVERHEAD_UNIT_TO_BALL_MM;
+    const aheadOffsetMm = Math.round(unitToBallMmParam ?? DEFAULT_OVERHEAD_UNIT_TO_BALL_MM);
     const fitsAll = fitsWidth && fitsCeiling && fitsDeclaredDepth && optics.depthStatus !== "danger";
+    const overheadCollisionStatus = optics.overheadMonitorCollision?.status ?? "safe";
+    const status: SafetyStatus = worstSafetyStatus([fitsAll ? handednessWarn : "danger", overheadCollisionStatus]);
+    const rect: BlueprintRect = {
+      xMm: Math.round(swing.hittingPointXMm - zoneWidthMm / 2),
+      yMm: Math.max(
+        optics.screenPlaneYMm + OVERHEAD_MIN_SCREEN_GAP_MM,
+        Math.round(optics.ballYMm - aheadOffsetMm - zoneDepthMm / 2),
+      ),
+      widthMm: zoneWidthMm,
+      heightMm: zoneDepthMm,
+    };
+    const mountHeightMm = room.ceilingMm;
+    const prefix = isDistanceEstimated ? "~" : "";
+    const distanceLabel = `${prefix}${formatPlacementFeetOrMeters(aheadOffsetMm, unitSystem)} ahead / ${formatPlacementFeetOrMeters(mountHeightMm, unitSystem)} mount`;
+    const hittingZone = buildHittingZoneGeometry(launchMonitor, swing.hittingPointXMm, optics.ballYMm, unitSystem);
+    const distanceAnchorLine: BlueprintLine = {
+      x1Mm: swing.hittingPointXMm,
+      y1Mm: optics.ballYMm,
+      x2Mm: swing.hittingPointXMm,
+      y2Mm: rect.yMm + rect.heightMm,
+    };
+    const sideRect: BlueprintRect = {
+      xMm: rect.yMm,
+      yMm: 0,
+      widthMm: rect.heightMm,
+      heightMm: OVERHEAD_MONITOR_CEILING_DROP_MM,
+    };
 
+    const zone: BlueprintDeviceZone = { label: launchMonitor.modelName, rect, status };
     return {
-      label: launchMonitor.modelName,
-      rect: {
-        xMm: Math.round(swing.hittingPointXMm - zoneWidthMm / 2),
-        yMm: Math.max(
-          optics.screenPlaneYMm + OVERHEAD_MIN_SCREEN_GAP_MM,
-          Math.round(optics.ballYMm - aheadOffsetMm - zoneDepthMm / 2),
-        ),
-        widthMm: zoneWidthMm,
-        heightMm: zoneDepthMm,
+      zone,
+      placement: {
+        placementKind: "overhead",
+        label: launchMonitor.modelName,
+        rect,
+        status,
+        unitToBallMm: aheadOffsetMm,
+        isDistanceEstimated,
+        mountHeightMm,
+        distanceLabel,
+        hittingZoneRect: hittingZone.rect,
+        hittingZoneWidthMm: hittingZone.widthMm,
+        hittingZoneLengthMm: hittingZone.lengthMm,
+        hittingZoneLabel: hittingZone.label,
+        distanceAnchorLine,
+        sideRect,
       },
-      status: fitsAll ? handednessWarn : "danger",
+      sideZone: { label: launchMonitor.modelName, rect: sideRect, status },
     };
   }
 
-  // Default: side floor photometric unit placed across the ball on the toe/chest side
+  // Side floor photometric unit (or generic placeholder when no monitor is selected)
   const zoneWidthMm = SIDE_MONITOR_ZONE_WIDTH_MM;
   const zoneDepthMm = SIDE_MONITOR_ZONE_DEPTH_MM;
-  const sideGapMm = unitToBallMm ?? DEFAULT_SIDE_UNIT_TO_BALL_MM;
+  const isDistanceEstimated = launchMonitor !== null && unitToBallMmParam === null;
+  const sideGapMm = Math.round(unitToBallMmParam ?? DEFAULT_SIDE_UNIT_TO_BALL_MM);
+  const anchorBallXMm =
+    room.handedness === "both" && swing.requiresDualHittingPositions
+      ? swing.rightHandedPointXMm
+      : swing.hittingPointXMm;
   const monitorXMm =
     room.handedness === "left"
-      ? Math.max(0, Math.round(swing.hittingPointXMm - sideGapMm - zoneWidthMm))
-      : Math.min(Math.max(0, room.widthMm - zoneWidthMm), Math.round(swing.hittingPointXMm + sideGapMm));
+      ? Math.max(0, Math.round(anchorBallXMm - sideGapMm - zoneWidthMm))
+      : Math.min(Math.max(0, room.widthMm - zoneWidthMm), Math.round(anchorBallXMm + sideGapMm));
   const fitsAll =
     launchMonitor === null || (fitsWidth && fitsCeiling && fitsDeclaredDepth && optics.depthStatus !== "danger");
+  const status: SafetyStatus = fitsAll ? handednessWarn : "danger";
+  const rect: BlueprintRect = {
+    xMm: monitorXMm,
+    yMm: Math.max(0, Math.round(optics.ballYMm - zoneDepthMm / 2)),
+    widthMm: zoneWidthMm,
+    heightMm: zoneDepthMm,
+  };
+  const label = launchMonitor ? launchMonitor.modelName : "Floor Monitor Zone";
 
+  if (launchMonitor === null) {
+    const zone: BlueprintDeviceZone = { label, rect, status };
+    return {
+      zone,
+      placement: {
+        placementKind: "generic",
+        label,
+        rect,
+        status,
+        unitToBallMm: null,
+        isDistanceEstimated: false,
+        mountHeightMm: null,
+        distanceLabel: null,
+        hittingZoneRect: null,
+        hittingZoneWidthMm: null,
+        hittingZoneLengthMm: null,
+        hittingZoneLabel: null,
+        distanceAnchorLine: null,
+        sideRect: null,
+      },
+      sideZone: null,
+    };
+  }
+
+  const prefix = isDistanceEstimated ? "~" : "";
+  const distanceLabel = `${prefix}${formatPlacementInchesOrCm(sideGapMm, unitSystem)} beside ball`;
+  const hittingZone = buildHittingZoneGeometry(launchMonitor, anchorBallXMm, optics.ballYMm, unitSystem);
+  const distanceAnchorLine: BlueprintLine = {
+    x1Mm: anchorBallXMm,
+    y1Mm: optics.ballYMm,
+    x2Mm: room.handedness === "left" ? rect.xMm + rect.widthMm : rect.xMm,
+    y2Mm: optics.ballYMm,
+  };
+
+  const zone: BlueprintDeviceZone = { label, rect, status };
   return {
-    label: launchMonitor ? launchMonitor.modelName : "Floor Monitor Zone",
-    rect: {
-      xMm: monitorXMm,
-      yMm: Math.max(0, Math.round(optics.ballYMm - zoneDepthMm / 2)),
-      widthMm: zoneWidthMm,
-      heightMm: zoneDepthMm,
+    zone,
+    placement: {
+      placementKind: "side",
+      label,
+      rect,
+      status,
+      unitToBallMm: sideGapMm,
+      isDistanceEstimated,
+      mountHeightMm: null,
+      distanceLabel,
+      hittingZoneRect: hittingZone.rect,
+      hittingZoneWidthMm: hittingZone.widthMm,
+      hittingZoneLengthMm: hittingZone.lengthMm,
+      hittingZoneLabel: hittingZone.label,
+      distanceAnchorLine,
+      sideRect: null,
     },
-    status: fitsAll ? handednessWarn : "danger",
+    sideZone: null,
   };
 }
 
@@ -190,6 +374,8 @@ export function buildBlueprintGeometry(
       enclosure: options?.enclosure ?? null,
       projector: options?.projector ?? null,
       launchMonitor,
+      customThrowRatio: options?.customThrowRatio ?? null,
+      unitSystem,
     });
 
   const matWidthMm = Math.min(
@@ -288,7 +474,11 @@ export function buildBlueprintGeometry(
   const projMountStartYMm = optics.screenPlaneYMm + optics.throwMinMm;
   const projMountEndYMm = Math.min(
     room.depthMm,
-    optics.screenPlaneYMm + Math.max(optics.throwMinMm + PROJECTOR_MOUNT_ZONE_MIN_DEPTH_MM, optics.throwMaxMm),
+    optics.screenPlaneYMm +
+      Math.max(
+        optics.throwMinMm + Math.max(PROJECTOR_MOUNT_ZONE_MIN_DEPTH_MM, PROJECTOR_MOUNT_CHASSIS_DEPTH_MM),
+        optics.throwMaxMm,
+      ),
   );
   const projMountWidthMm = PROJECTOR_MOUNT_ZONE_WIDTH_MM;
   const projLensYMm = Math.min(room.depthMm, optics.screenPlaneYMm + optics.recommendedMountThrowMm);
@@ -345,7 +535,11 @@ export function buildBlueprintGeometry(
     }
   }
 
-  const launchMonitorZone = resolveLaunchMonitorZoneTop(room, swing, optics, launchMonitor);
+  const {
+    zone: launchMonitorZone,
+    placement: launchMonitorPlacement,
+    sideZone: sideLaunchMonitorZone,
+  } = resolveLaunchMonitorPlacement(room, swing, optics, launchMonitor, unitSystem);
 
   const topAnnotations: BlueprintAnnotation[] = [
     {
@@ -379,6 +573,26 @@ export function buildBlueprintGeometry(
     text: launchMonitorZone.label,
     status: launchMonitorZone.status,
   });
+  if (launchMonitorPlacement.distanceLabel !== null && launchMonitorPlacement.distanceAnchorLine !== null) {
+    const anchorLine = launchMonitorPlacement.distanceAnchorLine;
+    topAnnotations.push({
+      id: "launch-monitor-distance",
+      xMm: Math.round((anchorLine.x1Mm + anchorLine.x2Mm) / 2),
+      yMm: Math.round((anchorLine.y1Mm + anchorLine.y2Mm) / 2),
+      text: launchMonitorPlacement.distanceLabel,
+      status: launchMonitorPlacement.status,
+    });
+  }
+  if (launchMonitorPlacement.hittingZoneRect !== null && launchMonitorPlacement.hittingZoneLabel !== null) {
+    const hz = launchMonitorPlacement.hittingZoneRect;
+    topAnnotations.push({
+      id: "hitting-zone",
+      xMm: Math.round(hz.xMm + hz.widthMm / 2),
+      yMm: Math.round(hz.yMm + hz.heightMm),
+      text: launchMonitorPlacement.hittingZoneLabel,
+      status: "safe",
+    });
+  }
   for (const obs of topObstacles) {
     topAnnotations.push({
       id: `obs-${obs.kind}`,
@@ -530,6 +744,11 @@ export function buildBlueprintGeometry(
     }
   }
 
+  const throwRangeLabel =
+    formatDimensionByUnit(optics.throwMinMm, unitSystem) === formatDimensionByUnit(optics.throwMaxMm, unitSystem)
+      ? `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}`
+      : `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}–${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`;
+
   const sideAnnotations: BlueprintAnnotation[] = [
     {
       id: "effective-ceiling",
@@ -542,10 +761,39 @@ export function buildBlueprintGeometry(
       id: "throw-zone",
       xMm: Math.round((optics.screenPlaneYMm + projLensSideXMm) / 2),
       yMm: Math.round((screenTopSideYMm + floorYMm) * 0.42),
-      text: `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}–${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`,
+      text: throwRangeLabel,
       status: optics.throwFitsRoomDepth ? "safe" : "danger",
     },
   ];
+  if (sideLaunchMonitorZone !== null && launchMonitor !== null) {
+    sideAnnotations.push({
+      id: "launch-monitor-side",
+      xMm: Math.round(sideLaunchMonitorZone.rect.xMm + sideLaunchMonitorZone.rect.widthMm / 2),
+      yMm: Math.round(sideLaunchMonitorZone.rect.yMm + sideLaunchMonitorZone.rect.heightMm / 2),
+      text:
+        launchMonitorPlacement.placementKind === "overhead" && launchMonitorPlacement.distanceLabel !== null
+          ? `${launchMonitor.modelName} · ${launchMonitorPlacement.distanceLabel}`
+          : launchMonitor.modelName,
+      status: sideLaunchMonitorZone.status,
+    });
+  }
+  if (optics.overheadMonitorCollision !== null && optics.overheadMonitorCollision.status !== "safe") {
+    const col = optics.overheadMonitorCollision;
+    const lmMidX = Math.round((col.monitorDepthRangeMm[0] + col.monitorDepthRangeMm[1]) / 2);
+    const pjMidX = Math.round((col.projectorDepthRangeMm[0] + col.projectorDepthRangeMm[1]) / 2);
+    sideAnnotations.push({
+      id: "overhead-collision",
+      xMm: Math.round((lmMidX + pjMidX) / 2),
+      yMm: Math.round(PROJECTOR_CEILING_MOUNT_DROP_MM * 0.6),
+      text:
+        col.status === "danger"
+          ? "LM / Projector Clash"
+          : col.gapMm < 0
+            ? "Throw Overlaps LM"
+            : `Tight LM / Proj (${formatSmallLengthByUnit(col.gapMm, 0, unitSystem)})`,
+      status: col.status,
+    });
+  }
   if (optics.wedgeHitsProjector) {
     sideAnnotations.push({
       id: "wedge-projector-risk",
@@ -603,7 +851,10 @@ export function buildBlueprintGeometry(
   }
   const wedgeEndY = Math.max(0, Math.min(floorYMm, floorYMm - Math.round(wedgeEndZ)));
 
-  const projectorMountStatus: SafetyStatus = optics.throwFitsRoomDepth ? optics.shadowStatus : "danger";
+  const projectorMountStatus: SafetyStatus = worstSafetyStatus([
+    optics.throwFitsRoomDepth ? optics.shadowStatus : "danger",
+    optics.overheadMonitorCollision?.status ?? "safe",
+  ]);
 
   return {
     topView: {
@@ -647,6 +898,7 @@ export function buildBlueprintGeometry(
         status: swing.lateralStatus,
       },
       launchMonitorZone,
+      launchMonitorPlacement,
       projectorMountZone: {
         label: "Projector Mount Zone",
         rect: {
@@ -715,6 +967,7 @@ export function buildBlueprintGeometry(
         hitsBareCeiling: optics.wedgeHitsBareCeiling,
         hitsProjector: optics.wedgeHitsProjector,
       },
+      launchMonitorZone: sideLaunchMonitorZone,
       projectorMountZone: {
         label: "Projector Mount Zone",
         rect: {

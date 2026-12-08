@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Crosshair, Info, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Check, CheckCircle2, Crosshair, Eye, Info, XCircle } from "lucide-react";
 import {
   STANDARD_PARAM_KEYS,
   formatUsd,
@@ -33,12 +33,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatBlueprintDimension } from "@/components/blueprint/blueprint-helpers";
+import { cn } from "@/lib/utils";
 
 export interface RoomMonitorFitListProps {
   readonly room: RoomSpec;
   readonly selection?: SimBuildSelection | undefined;
   readonly bundle: CatalogBundle;
   readonly unitSystem: UnitSystem;
+  readonly onPreviewMonitor?: ((slug: string | null) => void) | undefined;
 }
 
 function formatPlacementToken(raw: string | null): string {
@@ -207,6 +209,7 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
   selection,
   bundle,
   unitSystem,
+  onPreviewMonitor,
 }: RoomMonitorFitListProps) {
   const lmRouteSlug = useMemo(
     () => bundle.categories.find((cat) => cat.id === "launch-monitor")?.routeSlug ?? "launch-monitors",
@@ -305,6 +308,7 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
 
             const firstImage = product.images[0];
             const detailHref = `/${lmRouteSlug}/${product.slug}/`;
+            const isPreviewing = selection?.launchMonitorSlug === product.slug;
             const builderHref = `/builder/?${encodeShareState({
               room,
               selection: {
@@ -316,7 +320,10 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
             return (
               <div
                 key={product.slug}
-                className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/30"
+                className={cn(
+                  "flex min-w-0 flex-col justify-between gap-3 rounded-xl border bg-card p-4 transition-colors",
+                  isPreviewing ? "border-brand ring-1 ring-brand/30" : "border-border hover:border-foreground/30",
+                )}
               >
                 <div className="flex items-start gap-3">
                   <Link
@@ -410,12 +417,37 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
                     )}
                   </div>
 
-                  <Button variant="outline" size="xs" asChild className="shrink-0">
-                    <Link href={builderHref}>
-                      Build With This
-                      <ArrowRight className="size-3" aria-hidden="true" />
-                    </Link>
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {onPreviewMonitor !== undefined && (
+                      <Button
+                        type="button"
+                        variant={isPreviewing ? "brand" : "secondary"}
+                        size="xs"
+                        aria-pressed={isPreviewing}
+                        onClick={() => onPreviewMonitor(isPreviewing ? null : product.slug)}
+                        className="shrink-0"
+                      >
+                        {isPreviewing ? (
+                          <>
+                            <Check className="size-3" aria-hidden="true" />
+                            Previewing
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="size-3" aria-hidden="true" />
+                            Preview
+                          </>
+                        )}
+                      </Button>
+                    )}
+
+                    <Button variant="outline" size="xs" asChild className="shrink-0">
+                      <Link href={builderHref}>
+                        Build With This
+                        <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </div>
             );
@@ -433,31 +465,58 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
           </div>
 
           <div className="divide-y divide-border">
-            {eliminated.map(({ product, fit }) => (
-              <div
-                key={product.slug}
-                className="flex flex-col justify-between gap-1.5 py-2.5 opacity-75 sm:flex-row sm:items-start sm:gap-4"
-              >
-                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <XCircle className="size-4 shrink-0 text-status-danger-fg" aria-hidden="true" />
-                  <Link
-                    href={`/${lmRouteSlug}/${product.slug}/`}
-                    className="min-w-0 text-sm font-medium break-words text-foreground hover:underline"
-                  >
-                    {formatProductDisplayName(product)}
-                  </Link>
-                  {product.msrpUsd !== null && (
-                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
-                      ({formatUsd(product.msrpUsd)})
-                    </span>
-                  )}
-                </div>
+            {eliminated.map(({ product, fit }) => {
+              const isPreviewing = selection?.launchMonitorSlug === product.slug;
+              return (
+                <div
+                  key={product.slug}
+                  className="flex flex-col justify-between gap-2 py-2.5 sm:flex-row sm:items-center sm:gap-4"
+                >
+                  <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5 opacity-80">
+                    <XCircle className="size-4 shrink-0 text-status-danger-fg" aria-hidden="true" />
+                    <Link
+                      href={`/${lmRouteSlug}/${product.slug}/`}
+                      className="min-w-0 text-sm font-medium break-words text-foreground hover:underline"
+                    >
+                      {formatProductDisplayName(product)}
+                    </Link>
+                    {product.msrpUsd !== null && (
+                      <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                        ({formatUsd(product.msrpUsd)})
+                      </span>
+                    )}
+                  </div>
 
-                <span className="min-w-0 text-xs leading-4 break-words text-status-danger-fg tabular-nums sm:max-w-[55%] sm:text-right">
-                  {fit.reasons[0] ?? "Exceeds current room clearance boundaries."}
-                </span>
-              </div>
-            ))}
+                  <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 sm:max-w-[60%] sm:justify-end">
+                    <span className="min-w-0 text-xs leading-4 break-words text-status-danger-fg tabular-nums sm:text-right">
+                      {fit.reasons[0] ?? "Exceeds current room clearance boundaries."}
+                    </span>
+                    {onPreviewMonitor !== undefined && (
+                      <Button
+                        type="button"
+                        variant={isPreviewing ? "brand" : "outline"}
+                        size="xs"
+                        aria-pressed={isPreviewing}
+                        onClick={() => onPreviewMonitor(isPreviewing ? null : product.slug)}
+                        className="shrink-0"
+                      >
+                        {isPreviewing ? (
+                          <>
+                            <Check className="size-3" aria-hidden="true" />
+                            Previewing
+                          </>
+                        ) : (
+                          <>
+                            <Eye className="size-3" aria-hidden="true" />
+                            Preview
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

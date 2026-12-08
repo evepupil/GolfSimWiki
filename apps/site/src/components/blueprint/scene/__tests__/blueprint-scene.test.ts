@@ -140,6 +140,68 @@ describe("Blueprint shared scene model", () => {
     expect(scene.sideView.callouts.some((c) => c.id === "side-rear-wall-clamp")).toBe(true);
   });
 
+  it("renders launch monitor distance cue, hitting zone, side-view unit, and overhead clash callout without overlap", () => {
+    const source = { url: "https://example.com/specs", kind: "official" as const, checkedAt: "2026-12-08" };
+    const eyeXo: CatalogProduct = {
+      slug: "uneekor-eye-xo",
+      category: "launch-monitor",
+      brandSlug: "uneekor",
+      brandName: "Uneekor",
+      modelName: "EYE XO",
+      availability: "current",
+      releaseYear: 2023,
+      predecessorSlug: null,
+      msrpUsd: 8000,
+      msrpSource: source,
+      baseVendorAnnualUsd: 0,
+      lastVerifiedAt: "2026-12-08",
+      images: [],
+      retailerListings: [],
+      parameters: {
+        [STANDARD_PARAM_KEYS.launchMonitor.placement]: { status: "present", value: "overhead", source },
+        [STANDARD_PARAM_KEYS.launchMonitor.minRoomWidthMm]: { status: "present", value: 3962, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.minRoomDepthMm]: { status: "present", value: 4877, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm]: { status: "present", value: 2743, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.ballToScreenMinMm]: { status: "present", value: 2743, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm]: { status: "present", value: 1067, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneWidthMm]: { status: "present", value: 305, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneLengthMm]: { status: "present", value: 406, source },
+      },
+    };
+    const ust = makeTestProjector("ust-0496", 0.496, 0.496, false);
+
+    const evaluation = evaluateRoom(ROOM_PRESETS["single-garage"], {
+      launchMonitor: eyeXo,
+      projector: ust,
+    });
+    const scene = buildBlueprintScene({
+      evaluation,
+      unitSystem: "imperial",
+      topViewportSize: defaultSize,
+      sideViewportSize: defaultSize,
+    });
+
+    expect(scene.topView.hittingZoneRect).not.toBeNull();
+    expect(scene.topView.launchMonitorDistanceLine).not.toBeNull();
+    expect(scene.sideView.launchMonitorZone).not.toBeNull();
+    expect(scene.topView.callouts.some((c) => c.id === "top-launch-monitor-distance")).toBe(true);
+    expect(scene.topView.callouts.some((c) => c.id === "top-hitting-zone")).toBe(true);
+    expect(scene.sideView.callouts.some((c) => c.id === "side-overhead-collision")).toBe(true);
+
+    for (const view of [scene.topView, scene.sideView]) {
+      for (let i = 0; i < view.callouts.length; i += 1) {
+        const a = view.callouts[i]!;
+        expect(a.pillRect.x).toBeGreaterThanOrEqual(0);
+        expect(a.pillRect.y).toBeGreaterThanOrEqual(0);
+        expect(a.pillRect.x + a.pillRect.width).toBeLessThanOrEqual(view.viewWidth);
+        expect(a.pillRect.y + a.pillRect.height).toBeLessThanOrEqual(view.viewHeight);
+        for (let j = i + 1; j < view.callouts.length; j += 1) {
+          expect(rectsIntersect(a.pillRect, view.callouts[j]!.pillRect)).toBe(false);
+        }
+      }
+    }
+  });
+
   it("1208-22 & 1208-24 & 1208-43: prevents bottom pill from pressing room wall, enforces dual coding, and avoids 0 in offset", () => {
     const borderlineOffsetEval = evaluateRoom({ ...ROOM_PRESETS["double-garage"], widthMm: 3950 });
     const scene = buildBlueprintScene({

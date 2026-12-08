@@ -483,11 +483,20 @@ function buildOpticsFitCheck(
 ): CompatibilityCheckItem {
   const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
   const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
+  const throwMinStr = fmtDim(optics.throwMinMm);
+  const throwMaxStr = fmtDim(optics.throwMaxMm);
+  const throwRangeStr = throwMinStr === throwMaxStr ? throwMinStr : `${throwMinStr} to ${throwMaxStr}`;
   const details: string[] = [
     `Viewable ${optics.aspectRatio} screen: ${fmtDim(optics.screenViewableWidthMm)} W x ${fmtDim(optics.screenViewableHeightMm)} H (outer frame ${fmtDim(optics.enclosureOuterWidthMm)} x ${fmtDim(optics.enclosureOuterHeightMm)}).`,
-    `Throw range: ${fmtDim(optics.throwMinMm)} to ${fmtDim(optics.throwMaxMm)} from screen (recommended ceiling mount at ${fmtDim(optics.recommendedMountThrowMm)}).`,
+    `Throw range: ${throwRangeStr} from screen (recommended ceiling mount at ${fmtDim(optics.recommendedMountThrowMm)}).`,
   ];
   const statuses: SafetyStatus[] = [];
+
+  if (optics.isCustomThrowRatio) {
+    details.push(
+      `Custom throw ratio (${optics.throwRatioMin.toFixed(2)}:1) applied with no catalog projector selected.`,
+    );
+  }
 
   if (!optics.enclosureFitsRoom) {
     statuses.push("danger");
@@ -520,6 +529,13 @@ function buildOpticsFitCheck(
     );
   }
 
+  if (optics.overheadMonitorCollision !== null) {
+    if (optics.overheadMonitorCollision.status !== "safe") {
+      statuses.push(optics.overheadMonitorCollision.status);
+    }
+    details.push(optics.overheadMonitorCollision.detail);
+  }
+
   const projector = resolved.projector;
   if (projector !== null) {
     const nativeAr = getStringParam(projector, STANDARD_PARAM_KEYS.projector.nativeAspectRatio);
@@ -542,6 +558,8 @@ function buildOpticsFitCheck(
   }
 
   const finalStatus = worstSafetyStatus(statuses);
+  const overheadCollision = optics.overheadMonitorCollision;
+  const throwLabel = throwMinStr === throwMaxStr ? throwMinStr : `${throwMinStr}–${throwMaxStr}`;
   let summary: string;
   if (!optics.enclosureFitsRoom) {
     summary = "Enclosure outer frame exceeds room dimensions.";
@@ -549,12 +567,19 @@ function buildOpticsFitCheck(
     summary = `Projector requires ${fmtDim(optics.throwMinMm)} throw — too long for room depth.`;
   } else if (optics.shadowStatus === "danger") {
     summary = "Player shadow hazard — switch to a short-throw projector or model with horizontal lens shift.";
+  } else if (overheadCollision?.status === "danger") {
+    summary = "Overhead launch monitor collides with ceiling projector mount depth.";
   } else if (optics.wedgeHitsProjector && optics.shadowStatus === "safe") {
     summary = `${String(optics.wedgeLaunchAngleDeg)}° lob wedge trajectory reaches ceiling projector — add protective ceiling baffle.`;
+  } else if (overheadCollision?.status === "warn" && optics.shadowStatus === "safe") {
+    summary =
+      overheadCollision.gapMm < 0
+        ? "Projector throw depth overlaps overhead launch monitor — aim for clear zoom end."
+        : `Tight ceiling spacing (${fmtSmall(overheadCollision.gapMm, 0)}) between overhead launch monitor and projector.`;
   } else if (finalStatus === "warn") {
     summary = "Off-center mount with horizontal lens shift required to clear golfer/ceiling rail.";
   } else {
-    summary = `Shadow-free ${optics.aspectRatio} throw (${fmtDim(optics.throwMinMm)}–${fmtDim(optics.throwMaxMm)} mount zone).`;
+    summary = `Shadow-free ${optics.aspectRatio} throw (${throwLabel} mount zone).`;
   }
 
   return {
@@ -647,6 +672,7 @@ export function evaluateSimBuild(
     projector: resolvedProducts.projector,
     launchMonitor: resolvedProducts.launchMonitor,
     mat: resolvedProducts.mat,
+    customThrowRatio: selection.customThrowRatio ?? null,
     unitSystem,
   });
 

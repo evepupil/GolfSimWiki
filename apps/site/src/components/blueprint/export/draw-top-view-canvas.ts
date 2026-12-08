@@ -104,6 +104,9 @@ export function drawTopViewOnCanvas(
   for (const strip of scene.hittingStripRects) {
     drawSceneRect(ctx, strip, palette, patterns);
   }
+  if (scene.hittingZoneRect !== null) {
+    drawSceneRect(ctx, scene.hittingZoneRect, palette, patterns);
+  }
 
   for (const golfer of scene.golfers) {
     drawTopGolfer(ctx, golfer, palette);
@@ -111,6 +114,9 @@ export function drawTopViewOnCanvas(
 
   drawSceneRect(ctx, scene.projectorMountZone, palette, patterns);
   drawTopProjector(ctx, scene.projectorUnit, palette);
+  if (scene.launchMonitorDistanceLine !== null) {
+    drawSceneLine(ctx, scene.launchMonitorDistanceLine, palette);
+  }
   drawSceneRect(ctx, scene.launchMonitorZone, palette, patterns);
 
   for (const obs of scene.obstacles) {

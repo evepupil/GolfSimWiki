@@ -4,7 +4,7 @@ import { resolveCalloutPlacements } from "./callouts";
 import { buildTopViewGolfers } from "./golfer-shapes";
 import { buildTopProjectorShape, type ClampedProjectorPosition } from "./projector-shapes";
 import { buildTopViewCalloutSeeds, buildTopViewExclusions, mapSceneRect } from "./scene-callout-seeds";
-import type { BlueprintTopViewScene, SceneBallMarker, SceneOffsetArrow, SceneRectItem } from "./types";
+import type { BlueprintTopViewScene, SceneBallMarker, SceneLineItem, SceneOffsetArrow, SceneRectItem } from "./types";
 import { buildGridAndTicks, createViewportTransform } from "./viewport";
 
 export function buildTopViewScene(
@@ -153,6 +153,20 @@ export function buildTopViewScene(
     }
   }
 
+  const hittingZoneRect: SceneRectItem | null =
+    topView.launchMonitorPlacement.hittingZoneRect !== null
+      ? {
+          id: "top-lm-hitting-zone",
+          rect: mapSceneRect(vp, topView.launchMonitorPlacement.hittingZoneRect),
+          radius: Math.max(2, vp.scaleMm(28)),
+          fillTone: "matStrip",
+          fillOpacity: 0.14,
+          strokeTone: "brand",
+          strokeWidth: 1.5,
+          strokeDash: [4, 3],
+        }
+      : null;
+
   const golfers = buildTopViewGolfers(vp, room.widthMm, room.handedness, topView.hittingBallPoints);
 
   const rawMountRect = mapSceneRect(vp, topView.projectorMountZone.rect);
@@ -173,6 +187,22 @@ export function buildTopViewScene(
     strokeWidth: 1.4,
     strokeDash: [3, 3],
   };
+
+  const launchMonitorDistanceLine: SceneLineItem | null =
+    topView.launchMonitorPlacement.distanceAnchorLine !== null
+      ? {
+          id: "top-lm-distance-line",
+          x1: vp.toX(topView.launchMonitorPlacement.distanceAnchorLine.x1Mm),
+          y1: vp.toY(topView.launchMonitorPlacement.distanceAnchorLine.y1Mm),
+          x2: vp.toX(topView.launchMonitorPlacement.distanceAnchorLine.x2Mm),
+          y2: vp.toY(topView.launchMonitorPlacement.distanceAnchorLine.y2Mm),
+          strokeTone:
+            topView.launchMonitorPlacement.status === "safe" ? "muted" : topView.launchMonitorPlacement.status,
+          strokeWidth: 1.35,
+          strokeDash: [3, 3],
+          strokeOpacity: 0.85,
+        }
+      : null;
 
   const launchMonitorZone: SceneRectItem = {
     id: "top-lm-zone",
@@ -306,9 +336,11 @@ export function buildTopViewScene(
     swingEnvelope,
     hittingMatRect,
     hittingStripRects,
+    hittingZoneRect,
     golfers,
     projectorMountZone,
     projectorUnit: projUnitResult.unit,
+    launchMonitorDistanceLine,
     launchMonitorZone,
     obstacles,
     offsetArrow,

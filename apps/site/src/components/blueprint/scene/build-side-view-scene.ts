@@ -289,6 +289,23 @@ export function buildSideViewScene(
   }
 
   const golfer = buildSideViewGolfer(vp, stanceCenterXMm, headTopYMm, footYMm);
+  const launchMonitorZone: SceneRectItem | null =
+    sideView.launchMonitorZone !== null
+      ? {
+          id: "side-lm-zone",
+          rect: mapSceneRect(vp, sideView.launchMonitorZone.rect),
+          radius: Math.max(2, vp.scaleMm(24)),
+          fillTone: sideView.launchMonitorZone.status === "safe" ? "card" : sideView.launchMonitorZone.status,
+          ...(sideView.launchMonitorZone.status === "danger"
+            ? { hatch: "danger" as const }
+            : sideView.launchMonitorZone.status === "warn"
+              ? { hatch: "warn" as const }
+              : {}),
+          strokeTone: sideView.launchMonitorZone.status === "safe" ? "foreground" : sideView.launchMonitorZone.status,
+          strokeWidth: 1.75,
+          ...(sideView.launchMonitorZone.status === "warn" ? { strokeDash: [4, 4] } : {}),
+        }
+      : null;
   const rawMountRect = mapSceneRect(vp, sideView.projectorMountZone.rect);
   const projectorMountZone: SceneRectItem = {
     id: "side-proj-mount-zone",
@@ -344,6 +361,7 @@ export function buildSideViewScene(
     },
     { rect: golfer.bounds, penalty: 800 },
     { rect: projUnitResult.unit.bodyRect, penalty: 1100 },
+    ...(launchMonitorZone !== null ? [{ rect: launchMonitorZone.rect, penalty: 900 }] : []),
   ];
 
   const callouts = resolveCalloutPlacements({
@@ -373,6 +391,7 @@ export function buildSideViewScene(
     obstacles,
     wedgeTrajectory,
     golfer,
+    launchMonitorZone,
     projectorMountZone,
     projectorUnit: projUnitResult.unit,
     ballMarker,

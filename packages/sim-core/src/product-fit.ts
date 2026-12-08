@@ -183,6 +183,7 @@ export function assessProductRoomFit(
     const optics = calculateOpticsLayout(room, swing, {
       enclosure: referenceEnclosure ?? null,
       projector: product,
+      unitSystem,
     });
     if (!optics.throwFitsRoomDepth) {
       spatialStatus = "danger";

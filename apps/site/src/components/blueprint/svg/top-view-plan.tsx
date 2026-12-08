@@ -119,6 +119,7 @@ export function TopViewPlanSvg({ scene, roomWidthMm, roomDepthMm, unitSystem, co
             {scene.hittingStripRects.map((strip) => (
               <SvgSceneRect key={strip.id} item={strip} ids={ids} />
             ))}
+            {scene.hittingZoneRect !== null && <SvgSceneRect item={scene.hittingZoneRect} ids={ids} />}
 
             {scene.golfers.map((golfer) => (
               <TopViewGolferSvg key={golfer.id} golfer={golfer} />
@@ -126,6 +127,7 @@ export function TopViewPlanSvg({ scene, roomWidthMm, roomDepthMm, unitSystem, co
 
             <SvgSceneRect item={scene.projectorMountZone} ids={ids} />
             <TopViewProjectorSvg unit={scene.projectorUnit} />
+            {scene.launchMonitorDistanceLine !== null && <SvgSceneLine line={scene.launchMonitorDistanceLine} />}
             <SvgSceneRect item={scene.launchMonitorZone} ids={ids} />
 
             {scene.obstacles.map((obs) => (

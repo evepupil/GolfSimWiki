@@ -407,6 +407,9 @@ function classifyBuildConflicts(
     if (optics.shadowStatus === "danger") {
       productConflicts.push(`${projector.modelName} casts an unmitigated player shadow without horizontal lens shift.`);
     }
+    if (optics.overheadMonitorCollision?.status === "danger") {
+      productConflicts.push(optics.overheadMonitorCollision.detail);
+    }
   } else if (hasAnyCatalogProjectors) {
     productConflicts.push("No projector in the catalog satisfies throw and shadow clearance with this setup.");
   }
@@ -568,8 +571,13 @@ export function recommendThreeTierBuilds(
               enclosure,
               projector: proj,
               launchMonitor: monitor,
+              unitSystem,
             });
-            return opticsWithGear.throwFitsRoomDepth && opticsWithGear.shadowStatus !== "danger";
+            return (
+              opticsWithGear.throwFitsRoomDepth &&
+              opticsWithGear.shadowStatus !== "danger" &&
+              opticsWithGear.overheadMonitorCollision?.status !== "danger"
+            );
           });
           const projector = pickTierItemByPrice(fittingProjectors, tierInfo.id, is4kProjector);
 

@@ -12,7 +12,13 @@ import {
   isAspectRatioId,
   presetToRoomSpec,
 } from "./param-helpers";
-import { ROOM_DIMENSION_BOUNDS, getLowBeamHeightBounds, getSideClearanceBounds } from "./room-bounds";
+import {
+  CUSTOM_THROW_RATIO_BOUNDS,
+  ROOM_DIMENSION_BOUNDS,
+  getLowBeamHeightBounds,
+  getSideClearanceBounds,
+  normalizeCustomThrowRatio,
+} from "./room-bounds";
 import {
   ROOM_PRESETS,
   type BuildCompatibilityReport,
@@ -47,6 +53,7 @@ const KNOWN_QUERY_KEYS = new Set([
   "mat",
   "sw",
   "acc",
+  "tr",
 ]);
 
 const CORE_REQUIRED_ROOM_KEYS = ["w", "d", "h", "gh", "hand", "ar", "op"] as const;
@@ -89,6 +96,21 @@ function parseBoundedInt(raw: string | null, min: number, max: number): number |
     return null;
   }
   return parsed;
+}
+
+function parseBoundedDecimal(raw: string | null, min: number, max: number): number | null {
+  if (raw === null) {
+    return null;
+  }
+  const trimmed = raw.trim();
+  if (!/^\d+(?:\.\d{1,4})?$/.test(trimmed)) {
+    return null;
+  }
+  const parsed = Number(trimmed);
+  if (!Number.isFinite(parsed) || parsed < min || parsed > max) {
+    return null;
+  }
+  return Math.round(parsed * 1000) / 1000;
 }
 
 function parseBooleanFlag(raw: string | null): boolean | null {
@@ -318,6 +340,10 @@ export function encodeShareState(state: ShareableSimState): string {
       if (slug !== null && slug !== undefined && slug.trim() !== "") {
         params.set(key, slug.trim().toLowerCase());
       }
+    }
+    const normalizedThrow = normalizeCustomThrowRatio(selection.customThrowRatio);
+    if (normalizedThrow !== null) {
+      params.set("tr", String(normalizedThrow));
     }
   }
 
@@ -570,6 +596,18 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
   const sw = readOptionalSlug("sw");
   const acc = readOptionalSlug("acc");
 
+  let customThrowRatio: number | undefined;
+  const trRaw = params.get("tr");
+  if (trRaw !== null) {
+    const parsedTr = parseBoundedDecimal(trRaw, CUSTOM_THROW_RATIO_BOUNDS.min, CUSTOM_THROW_RATIO_BOUNDS.max);
+    if (parsedTr === null) {
+      recoveredFromPartial = true;
+      recoveredFields.push("tr");
+    } else {
+      customThrowRatio = parsedTr;
+    }
+  }
+
   const selection: SimBuildSelection = {
     ...(lm !== undefined ? { launchMonitorSlug: lm } : {}),
     ...(enc !== undefined ? { enclosureSlug: enc } : {}),
@@ -577,6 +615,7 @@ export function decodeShareState(input: string | URLSearchParams): DecodedShareS
     ...(mat !== undefined ? { matSlug: mat } : {}),
     ...(sw !== undefined ? { softwareSlug: sw } : {}),
     ...(acc !== undefined ? { accessorySlug: acc } : {}),
+    ...(customThrowRatio !== undefined ? { customThrowRatio } : {}),
   };
 
   return {
@@ -649,6 +688,11 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
         ? `Split RH/LH (${fmtSmall(swing.recommendedOffsetMm, 1)} each side of center)`
         : `${fmtSmall(swing.recommendedOffsetMm, 1)} ${swing.offsetDirection === "left" ? "Left" : "Right"} of center`;
 
+  const throwStr =
+    formatDimensionByUnit(optics.throwMinMm, unitSystem) === formatDimensionByUnit(optics.throwMaxMm, unitSystem)
+      ? formatDimensionByUnit(optics.throwMinMm, unitSystem)
+      : `${formatDimensionByUnit(optics.throwMinMm, unitSystem)}–${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`;
+
   const lines: string[] = [
     `### Golf Simulator Room & Build Check (${fmtDim(effectiveRoom.widthMm)} W x ${fmtDim(effectiveRoom.depthMm)} D x ${fmtDim(effectiveRoom.ceilingMm)} H)`,
     "",
@@ -657,7 +701,7 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
     `- **Golfer & Mat:** ${fmtDim(effectiveRoom.golferHeightMm)} golfer · ${handednessLabel} · ${fmtSmall(effectiveRoom.matThicknessMm, 1)} mat -> **${fmtDim(swing.effectiveCeilingMm)} effective ceiling**`,
     `- **Driver Swing Margin:** [${statusBadge(swing.ceilingStatus)}] ${swing.canSwingDriver ? `Clear (${fmtSigned(swing.driverMarginMm, 1)} margin)` : `Driver Shortfall (${fmtSigned(swing.driverMarginMm, 1)} · ${swing.canSwingIrons ? "Irons OK" : "Too Low"})`}`,
     `- **Hitting Offset:** [${statusBadge(swing.lateralStatus)}] ${offsetSummary}`,
-    `- **Screen & Optics:** ${optics.aspectRatio} viewable ${fmtDim(optics.screenViewableWidthMm)} x ${fmtDim(optics.screenViewableHeightMm)} (${fmtSmall(optics.rearWallBufferMm, 0)} rear buffer) · Ball ${fmtDim(optics.ballToScreenMm)} from screen · Throw ${fmtDim(optics.throwMinMm)}–${fmtDim(optics.throwMaxMm)} ([${statusBadge(optics.shadowStatus)}] ${optics.shadowStatus === "safe" ? "Zero Shadow" : optics.shadowStatus === "warn" ? "Horizontal Lens Shift Needed" : "Shadow Hazard"})`,
+    `- **Screen & Optics:** ${optics.aspectRatio} viewable ${fmtDim(optics.screenViewableWidthMm)} x ${fmtDim(optics.screenViewableHeightMm)} (${fmtSmall(optics.rearWallBufferMm, 0)} rear buffer) · Ball ${fmtDim(optics.ballToScreenMm)} from screen · Throw ${throwStr} ([${statusBadge(optics.shadowStatus)}] ${optics.shadowStatus === "safe" ? "Zero Shadow" : optics.shadowStatus === "warn" ? "Horizontal Lens Shift Needed" : "Shadow Hazard"})`,
   ];
 
   if (obstacles.length > 0) {
@@ -681,7 +725,7 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
   } => {
     if (slug === null || slug === undefined || slug === "") {
       return {
-        modelCell: "*Not selected*",
+        modelCell: fallbackSlugLabel ?? "*Not selected*",
         upfrontCell: "—",
         yr1SubCell: "—",
         yrs2To3Cell: "—",
@@ -744,7 +788,10 @@ export function formatRedditMarkdown(input: FormatRedditMarkdownInput): string {
       productName:
         resolvedProducts.projector !== null
           ? formatProductDisplayName(resolvedProducts.projector)
-          : selection.projectorSlug,
+          : (selection.projectorSlug ??
+            (selection.customThrowRatio !== undefined && selection.customThrowRatio !== null
+              ? `Custom Throw (${selection.customThrowRatio.toFixed(2)}:1)`
+              : undefined)),
     },
     {
       category: "mat",

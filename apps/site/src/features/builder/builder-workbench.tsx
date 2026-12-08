@@ -52,10 +52,20 @@ export function BuilderWorkbench() {
 
   const handleSelectProduct = useCallback(
     (slot: BuilderSlotDefinition, slug: string) => {
-      setSelection((prev) => ({
-        ...prev,
-        [slot.slotKey]: slug,
-      }));
+      setSelection((prev) => {
+        if (slot.slotKey === "projectorSlug") {
+          const rest: Record<string, string | number | null | undefined> = { ...prev };
+          delete rest.customThrowRatio;
+          return {
+            ...(rest as SimBuildSelection),
+            projectorSlug: slug,
+          };
+        }
+        return {
+          ...prev,
+          [slot.slotKey]: slug,
+        };
+      });
     },
     [setSelection],
   );
@@ -63,7 +73,7 @@ export function BuilderWorkbench() {
   const handleRemoveSlot = useCallback(
     (slotKey: BuilderSlotKey) => {
       setSelection((prev) => {
-        const next: Record<string, string | null | undefined> = { ...prev };
+        const next: Record<string, string | number | null | undefined> = { ...prev };
         delete next[slotKey];
         return next as SimBuildSelection;
       });

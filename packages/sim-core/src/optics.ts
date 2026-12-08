@@ -1,6 +1,8 @@
-import { STANDARD_PARAM_KEYS, type AspectRatioId, type CatalogProduct } from "@golfsim/catalog";
+import { STANDARD_PARAM_KEYS, type AspectRatioId, type CatalogProduct, type UnitSystem } from "@golfsim/catalog";
 import {
   aspectRatioToNumber,
+  formatDimensionByUnit,
+  formatSmallLengthByUnit,
   getBooleanParam,
   getNumberParam,
   getStringParam,
@@ -8,10 +10,12 @@ import {
   normalizeRoomSpec,
   worstSafetyStatus,
 } from "./param-helpers";
+import { normalizeCustomThrowRatio } from "./room-bounds";
 import { calculateSwingClearance } from "./swing";
 import type {
   OpticsCalculationOptions,
   OpticsLayoutResult,
+  OverheadProjectorCollision,
   RoomSpec,
   SafetyStatus,
   SwingClearanceResult,
@@ -63,6 +67,9 @@ export const SIDE_MONITOR_ZONE_DEPTH_MM = 380;
 export const DEFAULT_SIDE_UNIT_TO_BALL_MM = 420;
 export const OVERHEAD_MONITOR_ZONE_WIDTH_MM = 760;
 export const OVERHEAD_MONITOR_ZONE_DEPTH_MM = 420;
+export const OVERHEAD_MIN_SCREEN_GAP_MM = 200;
+export const OVERHEAD_MONITOR_CEILING_DROP_MM = 120;
+export const REAR_MONITOR_STAND_HEIGHT_MM = 140;
 export const DEFAULT_OVERHEAD_UNIT_TO_BALL_MM = 914;
 export const REAR_RADAR_INFERRED_SETBACK_MM = 1300;
 
@@ -73,11 +80,17 @@ const MIN_THROW_RATIO = 0.15;
 
 /** Ceiling mount bracket drop to lens centerline (180 mm), front clearance ahead of ball (150 mm), and rear housing clearance (200 mm). */
 export const PROJECTOR_CEILING_MOUNT_DROP_MM = 180;
+export const PROJECTOR_MOUNT_ZONE_WIDTH_MM = 460;
+export const PROJECTOR_MOUNT_CHASSIS_DEPTH_MM = 290;
+export const PROJECTOR_LENS_SHIFT_OFFSET_MM = 750;
+export const PROJECTOR_SIDE_WALL_MARGIN_MM = 300;
+export const OVERHEAD_PROJECTOR_MIN_CLEARANCE_MM = 254;
 const PROJECTOR_REAR_WALL_CLEARANCE_MM = 200;
 const PROJECTOR_CLEAR_FRONT_GAP_MM = 150;
 const MIN_PROJECTOR_LENS_FLOOR_CLEARANCE_MM = 500;
 const PROJECTOR_HOUSING_FRONT_OFFSET_MM = 170;
 const PROJECTOR_HOUSING_BOTTOM_DROP_MM = 80;
+const LATERAL_CEILING_SEPARATION_BUFFER_MM = 100;
 
 /** Shoulder/upper-torso shadow cutoff ratio relative to standing golfer height. */
 export const GOLFER_SHOULDER_HEIGHT_RATIO = 0.88;
@@ -145,6 +158,9 @@ export function calculateOpticsLayout(
   const enclosure = options?.enclosure ?? null;
   const projector = options?.projector ?? null;
   const launchMonitor = options?.launchMonitor ?? null;
+  const unitSystem: UnitSystem = options?.unitSystem ?? "imperial";
+  const customThrowRatio = projector === null ? normalizeCustomThrowRatio(options?.customThrowRatio) : null;
+  const isCustomThrowRatio = customThrowRatio !== null;
 
   const rawRearBufferMm = Math.max(
     MIN_REAR_WALL_BUFFER_MM,
@@ -290,11 +306,15 @@ export function calculateOpticsLayout(
     depthStatus = "danger";
   }
 
-  // Projector throw range
-  const rawThrowMin = getNumberParam(projector, STANDARD_PARAM_KEYS.projector.throwRatioMin) ?? DEFAULT_THROW_RATIO_MIN;
+  // Projector throw range (catalog projector > manual custom throw ratio > default 0.50–0.75:1)
+  const rawThrowMin =
+    projector !== null
+      ? (getNumberParam(projector, STANDARD_PARAM_KEYS.projector.throwRatioMin) ?? DEFAULT_THROW_RATIO_MIN)
+      : (customThrowRatio ?? DEFAULT_THROW_RATIO_MIN);
   const rawThrowMax =
-    getNumberParam(projector, STANDARD_PARAM_KEYS.projector.throwRatioMax) ??
-    (projector !== null ? rawThrowMin : DEFAULT_THROW_RATIO_MAX);
+    projector !== null
+      ? (getNumberParam(projector, STANDARD_PARAM_KEYS.projector.throwRatioMax) ?? rawThrowMin)
+      : (customThrowRatio ?? DEFAULT_THROW_RATIO_MAX);
   const throwRatioMin = Math.max(MIN_THROW_RATIO, Math.min(rawThrowMin, rawThrowMax));
   const throwRatioMax = Math.max(throwRatioMin, rawThrowMax);
 
@@ -378,8 +398,79 @@ export function calculateOpticsLayout(
     projLensYMm > canopyFrontYMm &&
     wedgeHeightAtProjFrontMm >= projHousingBottomZMm;
 
+  // Overhead launch monitor vs ceiling projector depth interference check
+  let overheadMonitorCollision: OverheadProjectorCollision | null = null;
+  if (launchMonitor !== null && isOverheadPlacedMonitor(launchMonitor)) {
+    const aheadOffsetMm = Math.round(lmUnitToBallMinMm ?? DEFAULT_OVERHEAD_UNIT_TO_BALL_MM);
+    const lmFrontYMm = Math.max(
+      screenPlaneYMm + OVERHEAD_MIN_SCREEN_GAP_MM,
+      Math.round(ballYMm - aheadOffsetMm - OVERHEAD_MONITOR_ZONE_DEPTH_MM / 2),
+    );
+    const lmRearYMm = lmFrontYMm + OVERHEAD_MONITOR_ZONE_DEPTH_MM;
+
+    const projStartYMm = screenPlaneYMm + recommendedMountThrowMm;
+    const projEndYMm = projStartYMm + PROJECTOR_MOUNT_CHASSIS_DEPTH_MM;
+
+    const lensShiftDir = room.handedness === "left" ? -1 : 1;
+    const shiftedLensXMm = swing.usableCenterXMm + lensShiftDir * PROJECTOR_LENS_SHIFT_OFFSET_MM;
+    const projCenterXMm =
+      requiresHorizontalLensShift && supportsHorizontalLensShift
+        ? Math.max(
+            PROJECTOR_SIDE_WALL_MARGIN_MM,
+            Math.min(
+              Math.max(PROJECTOR_SIDE_WALL_MARGIN_MM, room.widthMm - PROJECTOR_SIDE_WALL_MARGIN_MM),
+              shiftedLensXMm,
+            ),
+          )
+        : swing.usableCenterXMm;
+    const lateralGapMm =
+      Math.abs(projCenterXMm - swing.hittingPointXMm) -
+      (OVERHEAD_MONITOR_ZONE_WIDTH_MM / 2 + PROJECTOR_MOUNT_ZONE_WIDTH_MM / 2);
+
+    const overlapMm = Math.min(lmRearYMm, projEndYMm) - Math.max(lmFrontYMm, projStartYMm);
+    const gapMm = overlapMm > 0 ? -overlapMm : Math.max(projStartYMm - lmRearYMm, lmFrontYMm - projEndYMm);
+    const zoomCanAvoid =
+      throwMaxMm > throwMinMm &&
+      (screenPlaneYMm + throwMinMm + PROJECTOR_MOUNT_CHASSIS_DEPTH_MM <= lmFrontYMm ||
+        (throwFitsRoomDepth && screenPlaneYMm + usableThrowMaxMm >= lmRearYMm));
+
+    const fmtDim = (mm: number) => formatDimensionByUnit(mm, unitSystem);
+    const fmtSmall = (mm: number, decimals = 0) => formatSmallLengthByUnit(mm, decimals, unitSystem);
+
+    let collisionStatus: SafetyStatus = "safe";
+    let detail: string;
+
+    if (lateralGapMm >= LATERAL_CEILING_SEPARATION_BUFFER_MM) {
+      collisionStatus = "safe";
+      detail = `Overhead ${launchMonitor.modelName} and off-center lens-shifted projector sit in separate ceiling lanes.`;
+    } else if (gapMm < 0) {
+      const hasPinnedOptics = projector !== null || isCustomThrowRatio;
+      collisionStatus = hasPinnedOptics && !zoomCanAvoid ? "danger" : "warn";
+      detail =
+        collisionStatus === "danger"
+          ? `Overhead ${launchMonitor.modelName} (${fmtDim(lmFrontYMm)}–${fmtDim(lmRearYMm)} from front wall) collides with ceiling projector mount (${fmtDim(projStartYMm)}–${fmtDim(projEndYMm)}). Choose a longer-throw projector or floor monitor.`
+          : `Projector throw depth (${fmtDim(projStartYMm)}–${fmtDim(projEndYMm)}) overlaps overhead ${launchMonitor.modelName} (${fmtDim(lmFrontYMm)}–${fmtDim(lmRearYMm)} from front wall); mount at a clear zoom position or verify ceiling clearance.`;
+    } else if (gapMm < OVERHEAD_PROJECTOR_MIN_CLEARANCE_MM) {
+      collisionStatus = "warn";
+      detail = `Overhead ${launchMonitor.modelName} and ceiling projector mount are only ${fmtSmall(gapMm, 0)} apart — leave extra space for brackets, cables, and airflow.`;
+    } else {
+      collisionStatus = "safe";
+      detail = `Overhead ${launchMonitor.modelName} and ceiling projector mount have ${fmtSmall(gapMm, 0)} depth clearance.`;
+    }
+
+    overheadMonitorCollision = {
+      status: collisionStatus,
+      gapMm,
+      monitorDepthRangeMm: [lmFrontYMm, lmRearYMm],
+      projectorDepthRangeMm: [projStartYMm, projEndYMm],
+      zoomCanAvoid,
+      detail,
+    };
+  }
+
   const fitPenaltyStatus: SafetyStatus = !enclosureFitsRoom || !throwFitsRoomDepth ? "danger" : "safe";
-  const opticsStatus = worstSafetyStatus([depthStatus, shadowStatus, fitPenaltyStatus]);
+  const overheadCollisionStatus: SafetyStatus = overheadMonitorCollision?.status ?? "safe";
+  const opticsStatus = worstSafetyStatus([depthStatus, shadowStatus, fitPenaltyStatus, overheadCollisionStatus]);
 
   return {
     aspectRatio,
@@ -413,6 +504,8 @@ export function calculateOpticsLayout(
     wedgeLaunchAngleDeg: WEDGE_LAUNCH_ANGLE_DEG,
     wedgeHitsBareCeiling,
     wedgeHitsProjector,
+    isCustomThrowRatio,
+    overheadMonitorCollision,
     opticsStatus,
   };
 }

@@ -163,6 +163,7 @@ export function SideViewElevationSvg({
             />
 
             <SideViewGolferSvg golfer={scene.golfer} />
+            {scene.launchMonitorZone !== null && <SvgSceneRect item={scene.launchMonitorZone} ids={ids} />}
             <SvgSceneRect item={scene.projectorMountZone} ids={ids} />
             <SideViewProjectorSvg unit={scene.projectorUnit} />
 

@@ -152,14 +152,29 @@ export function formatUnitAwareSummaryPill(
       return `Throw Needs ${formatBlueprintDimension(optics.throwMinMm, unitSystem)} Depth`;
     }
     if (optics.shadowStatus === "safe") {
-      return optics.mountedBehindGolfer
-        ? `Clear Overhead Throw (${formatBlueprintDimension(optics.recommendedMountThrowMm, unitSystem)})`
-        : `Zero Shadow (${formatBlueprintDimension(optics.throwMinMm, unitSystem)}–${formatBlueprintDimension(optics.throwMaxMm, unitSystem)})`;
+      if (optics.mountedBehindGolfer) {
+        return `Clear Overhead Throw (${formatBlueprintDimension(optics.recommendedMountThrowMm, unitSystem)})`;
+      }
+      const minStr = formatBlueprintDimension(optics.throwMinMm, unitSystem);
+      const maxStr = formatBlueprintDimension(optics.throwMaxMm, unitSystem);
+      const rangeStr = minStr === maxStr ? minStr : `${minStr}–${maxStr}`;
+      return `Zero Shadow (${rangeStr})`;
     }
     if (optics.shadowStatus === "warn") {
       return "Side Lens Shift Required (Shadow)";
     }
     return "Shadow Hazard (Rear Long-Throw)";
+  }
+
+  if (pill.id === "overhead-collision" && optics.overheadMonitorCollision !== null) {
+    const col = optics.overheadMonitorCollision;
+    if (col.status === "danger") {
+      return "Overhead LM & Projector Clash";
+    }
+    if (col.gapMm < 0) {
+      return "Projector Throw Overlaps Overhead LM";
+    }
+    return `Tight LM / Projector Gap (${formatBlueprintSmallLength(col.gapMm, unitSystem, 0)})`;
   }
 
   return pill.label;
@@ -186,7 +201,13 @@ export function buildBlueprintAriaLabel(evaluation: RoomEvaluationResult, unitSy
 
   const obstacleNote = obstacles.length > 0 ? ` Obstacles: ${obstacles.map((obs) => obs.title).join(", ")}.` : "";
 
-  return `Dual-view 2D engineering blueprint for ${widthStr} wide by ${depthStr} deep by ${ceilingStr} high room, ${golferStr} ${formatHandednessLabel(room.handedness).toLowerCase()} golfer, ${optics.aspectRatio} screen. Overall status: ${statusWord}. ${pillSummaries}. Ball-to-screen flight ${formatBlueprintDimension(optics.ballToScreenMm, unitSystem)}, effective ceiling ${formatBlueprintDimension(swing.effectiveCeilingMm, unitSystem)}.${obstacleNote}`;
+  const lmPlacement = evaluation.blueprint.topView.launchMonitorPlacement;
+  const lmNote =
+    lmPlacement.placementKind !== "generic" && lmPlacement.distanceLabel !== null
+      ? ` Launch monitor: ${lmPlacement.label} (${lmPlacement.distanceLabel}${lmPlacement.hittingZoneLabel ? `, ${lmPlacement.hittingZoneLabel}` : ""}).`
+      : "";
+
+  return `Dual-view 2D engineering blueprint for ${widthStr} wide by ${depthStr} deep by ${ceilingStr} high room, ${golferStr} ${formatHandednessLabel(room.handedness).toLowerCase()} golfer, ${optics.aspectRatio} screen. Overall status: ${statusWord}. ${pillSummaries}. Ball-to-screen flight ${formatBlueprintDimension(optics.ballToScreenMm, unitSystem)}, effective ceiling ${formatBlueprintDimension(swing.effectiveCeilingMm, unitSystem)}.${lmNote}${obstacleNote}`;
 }
 
 /**
@@ -231,6 +252,7 @@ export function resolveBuildDisplayRoomEvaluation(
         projector: resolvedProducts.projector,
         launchMonitor: resolvedProducts.launchMonitor,
         mat: resolvedProducts.mat,
+        customThrowRatio: report.selection.customThrowRatio ?? null,
         unitSystem,
       },
     );

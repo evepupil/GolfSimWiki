@@ -17,13 +17,17 @@ import {
 } from "lucide-react";
 import { STANDARD_PARAM_KEYS, type CatalogProduct, type CategoryId } from "@golfsim/catalog";
 import {
+  ROOM_DIMENSION_BOUNDS,
   accessorySolvesOverheadOpener,
   evaluateRoom,
   evaluateSimBuild,
   getNumberParam,
   getStringParam,
+  isAspectRatioId,
+  normalizeCustomThrowRatio,
   recommendRoomRescues,
   type RoomRescueSuggestion,
+  type RoomSpec,
   type SafetyStatus,
   type SimBuildSelection,
 } from "@golfsim/sim-core";
@@ -32,6 +36,8 @@ import { useUnitSystem } from "@/lib/unit-context";
 import { useSyncedShareState } from "@/lib/use-synced-share-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { type BuilderSlotDefinition, type BuilderSlotKey } from "@/components/gear/slot-metadata";
+import { SlotPickerDialog } from "@/components/gear/slot-picker-dialog";
 import {
   RoomBlueprintSvg,
   copyTextToClipboard,
@@ -40,6 +46,7 @@ import {
   formatHandednessLabel,
   formatUnitAwareSummaryPill,
 } from "@/components/blueprint";
+import { PreviewHardwarePanel } from "./preview-hardware-panel";
 import { RoomControlsPanel } from "./room-controls-panel";
 import { RoomRescuePanel } from "./room-rescue-panel";
 import { TierRecommendationsSection } from "./tier-recommendations-section";
@@ -76,10 +83,23 @@ export function CalculatorWorkbench() {
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
+  const [activePickerSlot, setActivePickerSlot] = useState<BuilderSlotDefinition | null>(null);
+  const [pickerOpen, setPickerOpen] = useState<boolean>(false);
+  const [pickerSession, setPickerSession] = useState<number>(0);
 
   // Resolve selected hardware and filter out enclosure/mat overrides whose specs no longer match the user's controls,
   // sharing the exact same filtered selection between screen blueprint rendering and PNG share card export.
-  const { evaluation, filteredSelection, selectedAccessory, openerSolvedByAccessory } = useMemo(() => {
+  const {
+    evaluation,
+    filteredSelection,
+    selectedMonitor,
+    selectedProjector,
+    selectedEnclosure,
+    selectedMat,
+    selectedAccessory,
+    openerSolvedByAccessory,
+    effectiveCustomThrowRatio,
+  } = useMemo(() => {
     const findItem = (category: CategoryId, slug: string | null | undefined): CatalogProduct | null => {
       if (!slug) {
         return null;
@@ -87,30 +107,38 @@ export function CalculatorWorkbench() {
       return bundle.products.find((p) => p.category === category && p.slug === slug) ?? null;
     };
 
-    const selectedMonitor = findItem("launch-monitor", selection.launchMonitorSlug);
-    const selectedProjector = findItem("projector", selection.projectorSlug);
-    const selectedEnclosure = findItem("enclosure", selection.enclosureSlug);
-    const selectedMat = findItem("mat", selection.matSlug);
+    const resolvedMonitor = findItem("launch-monitor", selection.launchMonitorSlug);
+    const resolvedProjector = findItem("projector", selection.projectorSlug);
+    const resolvedEnclosure = findItem("enclosure", selection.enclosureSlug);
+    const resolvedMat = findItem("mat", selection.matSlug);
     const resolvedAccessory = findItem("accessory", selection.accessorySlug);
     const solvesOpener = room.obstacles.hasOverheadGarageOpener && accessorySolvesOverheadOpener(resolvedAccessory);
 
-    const enclosureAspect = getStringParam(selectedEnclosure, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
+    const enclosureAspect = getStringParam(resolvedEnclosure, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
     const enclosureForEval =
-      selectedEnclosure !== null && (enclosureAspect === null || enclosureAspect === room.targetAspectRatio)
-        ? selectedEnclosure
+      resolvedEnclosure !== null && (enclosureAspect === null || enclosureAspect === room.targetAspectRatio)
+        ? resolvedEnclosure
         : null;
 
-    const matThickness = getNumberParam(selectedMat, STANDARD_PARAM_KEYS.mat.totalThicknessMm);
+    const matThickness = getNumberParam(resolvedMat, STANDARD_PARAM_KEYS.mat.totalThicknessMm);
     const matForEval =
-      selectedMat !== null && (matThickness === null || Math.round(matThickness) === room.matThicknessMm)
-        ? selectedMat
+      resolvedMat !== null && (matThickness === null || Math.round(matThickness) === room.matThicknessMm)
+        ? resolvedMat
         : null;
 
-    const { enclosureSlug, matSlug, ...restSelection } = selection;
+    const activeCustomThrow = resolvedProjector === null ? normalizeCustomThrowRatio(selection.customThrowRatio) : null;
+
+    const restSelection: Record<string, string | number | null | undefined> = { ...selection };
+    delete restSelection.enclosureSlug;
+    delete restSelection.matSlug;
+    delete restSelection.customThrowRatio;
     const nextFilteredSelection: SimBuildSelection = {
-      ...restSelection,
-      ...(enclosureForEval !== null && enclosureSlug !== undefined ? { enclosureSlug } : {}),
-      ...(matForEval !== null && matSlug !== undefined ? { matSlug } : {}),
+      ...(restSelection as SimBuildSelection),
+      ...(enclosureForEval !== null && selection.enclosureSlug !== undefined
+        ? { enclosureSlug: selection.enclosureSlug }
+        : {}),
+      ...(matForEval !== null && selection.matSlug !== undefined ? { matSlug: selection.matSlug } : {}),
+      ...(activeCustomThrow !== null ? { customThrowRatio: activeCustomThrow } : {}),
     };
 
     const roomForEval = solvesOpener
@@ -124,18 +152,24 @@ export function CalculatorWorkbench() {
       : room;
 
     const nextEvaluation = evaluateRoom(roomForEval, {
-      launchMonitor: selectedMonitor,
-      projector: selectedProjector,
+      launchMonitor: resolvedMonitor,
+      projector: resolvedProjector,
       enclosure: enclosureForEval,
       mat: matForEval,
+      customThrowRatio: activeCustomThrow,
       unitSystem,
     });
 
     return {
       evaluation: nextEvaluation,
       filteredSelection: nextFilteredSelection,
+      selectedMonitor: resolvedMonitor,
+      selectedProjector: resolvedProjector,
+      selectedEnclosure: enclosureForEval,
+      selectedMat: matForEval,
       selectedAccessory: resolvedAccessory,
       openerSolvedByAccessory: solvesOpener,
+      effectiveCustomThrowRatio: activeCustomThrow,
     };
   }, [bundle.products, room, selection, unitSystem]);
 
@@ -218,11 +252,141 @@ export function CalculatorWorkbench() {
 
   const handleClearAccessory = useCallback(() => {
     setSelection((prev) => {
-      const next: Record<string, string | null | undefined> = { ...prev };
+      const next: Record<string, string | number | null | undefined> = { ...prev };
       delete next.accessorySlug;
       return next as SimBuildSelection;
     });
   }, [setSelection]);
+
+  const handleRoomControlChange = useCallback(
+    (nextRoom: RoomSpec) => {
+      setRoom(nextRoom);
+      setSelection((prev) => {
+        let changed = false;
+        const nextSel: Record<string, string | number | null | undefined> = { ...prev };
+        if (nextRoom.targetAspectRatio !== room.targetAspectRatio && prev.enclosureSlug) {
+          const currentEnc = bundle.products.find((p) => p.category === "enclosure" && p.slug === prev.enclosureSlug);
+          const encAspect = getStringParam(currentEnc, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
+          if (encAspect !== null && encAspect !== nextRoom.targetAspectRatio) {
+            delete nextSel.enclosureSlug;
+            changed = true;
+          }
+        }
+        if (nextRoom.matThicknessMm !== room.matThicknessMm && prev.matSlug) {
+          const currentMat = bundle.products.find((p) => p.category === "mat" && p.slug === prev.matSlug);
+          const matThick = getNumberParam(currentMat, STANDARD_PARAM_KEYS.mat.totalThicknessMm);
+          if (matThick !== null && Math.round(matThick) !== nextRoom.matThicknessMm) {
+            delete nextSel.matSlug;
+            changed = true;
+          }
+        }
+        return changed ? (nextSel as SimBuildSelection) : prev;
+      });
+    },
+    [bundle.products, room.matThicknessMm, room.targetAspectRatio, setRoom, setSelection],
+  );
+
+  const handleOpenPreviewPicker = useCallback((slot: BuilderSlotDefinition) => {
+    setActivePickerSlot(slot);
+    setPickerSession((n) => n + 1);
+    setPickerOpen(true);
+  }, []);
+
+  const handleSelectPreviewProduct = useCallback(
+    (slot: BuilderSlotDefinition, slug: string) => {
+      const chosen = bundle.products.find((p) => p.category === slot.categoryId && p.slug === slug) ?? null;
+
+      if (slot.slotKey === "enclosureSlug" && chosen !== null) {
+        const aspect = getStringParam(chosen, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
+        if (aspect !== null && isAspectRatioId(aspect)) {
+          setRoom((prev) => ({ ...prev, targetAspectRatio: aspect }));
+        }
+      } else if (slot.slotKey === "matSlug" && chosen !== null) {
+        const thickness = getNumberParam(chosen, STANDARD_PARAM_KEYS.mat.totalThicknessMm);
+        if (thickness !== null) {
+          const clampedThickness = Math.min(
+            ROOM_DIMENSION_BOUNDS.matThicknessMm.maxMm,
+            Math.max(ROOM_DIMENSION_BOUNDS.matThicknessMm.minMm, Math.round(thickness)),
+          );
+          setRoom((prev) => ({ ...prev, matThicknessMm: clampedThickness }));
+        }
+      }
+
+      setSelection((prev) => {
+        if (slot.slotKey === "projectorSlug") {
+          const next: Record<string, string | number | null | undefined> = { ...prev };
+          delete next.customThrowRatio;
+          return {
+            ...(next as SimBuildSelection),
+            projectorSlug: slug,
+          };
+        }
+        return {
+          ...prev,
+          [slot.slotKey]: slug,
+        };
+      });
+    },
+    [bundle.products, setRoom, setSelection],
+  );
+
+  const handleClearPreviewSlot = useCallback(
+    (slotKey: BuilderSlotKey) => {
+      setSelection((prev) => {
+        const next: Record<string, string | number | null | undefined> = { ...prev };
+        delete next[slotKey];
+        return next as SimBuildSelection;
+      });
+    },
+    [setSelection],
+  );
+
+  const handleChangeCustomThrowRatio = useCallback(
+    (nextRatio: number | null) => {
+      setSelection((prev) => {
+        const next: Record<string, string | number | null | undefined> = { ...prev };
+        if (nextRatio === null) {
+          delete next.customThrowRatio;
+        } else {
+          next.customThrowRatio = nextRatio;
+        }
+        return next as SimBuildSelection;
+      });
+    },
+    [setSelection],
+  );
+
+  const handleClearAllPreview = useCallback(() => {
+    setSelection((prev) => {
+      const next: Record<string, string | number | null | undefined> = { ...prev };
+      delete next.launchMonitorSlug;
+      delete next.projectorSlug;
+      delete next.enclosureSlug;
+      delete next.matSlug;
+      delete next.customThrowRatio;
+      return next as SimBuildSelection;
+    });
+  }, [setSelection]);
+
+  const handlePreviewMonitorFromList = useCallback(
+    (slug: string | null) => {
+      setSelection((prev) => {
+        const next: Record<string, string | number | null | undefined> = { ...prev };
+        if (slug === null) {
+          delete next.launchMonitorSlug;
+        } else {
+          next.launchMonitorSlug = slug;
+        }
+        return next as SimBuildSelection;
+      });
+      if (slug !== null && typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          document.getElementById("blueprint-preview-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+    },
+    [setSelection],
+  );
 
   const handleToggleMobileSummaryBar = useCallback(() => {
     setMobileControlsOpen((prev) => {
@@ -362,10 +526,11 @@ export function CalculatorWorkbench() {
           </span>
         </button>
 
-        {/* Dual-View 2D Engineering Blueprint + Conclusion Pills + Room Rescues
+        {/* Dual-View 2D Engineering Blueprint + Preview Hardware + Conclusion Pills + Room Rescues
             Mobile (<1024px): Conclusion Pills & 1st Rescue appear ABOVE the blueprint right after the Room Summary Bar.
-            Desktop (>=1024px): Blueprint appears first, followed by Conclusion Pills & Rescues below it. */}
+            Desktop (>=1024px): Blueprint Header & Preview Hardware -> Blueprint -> Conclusion Pills & Rescues. */}
         <section
+          id="blueprint-preview-section"
           aria-label="2D Engineering Blueprint and Clearance Verdict"
           className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-border bg-card p-3.5 sm:p-5 lg:col-start-2 lg:row-start-1 lg:gap-4"
         >
@@ -424,6 +589,23 @@ export function CalculatorWorkbench() {
           </div>
 
           <div className="order-5 lg:order-2">
+            <PreviewHardwarePanel
+              room={room}
+              evaluation={evaluation}
+              selectedMonitor={selectedMonitor}
+              selectedProjector={selectedProjector}
+              selectedEnclosure={selectedEnclosure}
+              selectedMat={selectedMat}
+              customThrowRatio={effectiveCustomThrowRatio}
+              unitSystem={unitSystem}
+              onOpenPicker={handleOpenPreviewPicker}
+              onClearSlot={handleClearPreviewSlot}
+              onChangeCustomThrowRatio={handleChangeCustomThrowRatio}
+              onClearAll={handleClearAllPreview}
+            />
+          </div>
+
+          <div className="order-6 lg:order-3">
             <RoomBlueprintSvg evaluation={evaluation} unitSystem={unitSystem} />
           </div>
 
@@ -431,7 +613,7 @@ export function CalculatorWorkbench() {
           <p className="sr-only" aria-live="polite" aria-atomic="true">
             {announcedSummary}
           </p>
-          <div className="order-1 flex flex-wrap items-center gap-1.5 lg:order-3 lg:gap-2 lg:pt-1">
+          <div className="order-1 flex flex-wrap items-center gap-1.5 lg:order-4 lg:gap-2 lg:pt-1">
             {evaluation.summaryPills.map((pill) => (
               <Badge key={pill.id} variant={pill.status} className="px-2.5 py-0.5 text-xs tabular-nums lg:px-3 lg:py-1">
                 <SummaryStatusIcon status={pill.status} />
@@ -449,12 +631,12 @@ export function CalculatorWorkbench() {
             unitSystem={unitSystem}
             onApplyRescue={handleApplyRescue}
             onClearAccessory={handleClearAccessory}
-            className="order-2 lg:order-4 lg:pt-1"
+            className="order-2 lg:order-5 lg:pt-1"
           />
 
           {/* Any Remaining Uncovered Obstacle Warnings */}
           {uncoveredObstacles.length > 0 && (
-            <div className="order-3 flex flex-col gap-2.5 lg:order-5 lg:pt-1">
+            <div className="order-3 flex flex-col gap-2.5 lg:order-6 lg:pt-1">
               {uncoveredObstacles.map((conflict) => {
                 const isDanger = conflict.severity === "danger";
                 return (
@@ -486,7 +668,7 @@ export function CalculatorWorkbench() {
         <RoomControlsPanel
           room={room}
           unitSystem={unitSystem}
-          onChangeRoom={setRoom}
+          onChangeRoom={handleRoomControlChange}
           mobileOpen={mobileControlsOpen}
           onMobileOpenChange={setMobileControlsOpen}
           className="lg:col-start-1 lg:row-start-1 lg:row-span-3 lg:self-start"
@@ -504,9 +686,29 @@ export function CalculatorWorkbench() {
 
         {/* Compatible vs Eliminated Launch Monitors (deferred during slider drag) */}
         <div className="min-w-0 lg:col-start-2 lg:row-start-3">
-          <RoomMonitorFitList room={deferredRoom} selection={selection} bundle={bundle} unitSystem={unitSystem} />
+          <RoomMonitorFitList
+            room={deferredRoom}
+            selection={selection}
+            bundle={bundle}
+            unitSystem={unitSystem}
+            onPreviewMonitor={handlePreviewMonitorFromList}
+          />
         </div>
       </div>
+
+      {/* Shared Gear Picker Dialog for Preview Hardware Slots */}
+      <SlotPickerDialog
+        key={`${activePickerSlot?.slotKey ?? "none"}-${String(pickerSession)}`}
+        open={pickerOpen}
+        slot={activePickerSlot}
+        currentSlug={activePickerSlot !== null ? selection[activePickerSlot.slotKey] : undefined}
+        room={evaluation.room}
+        referenceEnclosure={selectedEnclosure}
+        bundle={bundle}
+        unitSystem={unitSystem}
+        onOpenChange={setPickerOpen}
+        onSelectProduct={handleSelectPreviewProduct}
+      />
     </div>
   );
 }

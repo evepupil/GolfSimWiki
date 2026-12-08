@@ -189,6 +189,21 @@ export interface OpticsCalculationOptions {
   readonly enclosure?: CatalogProduct | null;
   readonly projector?: CatalogProduct | null;
   readonly launchMonitor?: CatalogProduct | null;
+  readonly customThrowRatio?: number | null;
+  readonly unitSystem?: UnitSystem;
+}
+
+export interface OverheadProjectorCollision {
+  readonly status: SafetyStatus;
+  /** Signed horizontal depth gap between overhead launch monitor and ceiling projector (mm); negative means overlap. */
+  readonly gapMm: number;
+  /** Overhead launch monitor depth interval [startYMm, endYMm] from front wall. */
+  readonly monitorDepthRangeMm: readonly [number, number];
+  /** Ceiling projector depth interval [startYMm, endYMm] from front wall. */
+  readonly projectorDepthRangeMm: readonly [number, number];
+  /** True when a zoom projector has at least one non-overlapping throw distance in its zoom range. */
+  readonly zoomCanAvoid: boolean;
+  readonly detail: string;
 }
 
 export interface OpticsLayoutResult {
@@ -240,6 +255,10 @@ export interface OpticsLayoutResult {
   readonly wedgeHitsBareCeiling: boolean;
   /** True when a 55° lob wedge shot intersects an exposed ceiling-mounted projector housing ahead of the canopy. */
   readonly wedgeHitsProjector: boolean;
+  /** True when layout uses a user-supplied custom throw ratio (with no catalog projector selected). */
+  readonly isCustomThrowRatio: boolean;
+  /** Ceiling depth interference result when an overhead launch monitor and ceiling projector share centerline depth. */
+  readonly overheadMonitorCollision: OverheadProjectorCollision | null;
   readonly opticsStatus: SafetyStatus;
 }
 
@@ -319,10 +338,37 @@ export interface BlueprintObstacleShape {
   readonly label: string;
 }
 
+export type LaunchMonitorPlacementKind = "rear" | "side" | "overhead" | "generic";
+
 export interface BlueprintDeviceZone {
   readonly label: string;
   readonly rect: BlueprintRect;
   readonly status: SafetyStatus;
+}
+
+export interface BlueprintLaunchMonitorPlacement {
+  readonly placementKind: LaunchMonitorPlacementKind;
+  readonly label: string;
+  readonly rect: BlueprintRect;
+  readonly status: SafetyStatus;
+  /** Distance between the launch monitor unit (or overhead mount) and ball (mm); null for generic placeholder. */
+  readonly unitToBallMm: number | null;
+  /** True when unitToBallMm uses category defaults because manufacturer placement distance is not disclosed. */
+  readonly isDistanceEstimated: boolean;
+  /** Ceiling mounting height from floor for overhead units (mm); null for floor monitors. */
+  readonly mountHeightMm: number | null;
+  /** Formatted placement distance callout (e.g. "6' 6\" behind ball", "16\" beside ball", "3' 6\" ahead / 9' 0\" mount"). */
+  readonly distanceLabel: string | null;
+  /** Disclosed manufacturer hitting zone rectangle centered on ball (mm), when both width and length are published. */
+  readonly hittingZoneRect: BlueprintRect | null;
+  readonly hittingZoneWidthMm: number | null;
+  readonly hittingZoneLengthMm: number | null;
+  /** Formatted hitting zone dimensions (e.g. "28\" × 21\" Zone"). */
+  readonly hittingZoneLabel: string | null;
+  /** Measurement cue line connecting launch monitor placement to the ball point. */
+  readonly distanceAnchorLine: BlueprintLine | null;
+  /** Side-view footprint rectangle (ceiling-mounted overhead monitor or floor-standing rear radar). */
+  readonly sideRect: BlueprintRect | null;
 }
 
 export interface BlueprintAnnotation {
@@ -355,6 +401,7 @@ export interface BlueprintTopView {
   readonly hittingOffsetArrow: BlueprintOffsetIndicator | null;
   readonly swingEnvelope: BlueprintSwingEnvelopeTop;
   readonly launchMonitorZone: BlueprintDeviceZone;
+  readonly launchMonitorPlacement: BlueprintLaunchMonitorPlacement;
   readonly projectorMountZone: BlueprintDeviceZone;
   readonly projectorCone: BlueprintPolygon;
   readonly obstacleShapes: readonly BlueprintObstacleShape[];
@@ -385,6 +432,7 @@ export interface BlueprintSideView {
   readonly golferSilhouette: BlueprintGolferSilhouetteSide;
   readonly swingArc: BlueprintSwingArcSide;
   readonly wedgeTrajectory: BlueprintWedgeTrajectorySide;
+  readonly launchMonitorZone: BlueprintDeviceZone | null;
   readonly projectorMountZone: BlueprintDeviceZone;
   readonly projectorLensPoint: BlueprintPoint;
   readonly projectorCone: BlueprintPolygon;
@@ -409,6 +457,7 @@ export interface RoomEvaluationOptions {
   readonly projector?: CatalogProduct | null;
   readonly launchMonitor?: CatalogProduct | null;
   readonly mat?: CatalogProduct | null;
+  readonly customThrowRatio?: number | null;
   readonly unitSystem?: UnitSystem;
 }
 
@@ -464,6 +513,7 @@ export interface SimBuildSelection {
   readonly matSlug?: string | null;
   readonly softwareSlug?: string | null;
   readonly accessorySlug?: string | null;
+  readonly customThrowRatio?: number | null;
 }
 
 export const COMPATIBILITY_CHECK_IDS = [

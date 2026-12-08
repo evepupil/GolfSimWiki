@@ -41,7 +41,8 @@ function areSelectionsEqual(a: SimBuildSelection, b: SimBuildSelection): boolean
     (a.projectorSlug ?? null) === (b.projectorSlug ?? null) &&
     (a.matSlug ?? null) === (b.matSlug ?? null) &&
     (a.softwareSlug ?? null) === (b.softwareSlug ?? null) &&
-    (a.accessorySlug ?? null) === (b.accessorySlug ?? null)
+    (a.accessorySlug ?? null) === (b.accessorySlug ?? null) &&
+    (a.customThrowRatio ?? null) === (b.customThrowRatio ?? null)
   );
 }
 

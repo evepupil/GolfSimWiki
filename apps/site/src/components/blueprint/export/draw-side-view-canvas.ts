@@ -170,6 +170,9 @@ export function drawSideViewOnCanvas(
   ctx.restore();
 
   drawSideGolfer(ctx, scene.golfer, palette);
+  if (scene.launchMonitorZone !== null) {
+    drawSceneRect(ctx, scene.launchMonitorZone, palette, patterns);
+  }
   drawSceneRect(ctx, scene.projectorMountZone, palette, patterns);
   drawSideProjector(ctx, scene.projectorUnit, palette);
 

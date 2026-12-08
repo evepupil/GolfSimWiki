@@ -295,6 +295,73 @@ export function resolveUnitAwareAnnotationText(
             ? "neutral"
             : blueprint.topView.launchMonitorZone.status,
       };
+    case "launch-monitor-distance": {
+      const placement = blueprint.topView.launchMonitorPlacement;
+      const prefix = placement.isDistanceEstimated ? "~" : "";
+      let text = annotation.text;
+      if (placement.unitToBallMm !== null) {
+        if (placement.placementKind === "rear") {
+          text = `${prefix}${formatBlueprintDimension(placement.unitToBallMm, unitSystem)} behind ball`;
+        } else if (placement.placementKind === "side") {
+          text = `${prefix}${formatBlueprintSmallLength(placement.unitToBallMm, unitSystem, 0)} beside ball`;
+        } else if (placement.placementKind === "overhead" && placement.mountHeightMm !== null) {
+          text = `${prefix}${formatBlueprintDimension(placement.unitToBallMm, unitSystem)} ahead / ${formatBlueprintDimension(placement.mountHeightMm, unitSystem)} mount`;
+        }
+      }
+      return {
+        text,
+        status: placement.status === "safe" ? "safe" : placement.status,
+      };
+    }
+    case "hitting-zone": {
+      const placement = blueprint.topView.launchMonitorPlacement;
+      if (placement.hittingZoneWidthMm !== null && placement.hittingZoneLengthMm !== null) {
+        return {
+          text: `${formatBlueprintSmallLength(placement.hittingZoneWidthMm, unitSystem, 0)} × ${formatBlueprintSmallLength(placement.hittingZoneLengthMm, unitSystem, 0)} Zone`,
+          status: "safe",
+        };
+      }
+      return {
+        text: annotation.text,
+        status: "safe",
+      };
+    }
+    case "launch-monitor-side": {
+      const placement = blueprint.topView.launchMonitorPlacement;
+      const sideLm = blueprint.sideView.launchMonitorZone;
+      const status = sideLm?.status ?? "neutral";
+      if (
+        placement.placementKind === "overhead" &&
+        placement.unitToBallMm !== null &&
+        placement.mountHeightMm !== null
+      ) {
+        const prefix = placement.isDistanceEstimated ? "~" : "";
+        return {
+          text: `${placement.label} · ${prefix}${formatBlueprintDimension(placement.unitToBallMm, unitSystem)} ahead`,
+          status: status === "safe" ? "neutral" : status,
+        };
+      }
+      return {
+        text: placement.label,
+        status: status === "safe" ? "neutral" : status,
+      };
+    }
+    case "overhead-collision": {
+      const col = optics.overheadMonitorCollision;
+      if (col === null) {
+        return { text: annotation.text, status: annotation.status ?? "warn" };
+      }
+      if (col.status === "danger") {
+        return { text: "LM / Projector Clash", status: "danger" };
+      }
+      if (col.gapMm < 0) {
+        return { text: "Throw Overlaps LM", status: "warn" };
+      }
+      return {
+        text: `Tight LM / Proj (${formatBlueprintSmallLength(col.gapMm, unitSystem, 0)})`,
+        status: "warn",
+      };
+    }
     case "effective-ceiling":
       return {
         text: compact
@@ -302,11 +369,15 @@ export function resolveUnitAwareAnnotationText(
           : `Net Ceiling ${formatBlueprintDimension(swing.effectiveCeilingMm, unitSystem)} (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`,
         status: swing.ceilingStatus,
       };
-    case "throw-zone":
+    case "throw-zone": {
+      const minStr = formatBlueprintDimension(optics.throwMinMm, unitSystem);
+      const maxStr = formatBlueprintDimension(optics.throwMaxMm, unitSystem);
+      const rangeStr = minStr === maxStr ? minStr : `${minStr}–${maxStr}`;
       return {
-        text: `Throw ${formatBlueprintDimension(optics.throwMinMm, unitSystem)}–${formatBlueprintDimension(optics.throwMaxMm, unitSystem)}`,
+        text: `Throw ${rangeStr}`,
         status: !optics.throwFitsRoomDepth ? "danger" : "optics",
       };
+    }
     case "shadow-hazard":
       return {
         text: optics.shadowStatus === "danger" ? "Shadow Hazard" : "Use Horizontal Lens Shift",

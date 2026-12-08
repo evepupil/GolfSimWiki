@@ -49,7 +49,7 @@ export interface SceneRectItem {
   readonly fillTone: SemanticTone | "buffer" | "secondary" | "card" | "mat" | "matStrip";
   readonly fillOpacity?: number;
   readonly hatch?: "wall" | "buffer" | "danger" | "warn";
-  readonly strokeTone?: SemanticTone | "foreground" | "muted" | "none";
+  readonly strokeTone?: SemanticTone | "brand" | "foreground" | "muted" | "none";
   readonly strokeWidth?: number;
   readonly strokeDash?: readonly number[];
   readonly strokeOpacity?: number;
@@ -244,9 +244,11 @@ export interface BlueprintTopViewScene {
   readonly swingEnvelope: SceneEllipseItem;
   readonly hittingMatRect: SceneRectItem;
   readonly hittingStripRects: readonly SceneRectItem[];
+  readonly hittingZoneRect: SceneRectItem | null;
   readonly golfers: readonly SceneGolferTop[];
   readonly projectorMountZone: SceneRectItem;
   readonly projectorUnit: SceneProjectorTop;
+  readonly launchMonitorDistanceLine: SceneLineItem | null;
   readonly launchMonitorZone: SceneRectItem;
   readonly obstacles: readonly SceneRectItem[];
   readonly offsetArrow: SceneOffsetArrow | null;
@@ -273,6 +275,7 @@ export interface BlueprintSideViewScene {
   readonly obstacles: readonly SceneRectItem[];
   readonly wedgeTrajectory: SceneWedgeTrajectory | null;
   readonly golfer: SceneGolferSide;
+  readonly launchMonitorZone: SceneRectItem | null;
   readonly projectorMountZone: SceneRectItem;
   readonly projectorUnit: SceneProjectorSide;
   readonly ballMarker: SceneBallMarker;

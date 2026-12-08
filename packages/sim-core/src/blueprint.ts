@@ -32,6 +32,8 @@ export function evaluateRoom(rawRoom: RoomSpec, options?: RoomEvaluationOptions)
     enclosure: options?.enclosure ?? null,
     projector: options?.projector ?? null,
     launchMonitor: options?.launchMonitor ?? null,
+    customThrowRatio: options?.customThrowRatio ?? null,
+    unitSystem,
   });
   const blueprint = buildBlueprintGeometry(effectiveRoom, swing, obstacles, optics, options);
   const summaryPills = buildSummaryPills(effectiveRoom, swing, obstacles, optics, unitSystem);

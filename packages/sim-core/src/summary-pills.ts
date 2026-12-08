@@ -3,6 +3,7 @@ import {
   formatDimensionByUnit,
   formatNonZeroOffsetByUnit,
   formatSignedMarginByUnit,
+  formatSmallLengthByUnit,
   normalizeRoomSpec,
 } from "./param-helpers";
 import { MIN_OFFSET_VIABLE_WIDTH_MM } from "./swing";
@@ -15,8 +16,8 @@ import type {
 } from "./types";
 
 /**
- * Generates 3~4 concise English summary pills highlighting ceiling margin, hitting offset,
- * projector shadow clearance, and any critical garage obstacle.
+ * Generates 3~5 concise English summary pills highlighting ceiling margin, hitting offset,
+ * projector shadow clearance, overhead monitor/projector interference, and critical garage obstacles.
  */
 export function buildSummaryPills(
   rawRoom: RoomSpec,
@@ -117,7 +118,22 @@ export function buildSummaryPills(
     });
   }
 
-  // 4. Optional top obstacle pill when overhead opener or beam interferes
+  // 4. Overhead launch monitor vs ceiling projector mount collision pill
+  if (optics.overheadMonitorCollision !== null && optics.overheadMonitorCollision.status !== "safe") {
+    const col = optics.overheadMonitorCollision;
+    pills.push({
+      id: "overhead-collision",
+      status: col.status,
+      label:
+        col.status === "danger"
+          ? "Overhead LM & Projector Clash"
+          : col.gapMm < 0
+            ? "Projector Throw Overlaps Overhead LM"
+            : `Tight LM / Projector Gap (${formatSmallLengthByUnit(col.gapMm, 0, unitSystem)})`,
+    });
+  }
+
+  // 5. Optional top obstacle pill when overhead opener or beam interferes
   const primaryObstacle =
     obstacles.find((item) => item.kind === "overhead_garage_opener") ??
     obstacles.find((item) => item.kind === "low_beam_or_duct");

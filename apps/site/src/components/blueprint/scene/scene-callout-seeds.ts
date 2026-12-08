@@ -52,7 +52,13 @@ export function buildTopViewCalloutSeeds(
   const narrowRoom = vp.roomRect.width < 150;
 
   for (const ann of evaluation.blueprint.topView.annotations) {
-    if (compact && (ann.id === "launch-monitor" || ann.id === "rear-buffer")) {
+    if (
+      compact &&
+      (ann.id === "launch-monitor" ||
+        ann.id === "launch-monitor-distance" ||
+        ann.id === "hitting-zone" ||
+        ann.id === "rear-buffer")
+    ) {
       continue;
     }
     const { text, status } = resolveUnitAwareAnnotationText(ann, evaluation, unitSystem, compact);
@@ -94,7 +100,24 @@ export function buildTopViewCalloutSeeds(
           ? launchMonitorRectPx.y + launchMonitorRectPx.height / 2
           : Math.min(vp.roomRect.y + vp.roomRect.height - 20, launchMonitorRectPx.y + launchMonitorRectPx.height + 16),
       };
-      priority = 40;
+      priority = 28;
+    } else if (ann.id === "launch-monitor-distance") {
+      const placementKind = evaluation.blueprint.topView.launchMonitorPlacement.placementKind;
+      preferredCenter = {
+        x: narrowRoom
+          ? vp.roomRect.x - 62
+          : placementKind === "side"
+            ? launchMonitorRectPx.x + launchMonitorRectPx.width / 2
+            : anchor.x + (anchor.x < vp.roomRect.x + vp.roomRect.width * 0.5 ? 52 : -52),
+        y: placementKind === "side" ? Math.max(vp.roomRect.y + 22, launchMonitorRectPx.y - 16) : anchor.y,
+      };
+      priority = 32;
+    } else if (ann.id === "hitting-zone") {
+      preferredCenter = {
+        x: narrowRoom ? vp.roomRect.x + vp.roomRect.width + 56 : anchor.x,
+        y: Math.min(vp.roomRect.y + vp.roomRect.height - 22, anchor.y + 18),
+      };
+      priority = 44;
     } else if (ann.id.startsWith("obs-")) {
       preferredCenter = {
         x: narrowRoom ? vp.roomRect.x - 58 : anchor.x,
@@ -157,12 +180,28 @@ export function buildSideViewCalloutSeeds(
   const seeds: CalloutSeed[] = [];
 
   for (const ann of evaluation.blueprint.sideView.annotations) {
+    if (compact && ann.id === "launch-monitor-side") {
+      continue;
+    }
     const { text, status } = resolveUnitAwareAnnotationText(ann, evaluation, unitSystem, compact);
     const anchor: ViewportPoint = ann.id === "effective-ceiling" ? apexPx : { x: vp.toX(ann.xMm), y: vp.toY(ann.yMm) };
     let preferredCenter: ViewportPoint = anchor;
     let priority = 50;
 
-    if (ann.id === "effective-ceiling") {
+    if (ann.id === "overhead-collision") {
+      preferredCenter = {
+        x: anchor.x,
+        y: Math.max(13, vp.wallCollar.outerRect.y - 12),
+      };
+      priority = 8;
+    } else if (ann.id === "launch-monitor-side") {
+      const placementKind = evaluation.blueprint.topView.launchMonitorPlacement.placementKind;
+      preferredCenter = {
+        x: Math.min(vp.viewWidth - 76, Math.max(76, anchor.x)),
+        y: placementKind === "overhead" ? vp.roomRect.y + 34 : Math.max(vp.roomRect.y + 24, anchor.y - 24),
+      };
+      priority = 22;
+    } else if (ann.id === "effective-ceiling") {
       preferredCenter = {
         x: Math.min(vp.viewWidth - 74, Math.max(projBodyRect.x + projBodyRect.width + 42, apexPx.x + 12)),
         y: Math.max(14, apexPx.y + (apexPx.y < ceilingLineY ? 2 : 18)),

@@ -50,16 +50,25 @@ export function drawRightRigAndTcoCard(
     { categoryLabel: "Space Mods", product: resolvedProducts.accessory },
   ];
 
+  const customThrowLabel =
+    resolvedProducts.projector === null &&
+    report.selection.customThrowRatio !== undefined &&
+    report.selection.customThrowRatio !== null
+      ? `Custom Throw (${report.selection.customThrowRatio.toFixed(2)}:1)`
+      : null;
+
   let slotY = 194;
   for (const entry of slotEntries) {
+    const isCustomProjector =
+      entry.categoryLabel === "Projector" && entry.product === null && customThrowLabel !== null;
     drawRoundedRect(ctx, 1020, slotY, 524, 68, 12);
-    ctx.fillStyle = entry.product !== null ? palette.background : palette.card;
+    ctx.fillStyle = entry.product !== null || isCustomProjector ? palette.background : palette.card;
     ctx.fill();
     ctx.save();
-    if (entry.product === null) {
+    if (entry.product === null && !isCustomProjector) {
       ctx.setLineDash([5, 4]);
     }
-    ctx.strokeStyle = entry.product !== null ? palette.border : palette.input;
+    ctx.strokeStyle = entry.product !== null || isCustomProjector ? palette.border : palette.input;
     ctx.lineWidth = 1;
     ctx.stroke();
     ctx.restore();
@@ -79,6 +88,10 @@ export function drawRightRigAndTcoCard(
       ctx.font = `600 15px ${FONT_STACK}`;
       const nameStr = truncateCanvasText(ctx, formatProductDisplayName(entry.product), 460 - costW);
       ctx.fillText(nameStr, 1038, slotY + 47);
+    } else if (isCustomProjector && customThrowLabel !== null) {
+      ctx.fillStyle = palette.foreground;
+      ctx.font = `600 15px ${FONT_STACK}`;
+      ctx.fillText(truncateCanvasText(ctx, customThrowLabel, 460 - costW), 1038, slotY + 47);
     } else {
       ctx.fillStyle = palette.mutedForeground;
       ctx.font = `400 14px ${FONT_STACK}`;
