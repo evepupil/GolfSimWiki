@@ -89,5 +89,19 @@
     "productASlug": "gspro",
     "productBSlug": "e6-connect",
     "headline": "GSPro vs. E6 Connect: Course Library, PC GPU Requirements & 3-Year Licensing Cost"
+  },
+  {
+    "slug": "bushnell-launch-pro-i-vs-uneekor-eye-mini-lite",
+    "category": "launch-monitor",
+    "productASlug": "bushnell-launch-pro-i",
+    "productBSlug": "uneekor-eye-mini-lite",
+    "headline": "Bushnell Launch Pro i vs. Uneekor EYE MINI LITE: $1,999 Indoor Floor Cameras & GSPro Subscription Math"
+  },
+  {
+    "slug": "uneekor-gameday-vs-gspro",
+    "category": "software",
+    "productASlug": "uneekor-gameday",
+    "productBSlug": "gspro",
+    "headline": "Uneekor GAMEDAY vs. GSPro: 4K Course Subscription, Dual-Screen Rule & Hardware Lock-In"
   }
 ]

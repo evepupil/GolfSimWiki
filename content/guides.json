@@ -67,5 +67,16 @@
     "filterPreset": {
       "solves_obstacle": "overhead_garage_opener"
     }
+  },
+  {
+    "slug": "1080p-short-throw-golf-sim-projectors",
+    "title": "1080p Short-Throw Laser Projectors for Golf Simulators",
+    "description": "Bright 1080p laser projectors with 0.6:1 or shorter throw ratios for shadow-free impact screen setups under 10 feet.",
+    "category": "projector",
+    "filterPreset": {
+      "native_resolution": "1080p",
+      "throw_ratio_min": 0.6,
+      "light_source": "laser"
+    }
   }
 ]
