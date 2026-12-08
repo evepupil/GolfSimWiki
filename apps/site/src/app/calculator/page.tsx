@@ -80,8 +80,8 @@ export default function CalculatorPage() {
     <main>
       <JsonLd data={structuredData} />
 
-      <div className="mx-auto w-full max-w-[1280px] px-5 pt-6 sm:px-6 lg:pt-8">
-        <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-xs text-muted-foreground">
+      <div className="mx-auto w-full max-w-[1280px] px-5 pt-4 sm:px-6 lg:pt-8">
+        <nav aria-label="Breadcrumb" className="mb-1.5 flex items-center gap-1.5 text-xs text-muted-foreground lg:mb-3">
           <Link href="/" className="hover:text-foreground">
             Home
           </Link>
@@ -90,10 +90,10 @@ export default function CalculatorPage() {
         </nav>
 
         <header className="flex flex-col gap-1">
-          <h1 className="font-heading text-[24px] leading-[30px] font-bold text-foreground sm:text-[28px] sm:leading-[34px]">
+          <h1 className="font-heading text-[22px] leading-[28px] font-bold text-foreground sm:text-[26px] sm:leading-[32px] lg:text-[28px] lg:leading-[34px]">
             Golf Simulator Space &amp; Optics Planner
           </h1>
-          <p className="max-w-3xl text-sm leading-5 text-muted-foreground">
+          <p className="hidden max-w-3xl text-sm leading-5 text-muted-foreground lg:block">
             Enter your garage or basement dimensions to verify driver ceiling clearance, narrow-bay hitting offset,
             overhead obstacles, and shadow-free projector throw ranges.
           </p>

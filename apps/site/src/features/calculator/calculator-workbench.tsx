@@ -2,14 +2,28 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Check, CheckCircle2, Download, Share2, Wrench, X, XCircle } from "lucide-react";
+import {
+  AlertTriangle,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  Download,
+  Share2,
+  SlidersHorizontal,
+  X,
+  XCircle,
+} from "lucide-react";
 import { STANDARD_PARAM_KEYS, type CatalogProduct, type CategoryId } from "@golfsim/catalog";
 import {
-  encodeShareState,
+  accessorySolvesOverheadOpener,
   evaluateRoom,
   evaluateSimBuild,
   getNumberParam,
   getStringParam,
+  recommendRoomRescues,
+  type RoomRescueSuggestion,
   type SafetyStatus,
   type SimBuildSelection,
 } from "@golfsim/sim-core";
@@ -23,9 +37,11 @@ import {
   copyTextToClipboard,
   exportBlueprintShareCard,
   formatBlueprintDimension,
+  formatHandednessLabel,
   formatUnitAwareSummaryPill,
 } from "@/components/blueprint";
 import { RoomControlsPanel } from "./room-controls-panel";
+import { RoomRescuePanel } from "./room-rescue-panel";
 import { TierRecommendationsSection } from "./tier-recommendations-section";
 import { RoomMonitorFitList } from "./room-monitor-fit-list";
 
@@ -50,18 +66,20 @@ export function CalculatorWorkbench() {
     shareQuery: roomQuery,
     showRecoveryBanner,
     setRoom,
+    setSelection,
     dismissRecoveryBanner,
   } = useSyncedShareState();
 
   const deferredRoom = useDeferredValue(room);
 
+  const [mobileControlsOpen, setMobileControlsOpen] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
 
   // Resolve selected hardware and filter out enclosure/mat overrides whose specs no longer match the user's controls,
   // sharing the exact same filtered selection between screen blueprint rendering and PNG share card export.
-  const { evaluation, filteredSelection } = useMemo(() => {
+  const { evaluation, filteredSelection, selectedAccessory, openerSolvedByAccessory } = useMemo(() => {
     const findItem = (category: CategoryId, slug: string | null | undefined): CatalogProduct | null => {
       if (!slug) {
         return null;
@@ -73,6 +91,8 @@ export function CalculatorWorkbench() {
     const selectedProjector = findItem("projector", selection.projectorSlug);
     const selectedEnclosure = findItem("enclosure", selection.enclosureSlug);
     const selectedMat = findItem("mat", selection.matSlug);
+    const resolvedAccessory = findItem("accessory", selection.accessorySlug);
+    const solvesOpener = room.obstacles.hasOverheadGarageOpener && accessorySolvesOverheadOpener(resolvedAccessory);
 
     const enclosureAspect = getStringParam(selectedEnclosure, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
     const enclosureForEval =
@@ -93,7 +113,17 @@ export function CalculatorWorkbench() {
       ...(matForEval !== null && matSlug !== undefined ? { matSlug } : {}),
     };
 
-    const nextEvaluation = evaluateRoom(room, {
+    const roomForEval = solvesOpener
+      ? {
+          ...room,
+          obstacles: {
+            ...room.obstacles,
+            hasOverheadGarageOpener: false,
+          },
+        }
+      : room;
+
+    const nextEvaluation = evaluateRoom(roomForEval, {
       launchMonitor: selectedMonitor,
       projector: selectedProjector,
       enclosure: enclosureForEval,
@@ -104,8 +134,33 @@ export function CalculatorWorkbench() {
     return {
       evaluation: nextEvaluation,
       filteredSelection: nextFilteredSelection,
+      selectedAccessory: resolvedAccessory,
+      openerSolvedByAccessory: solvesOpener,
     };
   }, [bundle.products, room, selection, unitSystem]);
+
+  const rescues = useMemo(
+    () => recommendRoomRescues(room, bundle, { selection, unitSystem }),
+    [bundle, room, selection, unitSystem],
+  );
+
+  // Any remaining obstacle not already represented in the rescue panel stays visible as a compact strip
+  const uncoveredObstacles = useMemo(
+    () =>
+      evaluation.obstacles.filter((conflict) => {
+        if (conflict.kind === "overhead_garage_opener") {
+          return !rescues.some((r) => r.id === "jackshaft_opener");
+        }
+        if (conflict.kind === "low_beam_or_duct") {
+          return !rescues.some((r) => r.id === "low_beam_baffle");
+        }
+        if (conflict.kind === "side_clearance_squeeze") {
+          return !rescues.some((r) => r.id === "narrow_offset" || r.id === "reclaim_side_clearance");
+        }
+        return true;
+      }),
+    [evaluation.obstacles, rescues],
+  );
 
   // Debounce screen-reader live announcement of conclusion pills while sliders are dragged
   const liveSummaryText = useMemo(
@@ -126,21 +181,60 @@ export function CalculatorWorkbench() {
     return () => window.clearTimeout(timerId);
   }, [liveSummaryText]);
 
-  // Find a wall-mounted jackshaft opener in the catalog if present for quick jump
-  const jackshaftProduct = useMemo(
-    () =>
-      bundle.products.find(
-        (item) =>
-          item.category === "accessory" &&
-          (item.slug.includes("jackshaft") || item.modelName.toLowerCase().includes("jackshaft")),
-      ) ?? null,
-    [bundle.products],
+  const handleApplyRescue = useCallback(
+    (rescue: RoomRescueSuggestion) => {
+      const roomPatch = rescue.roomPatch;
+      if (roomPatch !== undefined) {
+        setRoom((prev) => ({
+          ...prev,
+          ...(roomPatch.widthMm !== undefined ? { widthMm: roomPatch.widthMm } : {}),
+          ...(roomPatch.depthMm !== undefined ? { depthMm: roomPatch.depthMm } : {}),
+          ...(roomPatch.ceilingMm !== undefined ? { ceilingMm: roomPatch.ceilingMm } : {}),
+          ...(roomPatch.matThicknessMm !== undefined ? { matThicknessMm: roomPatch.matThicknessMm } : {}),
+          ...(roomPatch.handedness !== undefined ? { handedness: roomPatch.handedness } : {}),
+          ...(roomPatch.targetAspectRatio !== undefined ? { targetAspectRatio: roomPatch.targetAspectRatio } : {}),
+          ...(roomPatch.obstacles !== undefined
+            ? {
+                obstacles: {
+                  ...prev.obstacles,
+                  ...roomPatch.obstacles,
+                },
+              }
+            : {}),
+        }));
+      }
+
+      const selPatch = rescue.selectionPatch;
+      if (selPatch !== undefined) {
+        setSelection((prev) => ({
+          ...prev,
+          ...(selPatch.matSlug !== undefined ? { matSlug: selPatch.matSlug } : {}),
+          ...(selPatch.accessorySlug !== undefined ? { accessorySlug: selPatch.accessorySlug } : {}),
+        }));
+      }
+    },
+    [setRoom, setSelection],
   );
 
-  const accessoryRouteSlug = useMemo(
-    () => bundle.categories.find((cat) => cat.id === "accessory")?.routeSlug ?? "accessories",
-    [bundle.categories],
-  );
+  const handleClearAccessory = useCallback(() => {
+    setSelection((prev) => {
+      const next: Record<string, string | null | undefined> = { ...prev };
+      delete next.accessorySlug;
+      return next as SimBuildSelection;
+    });
+  }, [setSelection]);
+
+  const handleToggleMobileSummaryBar = useCallback(() => {
+    setMobileControlsOpen((prev) => {
+      const next = !prev;
+      if (next && typeof window !== "undefined") {
+        window.requestAnimationFrame(() => {
+          document.getElementById("room-controls-panel")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        });
+      }
+      return next;
+    });
+  }, []);
 
   const handleCopyShareLink = useCallback(async () => {
     if (typeof window === "undefined") {
@@ -175,7 +269,7 @@ export function CalculatorWorkbench() {
   }, [bundle, filteredSelection, room, unitSystem]);
 
   return (
-    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-4 sm:px-6 lg:py-5">
+    <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-3 px-5 pt-2.5 pb-4 sm:px-6 lg:gap-6 lg:py-5">
       {/* Gentle Recovery Notice when partial/corrupted shared URL parameters were restored */}
       {showRecoveryBanner && (
         <div
@@ -199,8 +293,8 @@ export function CalculatorWorkbench() {
         </div>
       )}
 
-      {/* Top Action Toolbar Row */}
-      <div className="flex flex-wrap items-center justify-end gap-2">
+      {/* Top Action Toolbar Row (Desktop >=1024px; on <1024px compact actions sit in the Blueprint card header to save above-the-fold space) */}
+      <div className="hidden flex-wrap items-center justify-end gap-2 lg:flex">
         <Button variant="outline" size="sm" onClick={handleCopyShareLink}>
           {copiedLink ? (
             <>
@@ -240,147 +334,176 @@ export function CalculatorWorkbench() {
         </div>
       )}
 
-      {/* Main 2-Column Workbench: 360px Left Sticky Controls + Right Adaptive Blueprint & Recommendations */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[360px_minmax(0,1fr)]">
-        <RoomControlsPanel room={room} unitSystem={unitSystem} onChangeRoom={setRoom} />
-
-        <div className="flex min-w-0 flex-col gap-8">
-          {/* Upper Right: Dual-View 2D Engineering Blueprint + Summary Pills + Obstacle Warnings */}
-          <section
-            aria-label="2D Engineering Blueprint and Clearance Verdict"
-            className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex flex-wrap items-baseline gap-2">
-                <h2 className="text-base leading-6 font-semibold text-foreground">
-                  Dual-View 2D Room &amp; Light-Cone Blueprint
-                </h2>
-                <span className="text-xs text-muted-foreground tabular-nums">
-                  ({formatBlueprintDimension(evaluation.optics.screenViewableWidthMm, unitSystem)} ×{" "}
-                  {formatBlueprintDimension(evaluation.optics.screenViewableHeightMm, unitSystem)} viewable{" "}
-                  {evaluation.optics.aspectRatio})
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <Button
-                  variant={copiedLink ? "outline" : "brand"}
-                  size="xs"
-                  onClick={handleCopyShareLink}
-                  aria-label="Copy shareable room and blueprint URL"
-                >
-                  {copiedLink ? (
-                    <>
-                      <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
-                      Link Copied!
-                    </>
-                  ) : (
-                    <>
-                      <Share2 className="size-3.5" aria-hidden="true" />
-                      Copy Shareable URL
-                    </>
-                  )}
-                </Button>
-
-                <Button
-                  variant="outline"
-                  size="xs"
-                  loading={isExportingPng}
-                  onClick={handleExportBlueprintPng}
-                  aria-label="Download 1600x1000 PNG blueprint share card"
-                  className="min-w-[104px] justify-center tabular-nums"
-                >
-                  {!isExportingPng && <Download className="size-3.5" aria-hidden="true" />}
-                  <span>Export PNG</span>
-                </Button>
-              </div>
-            </div>
-
-            <RoomBlueprintSvg evaluation={evaluation} unitSystem={unitSystem} />
-
-            {/* Conclusion Summary Pills Row + Debounced Screen-Reader Live Region */}
-            <p className="sr-only" aria-live="polite" aria-atomic="true">
-              {announcedSummary}
-            </p>
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {evaluation.summaryPills.map((pill) => (
-                <Badge key={pill.id} variant={pill.status} className="px-3 py-1 text-xs tabular-nums">
-                  <SummaryStatusIcon status={pill.status} />
-                  {formatUnitAwareSummaryPill(pill, evaluation, unitSystem)}
-                </Badge>
-              ))}
-            </div>
-
-            {/* Obstacle Conflict Alert Strips with Direct Jackshaft Opener Action */}
-            {evaluation.obstacles.length > 0 && (
-              <div className="flex flex-col gap-2.5 pt-1">
-                {evaluation.obstacles.map((conflict) => {
-                  const isDanger = conflict.severity === "danger";
-                  const isOpener = conflict.kind === "overhead_garage_opener";
-
-                  return (
-                    <div
-                      key={conflict.kind}
-                      className={
-                        isDanger
-                          ? "flex flex-col justify-between gap-3 rounded-xl border border-status-danger-stroke/55 bg-status-danger-bg p-3.5 text-status-danger-fg sm:flex-row sm:items-center"
-                          : "flex flex-col justify-between gap-3 rounded-xl border border-dashed border-status-warn-stroke/65 bg-status-warn-bg p-3.5 text-status-warn-fg sm:flex-row sm:items-center"
-                      }
-                    >
-                      <div className="flex items-start gap-2.5">
-                        {isDanger ? (
-                          <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        ) : (
-                          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
-                        )}
-                        <div className="flex flex-col gap-0.5">
-                          <span className="text-xs leading-4 font-semibold">{conflict.title}</span>
-                          <p className="text-xs leading-4 opacity-90">{conflict.detail}</p>
-                        </div>
-                      </div>
-
-                      {isOpener && (
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          {jackshaftProduct !== null ? (
-                            <Button variant="outline" size="xs" asChild className="bg-card text-foreground">
-                              <Link
-                                href={`/builder/?${encodeShareState({
-                                  room,
-                                  selection: {
-                                    ...selection,
-                                    accessorySlug: jackshaftProduct.slug,
-                                  },
-                                })}`}
-                              >
-                                <Wrench className="size-3" aria-hidden="true" />
-                                Add Jackshaft Opener
-                              </Link>
-                            </Button>
-                          ) : null}
-                          <Button variant="outline" size="xs" asChild className="bg-card text-foreground">
-                            <Link href={`/${accessoryRouteSlug}/`}>
-                              <Wrench className="size-3" aria-hidden="true" />
-                              View Side-Mount Openers
-                            </Link>
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
+      {/* Main Workbench:
+          - Desktop (>=1024px): 360px Sticky Left Controls + Right Adaptive Blueprint -> Pills & Rescues -> 3-Tier Builds -> Monitor Fit
+          - Mobile/Tablet (<1024px): Room Summary Bar -> Conclusion Pills & 1st Rescue -> Dual-View Blueprint -> Collapsible Controls -> Tiers -> Monitors */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-x-6 lg:gap-y-8">
+        {/* Mobile Room Summary Bar (<1024px) */}
+        <button
+          type="button"
+          aria-expanded={mobileControlsOpen}
+          aria-controls="room-controls-panel"
+          onClick={handleToggleMobileSummaryBar}
+          className="flex w-full items-center justify-between gap-3 rounded-2xl border border-border bg-card px-4 py-2.5 text-left transition-colors hover:border-foreground/40 lg:hidden"
+        >
+          <span className="truncate text-xs leading-4 font-semibold text-foreground tabular-nums">
+            {formatBlueprintDimension(room.widthMm, unitSystem)} × {formatBlueprintDimension(room.depthMm, unitSystem)}{" "}
+            × {formatBlueprintDimension(room.ceilingMm, unitSystem)} ·{" "}
+            {formatBlueprintDimension(room.golferHeightMm, unitSystem)} · {formatHandednessLabel(room.handedness)}
+          </span>
+          <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand">
+            <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+            {mobileControlsOpen ? "Hide" : "Edit"}
+            {mobileControlsOpen ? (
+              <ChevronUp className="size-3.5" aria-hidden="true" />
+            ) : (
+              <ChevronDown className="size-3.5" aria-hidden="true" />
             )}
-          </section>
+          </span>
+        </button>
 
-          {/* Lower Right Part A: 3-Tier Room-Matched Full Builds (deferred during slider drag) */}
+        {/* Dual-View 2D Engineering Blueprint + Conclusion Pills + Room Rescues
+            Mobile (<1024px): Conclusion Pills & 1st Rescue appear ABOVE the blueprint right after the Room Summary Bar.
+            Desktop (>=1024px): Blueprint appears first, followed by Conclusion Pills & Rescues below it. */}
+        <section
+          aria-label="2D Engineering Blueprint and Clearance Verdict"
+          className="flex min-w-0 flex-col gap-3.5 rounded-2xl border border-border bg-card p-3.5 sm:p-5 lg:col-start-2 lg:row-start-1 lg:gap-4"
+        >
+          <div className="order-4 flex flex-wrap items-center justify-between gap-2 lg:order-1">
+            <div className="flex flex-wrap items-baseline gap-2">
+              <h2 className="text-base leading-6 font-semibold text-foreground">
+                Dual-View 2D Room &amp; Light-Cone Blueprint
+              </h2>
+              <span className="text-xs text-muted-foreground tabular-nums">
+                ({formatBlueprintDimension(evaluation.optics.screenViewableWidthMm, unitSystem)} ×{" "}
+                {formatBlueprintDimension(evaluation.optics.screenViewableHeightMm, unitSystem)} viewable{" "}
+                {evaluation.optics.aspectRatio})
+              </span>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <Button
+                variant={copiedLink ? "outline" : "brand"}
+                size="xs"
+                onClick={handleCopyShareLink}
+                aria-label="Copy shareable room and blueprint URL"
+              >
+                {copiedLink ? (
+                  <>
+                    <Check className="size-3.5 text-status-safe-fg" aria-hidden="true" />
+                    Link Copied!
+                  </>
+                ) : (
+                  <>
+                    <Share2 className="size-3.5" aria-hidden="true" />
+                    <span className="lg:hidden">Share</span>
+                    <span className="hidden lg:inline">Copy Shareable URL</span>
+                  </>
+                )}
+              </Button>
+
+              <Button
+                variant="outline"
+                size="xs"
+                loading={isExportingPng}
+                onClick={handleExportBlueprintPng}
+                aria-label="Download 1600x1000 PNG blueprint share card"
+                className="justify-center tabular-nums lg:min-w-[104px]"
+              >
+                {!isExportingPng && <Download className="size-3.5" aria-hidden="true" />}
+                <span>Export PNG</span>
+              </Button>
+
+              <Button variant="outline" size="xs" asChild className="lg:hidden">
+                <Link href={`/builder/?${roomQuery}`}>
+                  Sim Builder
+                  <ArrowRight className="size-3" aria-hidden="true" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          <div className="order-5 lg:order-2">
+            <RoomBlueprintSvg evaluation={evaluation} unitSystem={unitSystem} />
+          </div>
+
+          {/* Conclusion Summary Pills Row + Debounced Screen-Reader Live Region */}
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {announcedSummary}
+          </p>
+          <div className="order-1 flex flex-wrap items-center gap-1.5 lg:order-3 lg:gap-2 lg:pt-1">
+            {evaluation.summaryPills.map((pill) => (
+              <Badge key={pill.id} variant={pill.status} className="px-2.5 py-0.5 text-xs tabular-nums lg:px-3 lg:py-1">
+                <SummaryStatusIcon status={pill.status} />
+                {formatUnitAwareSummaryPill(pill, evaluation, unitSystem)}
+              </Badge>
+            ))}
+          </div>
+
+          {/* 1-Click Room Rescue Suggestions & Applied Accessory Banner */}
+          <RoomRescuePanel
+            rescues={rescues}
+            appliedAccessory={selectedAccessory}
+            openerSolvedByAccessory={openerSolvedByAccessory}
+            bundle={bundle}
+            unitSystem={unitSystem}
+            onApplyRescue={handleApplyRescue}
+            onClearAccessory={handleClearAccessory}
+            className="order-2 lg:order-4 lg:pt-1"
+          />
+
+          {/* Any Remaining Uncovered Obstacle Warnings */}
+          {uncoveredObstacles.length > 0 && (
+            <div className="order-3 flex flex-col gap-2.5 lg:order-5 lg:pt-1">
+              {uncoveredObstacles.map((conflict) => {
+                const isDanger = conflict.severity === "danger";
+                return (
+                  <div
+                    key={conflict.kind}
+                    className={
+                      isDanger
+                        ? "flex items-start gap-2.5 rounded-xl border border-status-danger-stroke/55 bg-status-danger-bg p-3.5 text-status-danger-fg"
+                        : "flex items-start gap-2.5 rounded-xl border border-dashed border-status-warn-stroke/65 bg-status-warn-bg p-3.5 text-status-warn-fg"
+                    }
+                  >
+                    {isDanger ? (
+                      <XCircle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    ) : (
+                      <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                    )}
+                    <div className="flex flex-col gap-0.5">
+                      <span className="text-xs leading-4 font-semibold">{conflict.title}</span>
+                      <p className="text-xs leading-4 opacity-90">{conflict.detail}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        {/* Controls Panel: Sticky Left Column on Desktop, Collapsible (Default Closed) Below Blueprint on Mobile */}
+        <RoomControlsPanel
+          room={room}
+          unitSystem={unitSystem}
+          onChangeRoom={setRoom}
+          mobileOpen={mobileControlsOpen}
+          onMobileOpenChange={setMobileControlsOpen}
+          className="lg:col-start-1 lg:row-start-1 lg:row-span-3 lg:self-start"
+        />
+
+        {/* 3-Tier Room-Matched Full Builds (deferred during slider drag) */}
+        <div className="min-w-0 lg:col-start-2 lg:row-start-2">
           <TierRecommendationsSection
             room={deferredRoom}
             selection={selection}
             bundle={bundle}
             unitSystem={unitSystem}
           />
+        </div>
 
-          {/* Lower Right Part B: Compatible vs Eliminated Launch Monitors (deferred during slider drag) */}
+        {/* Compatible vs Eliminated Launch Monitors (deferred during slider drag) */}
+        <div className="min-w-0 lg:col-start-2 lg:row-start-3">
           <RoomMonitorFitList room={deferredRoom} selection={selection} bundle={bundle} unitSystem={unitSystem} />
         </div>
       </div>

@@ -2,17 +2,17 @@
 
 import { memo, useMemo } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Info, XCircle } from "lucide-react";
 import { formatUsd, type CatalogBundle, type CatalogProduct, type CategoryId, type UnitSystem } from "@golfsim/catalog";
 import {
   encodeShareState,
   formatProductDisplayName,
   recommendThreeTierBuilds,
+  type RecommendedTierBuild,
   type RoomSpec,
-  type SafetyStatus,
   type SimBuildSelection,
 } from "@golfsim/sim-core";
-import { Badge } from "@/components/ui/badge";
+import { Badge, type BadgeProps } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 export interface TierRecommendationsSectionProps {
@@ -22,14 +22,55 @@ export interface TierRecommendationsSectionProps {
   readonly unitSystem?: UnitSystem | undefined;
 }
 
-function StatusIcon({ status }: { readonly status: SafetyStatus }) {
-  switch (status) {
+interface TierStatusPresentation {
+  readonly badgeVariant: NonNullable<BadgeProps["variant"]>;
+  readonly badgeLabel: string;
+  readonly iconKind: "safe" | "warn" | "danger" | "info";
+}
+
+function getTierStatusPresentation(tierBuild: RecommendedTierBuild): TierStatusPresentation {
+  if (tierBuild.productConflicts.length > 0) {
+    return {
+      badgeVariant: "danger",
+      badgeLabel: "Conflict",
+      iconKind: "danger",
+    };
+  }
+
+  const { swing } = tierBuild.report.roomEvaluation;
+  if (!swing.canSwingDriver) {
+    return {
+      badgeVariant: "secondary",
+      badgeLabel: "Irons-only room",
+      iconKind: "info",
+    };
+  }
+
+  if (tierBuild.roomLimitedReasons.length > 0) {
+    return {
+      badgeVariant: "warn",
+      badgeLabel: swing.lateralStatus === "warn" ? "Fits w/ Offset" : "Room Note",
+      iconKind: "warn",
+    };
+  }
+
+  return {
+    badgeVariant: "safe",
+    badgeLabel: "Fits Cleanly",
+    iconKind: "safe",
+  };
+}
+
+function TierBadgeIcon({ kind }: { readonly kind: TierStatusPresentation["iconKind"] }) {
+  switch (kind) {
     case "safe":
-      return <CheckCircle2 className="size-3.5 text-status-safe-fg" aria-hidden="true" />;
+      return <CheckCircle2 className="size-3 text-status-safe-fg" aria-hidden="true" />;
     case "warn":
-      return <AlertTriangle className="size-3.5 text-status-warn-fg" aria-hidden="true" />;
+      return <AlertTriangle className="size-3 text-status-warn-fg" aria-hidden="true" />;
     case "danger":
-      return <XCircle className="size-3.5 text-status-danger-fg" aria-hidden="true" />;
+      return <XCircle className="size-3 text-status-danger-fg" aria-hidden="true" />;
+    case "info":
+      return <Info className="size-3 text-muted-foreground" aria-hidden="true" />;
   }
 }
 
@@ -73,7 +114,7 @@ export const TierRecommendationsSection = memo(function TierRecommendationsSecti
 
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
         {tiers.map((tierBuild) => {
-          const { resolvedProducts, tco, overallStatus } = tierBuild.report;
+          const { resolvedProducts, tco } = tierBuild.report;
           const items: readonly { readonly slotLabel: string; readonly product: CatalogProduct | null }[] = [
             { slotLabel: "Monitor", product: resolvedProducts.launchMonitor },
             { slotLabel: "Enclosure", product: resolvedProducts.enclosure },
@@ -91,23 +132,48 @@ export const TierRecommendationsSection = memo(function TierRecommendationsSecti
           })}`;
 
           if (!tierBuild.available) {
+            const hasProductConflict = tierBuild.productConflicts.length > 0;
+            const unavailableMessage =
+              tierBuild.unavailableReason ??
+              tierBuild.productConflicts[0] ??
+              tierBuild.roomLimitedReasons[0] ??
+              "No compatible launch monitor in this tier fits the current room dimensions.";
+
             return (
               <div
                 key={tierBuild.tier}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-dashed border-status-warn-stroke/60 bg-card p-5"
+                className={
+                  hasProductConflict
+                    ? "flex flex-col justify-between gap-4 rounded-2xl border border-status-danger-stroke/55 bg-card p-5"
+                    : "flex flex-col justify-between gap-4 rounded-2xl border border-dashed border-border bg-card p-5"
+                }
               >
                 <div className="flex flex-col gap-3">
-                  <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-start justify-between gap-2">
                     <h3 className="text-base leading-6 font-semibold text-foreground">{tierBuild.label}</h3>
-                    <Badge variant="warn">
-                      <AlertTriangle className="size-3" aria-hidden="true" />
-                      Eliminated
+                    <Badge variant={hasProductConflict ? "danger" : "secondary"}>
+                      {hasProductConflict ? (
+                        <>
+                          <XCircle className="size-3" aria-hidden="true" />
+                          Conflict
+                        </>
+                      ) : (
+                        <>
+                          <Info className="size-3" aria-hidden="true" />
+                          Unavailable
+                        </>
+                      )}
                     </Badge>
                   </div>
 
-                  <div className="rounded-xl border border-status-warn-stroke/40 bg-status-warn-bg p-3 text-xs leading-5 text-status-warn-fg">
-                    {tierBuild.unavailableReason ??
-                      "No compatible launch monitor in this tier fits the current room dimensions."}
+                  <div
+                    className={
+                      hasProductConflict
+                        ? "rounded-xl border border-status-danger-stroke/40 bg-status-danger-bg p-3 text-xs leading-5 text-status-danger-fg"
+                        : "rounded-xl border border-border bg-muted/50 p-3 text-xs leading-5 text-muted-foreground"
+                    }
+                  >
+                    {unavailableMessage}
                   </div>
                 </div>
 
@@ -123,6 +189,8 @@ export const TierRecommendationsSection = memo(function TierRecommendationsSecti
             );
           }
 
+          const statusMeta = getTierStatusPresentation(tierBuild);
+
           return (
             <div
               key={tierBuild.tier}
@@ -131,13 +199,25 @@ export const TierRecommendationsSection = memo(function TierRecommendationsSecti
               <div className="flex flex-col gap-3.5">
                 <div className="flex items-start justify-between gap-2">
                   <h3 className="text-base leading-6 font-semibold text-foreground">{tierBuild.label}</h3>
-                  <Badge variant={overallStatus}>
-                    <StatusIcon status={overallStatus} />
-                    {overallStatus === "safe" ? "Fits Cleanly" : overallStatus === "warn" ? "Fits w/ Offset" : "Check"}
+                  <Badge variant={statusMeta.badgeVariant}>
+                    <TierBadgeIcon kind={statusMeta.iconKind} />
+                    {statusMeta.badgeLabel}
                   </Badge>
                 </div>
 
                 <p className="text-xs leading-4 text-muted-foreground">{tierBuild.note}</p>
+
+                {tierBuild.productConflicts.length > 0 ? (
+                  <p className="rounded-lg border border-status-danger-stroke/45 bg-status-danger-bg px-2.5 py-2 text-xs leading-4 text-status-danger-fg">
+                    {tierBuild.productConflicts[0]}
+                  </p>
+                ) : (
+                  tierBuild.roomLimitedReasons.length > 0 && (
+                    <p className="rounded-lg border border-border bg-muted/50 px-2.5 py-2 text-xs leading-4 text-muted-foreground">
+                      {tierBuild.roomLimitedReasons[0]}
+                    </p>
+                  )
+                )}
 
                 {/* 5-6 Included Hardware & Software Items */}
                 <ul className="flex flex-col divide-y divide-border rounded-xl border border-border bg-background/50 px-3">

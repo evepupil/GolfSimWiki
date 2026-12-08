@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -25,6 +25,7 @@ import {
 } from "@golfsim/catalog";
 import {
   DEFAULT_OVERHEAD_OPENER_DROP_MM,
+  ROOM_DIMENSION_BOUNDS,
   encodeShareState,
   formatProductDisplayName,
   type BuildCompatibilityReport,
@@ -39,8 +40,11 @@ import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
 import { formatBlueprintDimension, formatHandednessLabel } from "@/components/blueprint/blueprint-helpers";
 import { DimensionField } from "@/features/calculator/dimension-field";
+import { handleRovingGroupKeyDown } from "@/features/calculator/keyboard-group-nav";
 import { cn } from "@/lib/utils";
 import { BUILDER_SLOTS } from "./slot-metadata";
+
+const HANDEDNESS_OPTIONS: readonly Handedness[] = ["right", "left", "both"];
 
 export interface BuilderSummarySidebarProps {
   readonly room: RoomSpec;
@@ -87,6 +91,7 @@ export function BuilderSummarySidebar({
   const [quickRoomOpen, setQuickRoomOpen] = useState<boolean>(false);
   const [expandedChecks, setExpandedChecks] = useState<Record<string, boolean>>({});
   const [ledgerOpen, setLedgerOpen] = useState<boolean>(false);
+  const handednessRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const { effectiveRoom, checks, tco, resolvedProducts } = report;
 
@@ -214,8 +219,9 @@ export function BuilderSummarySidebar({
               id="builder-room-w"
               label="Width"
               valueMm={room.widthMm}
-              minMm={1829}
-              maxMm={8534}
+              minMm={ROOM_DIMENSION_BOUNDS.widthMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.widthMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.widthMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(widthMm) => onChangeRoom({ ...room, widthMm })}
             />
@@ -223,8 +229,9 @@ export function BuilderSummarySidebar({
               id="builder-room-d"
               label="Depth"
               valueMm={room.depthMm}
-              minMm={2438}
-              maxMm={9144}
+              minMm={ROOM_DIMENSION_BOUNDS.depthMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.depthMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.depthMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(depthMm) => onChangeRoom({ ...room, depthMm })}
             />
@@ -232,8 +239,9 @@ export function BuilderSummarySidebar({
               id="builder-room-h"
               label="Ceiling"
               valueMm={room.ceilingMm}
-              minMm={2134}
-              maxMm={4572}
+              minMm={ROOM_DIMENSION_BOUNDS.ceilingMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.ceilingMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.ceilingMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(ceilingMm) =>
                 onChangeRoom({
@@ -252,22 +260,40 @@ export function BuilderSummarySidebar({
 
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-medium text-foreground">Handedness</span>
-              <div className="inline-flex rounded-full border border-input bg-secondary p-0.5">
-                {(["right", "left", "both"] as readonly Handedness[]).map((hand) => (
-                  <button
-                    key={hand}
-                    type="button"
-                    onClick={() => onChangeRoom({ ...room, handedness: hand })}
-                    className={cn(
-                      "rounded-full px-2.5 py-0.5 text-xs font-medium capitalize",
-                      room.handedness === hand
-                        ? "bg-card font-semibold text-foreground shadow-2xs"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {hand}
-                  </button>
-                ))}
+              <div
+                role="radiogroup"
+                aria-label="Golfer Handedness"
+                className="inline-flex rounded-full border border-input bg-secondary p-0.5"
+              >
+                {HANDEDNESS_OPTIONS.map((hand, index) => {
+                  const selected = room.handedness === hand;
+                  return (
+                    <button
+                      key={hand}
+                      ref={(el) => {
+                        handednessRefs.current[index] = el;
+                      }}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      tabIndex={selected ? 0 : -1}
+                      onClick={() => onChangeRoom({ ...room, handedness: hand })}
+                      onKeyDown={(event) =>
+                        handleRovingGroupKeyDown(event, HANDEDNESS_OPTIONS, index, handednessRefs.current, (nextHand) =>
+                          onChangeRoom({ ...room, handedness: nextHand }),
+                        )
+                      }
+                      className={cn(
+                        "rounded-full px-2.5 py-0.5 text-xs font-medium capitalize",
+                        selected
+                          ? "bg-card font-semibold text-foreground shadow-2xs"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {hand}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

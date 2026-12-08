@@ -2,7 +2,7 @@
 
 import { memo, useMemo } from "react";
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CheckCircle2, Crosshair, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, CheckCircle2, Crosshair, Info, XCircle } from "lucide-react";
 import {
   STANDARD_PARAM_KEYS,
   formatUsd,
@@ -31,6 +31,7 @@ import {
 } from "@golfsim/sim-core";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatBlueprintDimension } from "@/components/blueprint/blueprint-helpers";
 
 export interface RoomMonitorFitListProps {
@@ -300,6 +301,7 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
             const tech = formatTechToken(getStringParam(product, STANDARD_PARAM_KEYS.launchMonitor.trackingTech));
 
             const tco = tcoByMonitorSlug.get(product.slug);
+            const nonEstimateReasons = fit.reasons.filter((reason) => reason !== fit.depthEstimateNote);
 
             const firstImage = product.images[0];
             const detailHref = `/${lmRouteSlug}/${product.slug}/`;
@@ -372,8 +374,26 @@ export const RoomMonitorFitList = memo(function RoomMonitorFitList({
                       )}
                     </div>
 
-                    {fit.reasons[0] !== undefined && (
-                      <p className="text-xs leading-4 text-status-warn-fg">{fit.reasons[0]}</p>
+                    {nonEstimateReasons[0] !== undefined && (
+                      <p className="text-xs leading-4 text-status-warn-fg">{nonEstimateReasons[0]}</p>
+                    )}
+
+                    {fit.isDepthEstimated && (
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            type="button"
+                            className="inline-flex w-fit items-center gap-1 rounded-sm text-left text-xs leading-4 text-muted-foreground hover:text-foreground"
+                          >
+                            <Info className="size-3 shrink-0" aria-hidden="true" />
+                            <span>Estimated via general guidelines</span>
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                          {fit.depthEstimateNote ??
+                            "Estimated from general space guidelines (manufacturer minimum depth not published)."}
+                        </TooltipContent>
+                      </Tooltip>
                     )}
                   </div>
                 </div>
