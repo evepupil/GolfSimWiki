@@ -22,6 +22,7 @@ import {
 import {
   formatDimensionByUnit,
   formatNonZeroOffsetByUnit,
+  formatSignedMarginByUnit,
   formatSmallLengthByUnit,
   getBooleanParam,
   getNumberParam,
@@ -71,9 +72,6 @@ const LOW_BEAM_MIN_SCREEN_OFFSET_MM = 600;
 const LOW_BEAM_BALL_LEAD_MM = 200;
 const LOW_BEAM_MIN_DROP_MM = 50;
 
-const ANNOTATION_MIN_CEILING_OFFSET_MM = 120;
-const ANNOTATION_OFFSET_LABEL_Y_OFFSET_MM = 240;
-const ANNOTATION_THROW_LABEL_Y_OFFSET_MM = 140;
 const ANNOTATION_SHADOW_FLOOR_OFFSET_MM = 500;
 
 const MIN_GOLFER_RENDER_HEIGHT_MM = 600;
@@ -347,6 +345,8 @@ export function buildBlueprintGeometry(
     }
   }
 
+  const launchMonitorZone = resolveLaunchMonitorZoneTop(room, swing, optics, launchMonitor);
+
   const topAnnotations: BlueprintAnnotation[] = [
     {
       id: "rear-buffer",
@@ -367,9 +367,25 @@ export function buildBlueprintGeometry(
     topAnnotations.push({
       id: "hitting-offset",
       xMm: Math.round((hittingOffsetArrow.fromXMm + hittingOffsetArrow.toXMm) / 2),
-      yMm: optics.ballYMm + ANNOTATION_OFFSET_LABEL_Y_OFFSET_MM,
+      yMm: hittingOffsetArrow.yMm,
       text: hittingOffsetArrow.label,
       status: swing.lateralStatus,
+    });
+  }
+  topAnnotations.push({
+    id: "launch-monitor",
+    xMm: Math.round(launchMonitorZone.rect.xMm + launchMonitorZone.rect.widthMm / 2),
+    yMm: Math.round(launchMonitorZone.rect.yMm + launchMonitorZone.rect.heightMm / 2),
+    text: launchMonitorZone.label,
+    status: launchMonitorZone.status,
+  });
+  for (const obs of topObstacles) {
+    topAnnotations.push({
+      id: `obs-${obs.kind}`,
+      xMm: Math.round(obs.rect.xMm + obs.rect.widthMm / 2),
+      yMm: Math.round(obs.rect.yMm + obs.rect.heightMm / 2),
+      text: obs.label,
+      status: obs.severity,
     });
   }
 
@@ -517,19 +533,28 @@ export function buildBlueprintGeometry(
   const sideAnnotations: BlueprintAnnotation[] = [
     {
       id: "effective-ceiling",
-      xMm: optics.ballYMm,
-      yMm: Math.max(ANNOTATION_MIN_CEILING_OFFSET_MM, driverPeakYMm),
-      text: `Effective Ceiling ${formatDimensionByUnit(swing.effectiveCeilingMm, unitSystem)}`,
+      xMm: Math.round(apexXMm),
+      yMm: driverPeakYMm,
+      text: `Net Ceiling ${formatDimensionByUnit(swing.effectiveCeilingMm, unitSystem)} (${formatSignedMarginByUnit(swing.driverMarginMm, 1, unitSystem)})`,
       status: swing.ceilingStatus,
     },
     {
       id: "throw-zone",
-      xMm: projLensSideXMm,
-      yMm: projLensSideYMm + ANNOTATION_THROW_LABEL_Y_OFFSET_MM,
-      text: `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}-${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`,
-      status: optics.opticsStatus,
+      xMm: Math.round((optics.screenPlaneYMm + projLensSideXMm) / 2),
+      yMm: Math.round((screenTopSideYMm + floorYMm) * 0.42),
+      text: `Throw ${formatDimensionByUnit(optics.throwMinMm, unitSystem)}–${formatDimensionByUnit(optics.throwMaxMm, unitSystem)}`,
+      status: optics.throwFitsRoomDepth ? "safe" : "danger",
     },
   ];
+  if (optics.wedgeHitsProjector) {
+    sideAnnotations.push({
+      id: "wedge-projector-risk",
+      xMm: Math.round((optics.ballYMm + projLensSideXMm) / 2),
+      yMm: Math.round(room.ceilingMm * 0.34),
+      text: `${String(WEDGE_LAUNCH_ANGLE_DEG)}° Wedge Projector Risk`,
+      status: "warn",
+    });
+  }
   if (shadowZone !== null) {
     sideAnnotations.push({
       id: "shadow-hazard",
@@ -537,6 +562,15 @@ export function buildBlueprintGeometry(
       yMm: Math.max(screenTopSideYMm, floorYMm - ANNOTATION_SHADOW_FLOOR_OFFSET_MM),
       text: optics.shadowStatus === "danger" ? "Shadow Hazard" : "Use Horizontal Lens Shift",
       status: optics.shadowStatus,
+    });
+  }
+  for (const obs of sideObstacles) {
+    sideAnnotations.push({
+      id: `obs-${obs.kind}`,
+      xMm: Math.round(obs.rect.xMm + obs.rect.widthMm / 2),
+      yMm: Math.round(obs.rect.yMm + obs.rect.heightMm / 2),
+      text: obs.label,
+      status: obs.severity,
     });
   }
 
@@ -612,7 +646,7 @@ export function buildBlueprintGeometry(
         radiusYMm: swingRadiusYMm,
         status: swing.lateralStatus,
       },
-      launchMonitorZone: resolveLaunchMonitorZoneTop(room, swing, optics, launchMonitor),
+      launchMonitorZone,
       projectorMountZone: {
         label: "Projector Mount Zone",
         rect: {

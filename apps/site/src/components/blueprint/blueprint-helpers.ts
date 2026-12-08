@@ -8,21 +8,12 @@ import {
   type BuildCompatibilityReport,
   type Handedness,
   type RoomEvaluationResult,
-  type SafetyStatus,
 } from "@golfsim/sim-core";
 
 export interface GridLineTick {
   readonly positionMm: number;
   readonly isMajor: boolean;
   readonly label: string | null;
-}
-
-export interface BlueprintCallout {
-  readonly id: string;
-  readonly xRatio: number;
-  readonly yRatio: number;
-  readonly text: string;
-  readonly status: SafetyStatus | "optics" | "neutral";
 }
 
 const MM_PER_FOOT = 304.8;
@@ -196,90 +187,6 @@ export function buildBlueprintAriaLabel(evaluation: RoomEvaluationResult, unitSy
   const obstacleNote = obstacles.length > 0 ? ` Obstacles: ${obstacles.map((obs) => obs.title).join(", ")}.` : "";
 
   return `Dual-view 2D engineering blueprint for ${widthStr} wide by ${depthStr} deep by ${ceilingStr} high room, ${golferStr} ${formatHandednessLabel(room.handedness).toLowerCase()} golfer, ${optics.aspectRatio} screen. Overall status: ${statusWord}. ${pillSummaries}. Ball-to-screen flight ${formatBlueprintDimension(optics.ballToScreenMm, unitSystem)}, effective ceiling ${formatBlueprintDimension(swing.effectiveCeilingMm, unitSystem)}.${obstacleNote}`;
-}
-
-function estimateCalloutHalfWidthRatio(callout: BlueprintCallout, compact: boolean): number {
-  const hasGlyphPrefix = callout.status === "safe" || callout.status === "warn" || callout.status === "danger";
-  const charCount = callout.text.length + (hasGlyphPrefix ? 2 : 0);
-  const charWidthRatio = compact ? 0.022 : 0.0165;
-  const pillPaddingRatio = compact ? 0.055 : 0.045;
-  const fullRatio = charCount * charWidthRatio + pillPaddingRatio;
-  return Math.min(0.46, Math.max(0.12, fullRatio / 2));
-}
-
-/**
- * Adjusts normalized (0..1) callout coordinates using estimated pill half-width so labels
- * never clip horizontally against overflow-hidden edges, and runs a two-pass vertical solver
- * (top-down push + bottom-up pushback) so stacked labels never pile up at the bottom boundary.
- */
-export function resolveNonOverlappingCallouts(
-  rawCallouts: readonly BlueprintCallout[],
-  minVerticalGapRatio = 0.11,
-  compact = false,
-): readonly BlueprintCallout[] {
-  const minY = 0.08;
-  const maxY = 0.91;
-
-  interface WorkingCallout {
-    readonly item: BlueprintCallout;
-    readonly halfW: number;
-    readonly xRatio: number;
-    yRatio: number;
-  }
-
-  const working: WorkingCallout[] = rawCallouts
-    .map((item) => {
-      const halfW = estimateCalloutHalfWidthRatio(item, compact);
-      const minX = Math.min(0.5, halfW + 0.02);
-      const maxX = Math.max(0.5, 1 - halfW - 0.02);
-      return {
-        item,
-        halfW,
-        xRatio: Math.min(maxX, Math.max(minX, item.xRatio)),
-        yRatio: Math.min(maxY, Math.max(minY, item.yRatio)),
-      };
-    })
-    .sort((a, b) => a.yRatio - b.yRatio);
-
-  const horizontallyOverlaps = (a: WorkingCallout, b: WorkingCallout): boolean =>
-    Math.abs(a.xRatio - b.xRatio) < a.halfW + b.halfW + 0.02;
-
-  // Pass 1: Top-down push
-  for (let i = 0; i < working.length; i += 1) {
-    const current = working[i];
-    if (!current) {
-      continue;
-    }
-    let nextY = current.yRatio;
-    for (let j = 0; j < i; j += 1) {
-      const prev = working[j];
-      if (prev && horizontallyOverlaps(current, prev) && nextY < prev.yRatio + minVerticalGapRatio) {
-        nextY = Math.min(maxY, prev.yRatio + minVerticalGapRatio);
-      }
-    }
-    current.yRatio = nextY;
-  }
-
-  // Pass 2: Bottom-up pushback when items hit maxY so pills never stack at the bottom edge
-  for (let i = working.length - 1; i >= 0; i -= 1) {
-    const lower = working[i];
-    if (!lower) {
-      continue;
-    }
-    lower.yRatio = Math.min(maxY, Math.max(minY, lower.yRatio));
-    for (let j = i - 1; j >= 0; j -= 1) {
-      const upper = working[j];
-      if (upper && horizontallyOverlaps(lower, upper) && upper.yRatio > lower.yRatio - minVerticalGapRatio) {
-        upper.yRatio = Math.max(minY, lower.yRatio - minVerticalGapRatio);
-      }
-    }
-  }
-
-  return working.map((entry) => ({
-    ...entry.item,
-    xRatio: entry.xRatio,
-    yRatio: entry.yRatio,
-  }));
 }
 
 /**

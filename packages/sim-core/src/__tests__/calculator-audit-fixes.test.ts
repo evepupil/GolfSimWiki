@@ -554,4 +554,24 @@ describe("2026-12-08 calculator audit kernel fixes", () => {
     expect(fracTco.years2To3SubscriptionsUsd).toBe(319.98);
     expect(fracTco.threeYearTotalUsd).toBe(2229.91);
   });
+
+  it("1208-43: emits complete topView and sideView canonical annotations consumed by blueprint scenes", () => {
+    const singleEval = evaluateRoom(ROOM_PRESETS["single-garage"]);
+    const topIds = singleEval.blueprint.topView.annotations.map((a) => a.id);
+    expect(topIds).toContain("rear-buffer");
+    expect(topIds).toContain("ball-to-screen");
+    expect(topIds).toContain("hitting-offset");
+    expect(topIds).toContain("launch-monitor");
+    expect(topIds).toContain("obs-overhead_garage_opener");
+
+    const sideIds = singleEval.blueprint.sideView.annotations.map((a) => a.id);
+    expect(sideIds).toContain("effective-ceiling");
+    expect(sideIds).toContain("throw-zone");
+    expect(sideIds).toContain("obs-overhead_garage_opener");
+
+    const lowCeilingEval = evaluateRoom({ ...ROOM_PRESETS["single-garage"], ceilingMm: 2134 });
+    const ceilingAnnotation = lowCeilingEval.blueprint.sideView.annotations.find((a) => a.id === "effective-ceiling");
+    expect(ceilingAnnotation?.yMm).toBe(lowCeilingEval.blueprint.sideView.swingArc.peakYMm);
+    expect((ceilingAnnotation?.yMm ?? 0) < 0).toBe(true);
+  });
 });
