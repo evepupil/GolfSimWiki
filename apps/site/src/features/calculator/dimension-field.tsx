@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
 import type { UnitSystem } from "@golfsim/catalog";
+import { mmToInches } from "@golfsim/sim-core";
 import { Input } from "@/components/ui/input";
 import { Slider } from "@/components/ui/slider";
-import { formatBlueprintDimension, formatBlueprintSmallLength } from "@/components/blueprint/blueprint-helpers";
+import { formatBlueprintDimension } from "@/components/blueprint/blueprint-helpers";
 import { cn } from "@/lib/utils";
 
 const MM_PER_INCH = 25.4;
@@ -49,6 +50,35 @@ function formatInchesDisplay(mm: number): string {
   return String(mmToFeetAndInches(mm).inches);
 }
 
+function formatRangeHint(minMm: number, maxMm: number, scale: "major" | "small", unitSystem: UnitSystem): string {
+  if (scale === "major") {
+    return `${formatBlueprintDimension(minMm, unitSystem)} – ${formatBlueprintDimension(maxMm, unitSystem)}`;
+  }
+  if (unitSystem === "imperial") {
+    return `${mmToInches(minMm, 1).toFixed(1)}" – ${mmToInches(maxMm, 1).toFixed(1)}"`;
+  }
+  return `${(minMm / 10).toFixed(1)} cm – ${(maxMm / 10).toFixed(1)} cm`;
+}
+
+function getHalfStepToleranceMm(scale: "major" | "small", unitSystem: UnitSystem): number {
+  if (scale === "major") {
+    return unitSystem === "imperial" ? MM_PER_INCH * 0.5 : 5;
+  }
+  return unitSystem === "imperial" ? MM_PER_INCH * 0.05 : 0.5;
+}
+
+function snapCandidateWithinBounds(
+  rawMm: number,
+  minMm: number,
+  maxMm: number,
+  halfStepToleranceMm: number,
+): number | null {
+  if (rawMm < minMm - halfStepToleranceMm || rawMm > maxMm + halfStepToleranceMm) {
+    return null;
+  }
+  return Math.min(maxMm, Math.max(minMm, Math.round(rawMm)));
+}
+
 function parseLooseNumber(raw: string): number | null {
   const trimmed = raw.trim();
   if (trimmed === "" || trimmed === "-" || trimmed === "+" || trimmed === "." || trimmed === "-.") {
@@ -61,8 +91,8 @@ function parseLooseNumber(raw: string): number | null {
 }
 
 /**
- * Unit-aware dimension slider + exact numeric input with focused draft editing
- * and physical bounds validation (preserving out-of-range drafts with red border until blur/Enter).
+ * Unit-aware dimension slider + exact numeric input with focused draft editing,
+ * half-step boundary snapping, untouched-blur preservation, and shared ft/in drafts.
  */
 export function DimensionField({
   id,
@@ -78,6 +108,10 @@ export function DimensionField({
   onChangeMm,
   className,
 }: DimensionFieldProps) {
+  const safeMinMm = Math.min(minMm, maxMm);
+  const safeMaxMm = Math.max(minMm, maxMm);
+  const halfStepToleranceMm = getHalfStepToleranceMm(scale, unitSystem);
+
   const [focusedField, setFocusedField] = useState<"primary" | "inches" | null>(null);
   const [draftPrimary, setDraftPrimary] = useState<string>(() => formatPrimaryDisplay(valueMm, scale, unitSystem));
   const [draftInches, setDraftInches] = useState<string>(() => formatInchesDisplay(valueMm));
@@ -85,7 +119,12 @@ export function DimensionField({
   const [lastEmittedMm, setLastEmittedMm] = useState<number>(valueMm);
   const [draftUnit, setDraftUnit] = useState<UnitSystem>(unitSystem);
 
-  // Sync draft immediately if unitSystem toggled or an external preset/slider changed valueMm
+  // Track edits in current focus session so untouched Tab navigation never mutates valueMm,
+  // and keep same-tick ft<->in blur->focus transitions synchronized.
+  const isDirtyRef = useRef<boolean>(false);
+  const pendingCommitPartsRef = useRef<{ readonly primary: string; readonly inches: string } | null>(null);
+
+  // Sync draft immediately when unitSystem changes or an external preset/slider updates valueMm
   if (unitSystem !== draftUnit || valueMm !== lastEmittedMm) {
     setDraftUnit(unitSystem);
     setLastEmittedMm(valueMm);
@@ -97,18 +136,17 @@ export function DimensionField({
     setRangeError(null);
   }
 
-  const rangeHint =
-    scale === "major"
-      ? `${formatBlueprintDimension(minMm, unitSystem)} – ${formatBlueprintDimension(maxMm, unitSystem)}`
-      : `${formatBlueprintSmallLength(minMm, unitSystem, 1)} – ${formatBlueprintSmallLength(maxMm, unitSystem, 1)}`;
+  const rangeHint = formatRangeHint(safeMinMm, safeMaxMm, scale, unitSystem);
 
   const derivedPrimary = formatPrimaryDisplay(valueMm, scale, unitSystem);
   const derivedInches = formatInchesDisplay(valueMm);
 
-  const displayedPrimary = focusedField === "primary" ? draftPrimary : derivedPrimary;
-  const displayedInches = focusedField === "inches" ? draftInches : derivedInches;
+  const isImperialDualFocused = scale === "major" && unitSystem === "imperial" && focusedField !== null;
+  const displayedPrimary = focusedField === "primary" || isImperialDualFocused ? draftPrimary : derivedPrimary;
+  const displayedInches = isImperialDualFocused ? draftInches : derivedInches;
 
   const evaluateSingleDraft = (raw: string, unitMultiplierMm: number) => {
+    isDirtyRef.current = true;
     setDraftPrimary(raw);
     const parsed = parseLooseNumber(raw);
     if (parsed === null) {
@@ -120,31 +158,44 @@ export function DimensionField({
       setRangeError(`Valid range: ${rangeHint}`);
       return;
     }
-    const candidateMm = Math.round(parsed * unitMultiplierMm);
-    if (candidateMm < minMm || candidateMm > maxMm) {
+    const snappedMm = snapCandidateWithinBounds(parsed * unitMultiplierMm, safeMinMm, safeMaxMm, halfStepToleranceMm);
+    if (snappedMm === null) {
       setRangeError(`Valid range: ${rangeHint}`);
       return;
     }
     setRangeError(null);
-    setLastEmittedMm(candidateMm);
-    onChangeMm(candidateMm);
+    setLastEmittedMm(snappedMm);
+    onChangeMm(snappedMm);
   };
 
   const commitSingleDraftOnFinish = (unitMultiplierMm: number, keepFocus: boolean) => {
-    const parsed = parseLooseNumber(draftPrimary);
-    if (parsed === null || Number.isNaN(parsed)) {
-      setDraftPrimary(formatPrimaryDisplay(valueMm, scale, unitSystem));
+    if (!isDirtyRef.current) {
+      setDraftPrimary(derivedPrimary);
       setRangeError(null);
       if (!keepFocus) {
         setFocusedField(null);
       }
       return;
     }
-    const candidateMm = Math.round(parsed * unitMultiplierMm);
-    const clampedMm = Math.min(maxMm, Math.max(minMm, candidateMm));
-    setLastEmittedMm(clampedMm);
-    onChangeMm(clampedMm);
-    setDraftPrimary(formatPrimaryDisplay(clampedMm, scale, unitSystem));
+
+    const parsed = parseLooseNumber(draftPrimary);
+    if (parsed === null || Number.isNaN(parsed)) {
+      setDraftPrimary(derivedPrimary);
+      isDirtyRef.current = false;
+      setRangeError(null);
+      if (!keepFocus) {
+        setFocusedField(null);
+      }
+      return;
+    }
+
+    const rawMm = parsed * unitMultiplierMm;
+    const snappedMm = snapCandidateWithinBounds(rawMm, safeMinMm, safeMaxMm, halfStepToleranceMm);
+    const committedMm = snappedMm ?? Math.min(safeMaxMm, Math.max(safeMinMm, Math.round(rawMm)));
+    setLastEmittedMm(committedMm);
+    onChangeMm(committedMm);
+    setDraftPrimary(formatPrimaryDisplay(committedMm, scale, unitSystem));
+    isDirtyRef.current = false;
     setRangeError(null);
     if (!keepFocus) {
       setFocusedField(null);
@@ -162,31 +213,29 @@ export function DimensionField({
       setRangeError(`Valid range: ${rangeHint}`);
       return;
     }
+    if (!Number.isInteger(parsedFt)) {
+      setRangeError("Enter whole feet (use inches box for 0–11 in)");
+      return;
+    }
     if (parsedIn < 0 || parsedIn >= 12) {
       setRangeError(`Inches must be 0–11 (Valid range: ${rangeHint})`);
       return;
     }
-    const candidateMm = Math.round((parsedFt * 12 + parsedIn) * MM_PER_INCH);
-    if (candidateMm < minMm || candidateMm > maxMm) {
+    const rawMm = (parsedFt * 12 + parsedIn) * MM_PER_INCH;
+    const snappedMm = snapCandidateWithinBounds(rawMm, safeMinMm, safeMaxMm, halfStepToleranceMm);
+    if (snappedMm === null) {
       setRangeError(`Valid range: ${rangeHint}`);
       return;
     }
     setRangeError(null);
-    setLastEmittedMm(candidateMm);
-    onChangeMm(candidateMm);
+    setLastEmittedMm(snappedMm);
+    onChangeMm(snappedMm);
   };
 
   const commitImperialFeetInchesOnFinish = (keepFocus: boolean) => {
-    const fallback = mmToFeetAndInches(valueMm);
-    const parsedFt = parseLooseNumber(draftPrimary);
-    const parsedIn = parseLooseNumber(draftInches);
-
-    if (
-      (focusedField === "primary" && (parsedFt === null || Number.isNaN(parsedFt))) ||
-      (focusedField === "inches" && (parsedIn === null || Number.isNaN(parsedIn)))
-    ) {
-      setDraftPrimary(String(fallback.feet));
-      setDraftInches(String(fallback.inches));
+    if (!isDirtyRef.current) {
+      setDraftPrimary(derivedPrimary);
+      setDraftInches(derivedInches);
       setRangeError(null);
       if (!keepFocus) {
         setFocusedField(null);
@@ -194,21 +243,65 @@ export function DimensionField({
       return;
     }
 
-    const safeFt = parsedFt !== null && !Number.isNaN(parsedFt) ? parsedFt : fallback.feet;
-    const rawIn = parsedIn !== null && !Number.isNaN(parsedIn) ? parsedIn : fallback.inches;
-    const clampedIn = Math.min(11, Math.max(0, rawIn));
-    const candidateMm = Math.round((safeFt * 12 + clampedIn) * MM_PER_INCH);
-    const clampedMm = Math.min(maxMm, Math.max(minMm, candidateMm));
-    const finalParts = mmToFeetAndInches(clampedMm);
+    const fallback = mmToFeetAndInches(valueMm);
+    const parsedFt = parseLooseNumber(draftPrimary);
+    const parsedIn = parseLooseNumber(draftInches);
 
-    setLastEmittedMm(clampedMm);
-    onChangeMm(clampedMm);
-    setDraftPrimary(String(finalParts.feet));
-    setDraftInches(String(finalParts.inches));
+    const feetInvalid = parsedFt === null || Number.isNaN(parsedFt) || !Number.isInteger(parsedFt);
+    const inchesInvalid = parsedIn === null || Number.isNaN(parsedIn);
+
+    if ((focusedField === "primary" && feetInvalid) || (focusedField === "inches" && inchesInvalid) || feetInvalid) {
+      const primaryStr = String(fallback.feet);
+      const inchesStr = String(fallback.inches);
+      pendingCommitPartsRef.current = { primary: primaryStr, inches: inchesStr };
+      setDraftPrimary(primaryStr);
+      setDraftInches(inchesStr);
+      isDirtyRef.current = false;
+      setRangeError(null);
+      if (!keepFocus) {
+        setFocusedField(null);
+      }
+      return;
+    }
+
+    const safeFt = parsedFt;
+    const rawIn = !inchesInvalid ? parsedIn : fallback.inches;
+    const clampedIn = Math.min(11, Math.max(0, rawIn));
+    const rawMm = (safeFt * 12 + clampedIn) * MM_PER_INCH;
+    const snappedMm = snapCandidateWithinBounds(rawMm, safeMinMm, safeMaxMm, halfStepToleranceMm);
+    const committedMm = snappedMm ?? Math.min(safeMaxMm, Math.max(safeMinMm, Math.round(rawMm)));
+    const finalParts = mmToFeetAndInches(committedMm);
+    const primaryStr = String(finalParts.feet);
+    const inchesStr = String(finalParts.inches);
+
+    pendingCommitPartsRef.current = { primary: primaryStr, inches: inchesStr };
+    setLastEmittedMm(committedMm);
+    onChangeMm(committedMm);
+    setDraftPrimary(primaryStr);
+    setDraftInches(inchesStr);
+    isDirtyRef.current = false;
     setRangeError(null);
     if (!keepFocus) {
       setFocusedField(null);
     }
+  };
+
+  const handleImperialFocus = (field: "primary" | "inches") => {
+    const pending = pendingCommitPartsRef.current;
+    pendingCommitPartsRef.current = null;
+    isDirtyRef.current = false;
+    setFocusedField(field);
+    setDraftPrimary(pending ? pending.primary : derivedPrimary);
+    setDraftInches(pending ? pending.inches : derivedInches);
+    setRangeError(null);
+  };
+
+  const handleSingleFocus = () => {
+    pendingCommitPartsRef.current = null;
+    isDirtyRef.current = false;
+    setFocusedField("primary");
+    setDraftPrimary(derivedPrimary);
+    setRangeError(null);
   };
 
   const handleEnterKey = (e: KeyboardEvent<HTMLInputElement>, commitFn: (keepFocus: boolean) => void) => {
@@ -237,15 +330,12 @@ export function DimensionField({
                 aria-label={`${label} feet`}
                 aria-invalid={rangeError !== null || undefined}
                 value={displayedPrimary}
-                onFocus={() => {
-                  setFocusedField("primary");
-                  setDraftPrimary(derivedPrimary);
-                  setDraftInches(derivedInches);
-                }}
+                onFocus={() => handleImperialFocus("primary")}
                 onChange={(e) => {
                   const raw = e.target.value;
+                  isDirtyRef.current = true;
                   setDraftPrimary(raw);
-                  evaluateImperialFeetInches(raw, derivedInches);
+                  evaluateImperialFeetInches(raw, draftInches);
                 }}
                 onBlur={() => commitImperialFeetInchesOnFinish(false)}
                 onKeyDown={(e) => handleEnterKey(e, commitImperialFeetInchesOnFinish)}
@@ -262,15 +352,12 @@ export function DimensionField({
                 aria-label={`${label} inches`}
                 aria-invalid={rangeError !== null || undefined}
                 value={displayedInches}
-                onFocus={() => {
-                  setFocusedField("inches");
-                  setDraftPrimary(derivedPrimary);
-                  setDraftInches(derivedInches);
-                }}
+                onFocus={() => handleImperialFocus("inches")}
                 onChange={(e) => {
                   const raw = e.target.value;
+                  isDirtyRef.current = true;
                   setDraftInches(raw);
-                  evaluateImperialFeetInches(derivedPrimary, raw);
+                  evaluateImperialFeetInches(draftPrimary, raw);
                 }}
                 onBlur={() => commitImperialFeetInchesOnFinish(false)}
                 onKeyDown={(e) => handleEnterKey(e, commitImperialFeetInchesOnFinish)}
@@ -289,10 +376,7 @@ export function DimensionField({
               aria-label={`${label} meters`}
               aria-invalid={rangeError !== null || undefined}
               value={displayedPrimary}
-              onFocus={() => {
-                setFocusedField("primary");
-                setDraftPrimary(derivedPrimary);
-              }}
+              onFocus={handleSingleFocus}
               onChange={(e) => evaluateSingleDraft(e.target.value, 1000)}
               onBlur={() => commitSingleDraftOnFinish(1000, false)}
               onKeyDown={(e) => handleEnterKey(e, (keep) => commitSingleDraftOnFinish(1000, keep))}
@@ -310,10 +394,7 @@ export function DimensionField({
               aria-label={`${label} inches`}
               aria-invalid={rangeError !== null || undefined}
               value={displayedPrimary}
-              onFocus={() => {
-                setFocusedField("primary");
-                setDraftPrimary(derivedPrimary);
-              }}
+              onFocus={handleSingleFocus}
               onChange={(e) => evaluateSingleDraft(e.target.value, MM_PER_INCH)}
               onBlur={() => commitSingleDraftOnFinish(MM_PER_INCH, false)}
               onKeyDown={(e) => handleEnterKey(e, (keep) => commitSingleDraftOnFinish(MM_PER_INCH, keep))}
@@ -331,10 +412,7 @@ export function DimensionField({
               aria-label={`${label} centimeters`}
               aria-invalid={rangeError !== null || undefined}
               value={displayedPrimary}
-              onFocus={() => {
-                setFocusedField("primary");
-                setDraftPrimary(derivedPrimary);
-              }}
+              onFocus={handleSingleFocus}
               onChange={(e) => evaluateSingleDraft(e.target.value, 10)}
               onBlur={() => commitSingleDraftOnFinish(10, false)}
               onKeyDown={(e) => handleEnterKey(e, (keep) => commitSingleDraftOnFinish(10, keep))}
@@ -349,14 +427,16 @@ export function DimensionField({
         <Slider
           aria-label={label}
           disabled={disabled}
-          min={minMm}
-          max={maxMm}
+          min={safeMinMm}
+          max={safeMaxMm}
           step={stepMm}
-          value={[Math.min(maxMm, Math.max(minMm, valueMm))]}
+          value={[Math.min(safeMaxMm, Math.max(safeMinMm, valueMm))]}
           onValueChange={(vals) => {
             const first = vals[0];
             if (first !== undefined) {
               const nextMm = Math.round(first);
+              pendingCommitPartsRef.current = null;
+              isDirtyRef.current = false;
               setFocusedField(null);
               setRangeError(null);
               setLastEmittedMm(nextMm);

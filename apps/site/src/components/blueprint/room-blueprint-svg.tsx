@@ -3,7 +3,13 @@
 import { useId } from "react";
 import { AlertTriangle, Check, XCircle } from "lucide-react";
 import type { UnitSystem } from "@golfsim/catalog";
-import type { BlueprintPoint, Handedness, RoomEvaluationResult, SafetyStatus } from "@golfsim/sim-core";
+import {
+  formatNonZeroOffsetByUnit,
+  type BlueprintPoint,
+  type Handedness,
+  type RoomEvaluationResult,
+  type SafetyStatus,
+} from "@golfsim/sim-core";
 import { cn } from "@/lib/utils";
 import {
   buildBlueprintAriaLabel,
@@ -607,7 +613,7 @@ export function RoomBlueprintSvg({
       id: "top-offset",
       xRatio: (topPadMm + (topView.hittingOffsetArrow.fromXMm + topView.hittingOffsetArrow.toXMm) / 2) / topVbWidth,
       yRatio: (topPadMm + Math.min(room.depthMm - 220, optics.ballYMm + 520)) / topVbHeight,
-      text: `Offset ${formatBlueprintSmallLength(topView.hittingOffsetArrow.offsetMm, unitSystem, 0)} ${dirLabel}`,
+      text: `Offset ${formatNonZeroOffsetByUnit(topView.hittingOffsetArrow.offsetMm, unitSystem)} ${dirLabel}`,
       status: swing.lateralStatus === "danger" ? "danger" : "warn",
     });
   }

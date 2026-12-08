@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { formatUsd, type CatalogProduct, type CategoryDefinition, type CategoryId } from "@golfsim/catalog";
 import { formatProductDisplayName } from "@golfsim/sim-core";
 import { cn } from "@/lib/utils";
+import { handleRovingGroupKeyDown } from "./keyboard-group-nav";
 
 export interface DirectoryCategoryGroup {
   readonly category: CategoryDefinition;
@@ -38,6 +39,7 @@ function formatCompactDirectoryPrice(product: CatalogProduct): string {
 export function HomeModelsDirectory({ groups }: HomeModelsDirectoryProps) {
   const defaultCategoryId: CategoryId = groups[0]?.category.id ?? "launch-monitor";
   const [activeCategoryId, setActiveCategoryId] = useState<CategoryId>(defaultCategoryId);
+  const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const totalModels = groups.reduce((sum, group) => sum + group.products.length, 0);
 
@@ -61,17 +63,26 @@ export function HomeModelsDirectory({ groups }: HomeModelsDirectoryProps) {
         aria-label="Hardware and software categories"
         className="flex flex-wrap items-center gap-1.5 border-b border-border pb-3"
       >
-        {groups.map(({ category, products }) => {
+        {groups.map(({ category, products }, index) => {
           const isSelected = activeCategoryId === category.id;
           return (
             <button
               key={category.id}
+              ref={(el) => {
+                tabRefs.current[index] = el;
+              }}
               id={`dir-tab-${category.id}`}
               type="button"
               role="tab"
               aria-selected={isSelected}
               aria-controls={`dir-panel-${category.id}`}
+              tabIndex={isSelected ? 0 : -1}
               onClick={() => setActiveCategoryId(category.id)}
+              onKeyDown={(event) =>
+                handleRovingGroupKeyDown(event, groups, index, tabRefs.current, (nextGroup) =>
+                  setActiveCategoryId(nextGroup.category.id),
+                )
+              }
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition-colors duration-150",
                 isSelected

@@ -1,16 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Wrench, XCircle } from "lucide-react";
-import type { CatalogBundle } from "@golfsim/catalog";
+import type { CatalogBundle, UnitSystem } from "@golfsim/catalog";
 import {
   DEFAULT_OVERHEAD_OPENER_DROP_MM,
   MIN_OFFSET_VIABLE_WIDTH_MM,
+  ROOM_DIMENSION_BOUNDS,
   ROOM_PRESETS,
   checkProductRoomFit,
   encodeShareState,
   evaluateRoom,
+  formatNonZeroOffsetByUnit,
   presetToRoomSpec,
   recommendThreeTierBuilds,
   type Handedness,
@@ -21,16 +23,13 @@ import {
 import { useUnitSystem } from "@/lib/unit-context";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import {
-  RoomBlueprintSvg,
-  formatBlueprintDimension,
-  formatBlueprintSmallLength,
-  formatSignedClearance,
-} from "@/components/blueprint";
+import { RoomBlueprintSvg, formatBlueprintDimension, formatSignedClearance } from "@/components/blueprint";
 import { cn } from "@/lib/utils";
 import { DimensionField } from "./dimension-field";
+import { handleRovingGroupKeyDown } from "./keyboard-group-nav";
 
 const PRESET_IDS: readonly RoomPresetId[] = ["single-garage", "double-garage", "basement", "spare-room"];
+const HANDEDNESS_OPTIONS: readonly Handedness[] = ["right", "left", "both"];
 
 function isPresetMatch(room: RoomSpec, preset: RoomPreset): boolean {
   return (
@@ -41,17 +40,15 @@ function isPresetMatch(room: RoomSpec, preset: RoomPreset): boolean {
   );
 }
 
-export interface HomeQuickCheckerProps {
+const QuickCheckerMonitorCount = memo(function QuickCheckerMonitorCount({
+  room,
+  bundle,
+  unitSystem,
+}: {
+  readonly room: RoomSpec;
   readonly bundle: CatalogBundle;
-}
-
-export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
-  const { unitSystem } = useUnitSystem();
-  const [room, setRoom] = useState<RoomSpec>(() => presetToRoomSpec(ROOM_PRESETS["single-garage"]));
-
-  const evaluation = useMemo(() => evaluateRoom(room, { unitSystem }), [room, unitSystem]);
-  const { swing } = evaluation;
-
+  readonly unitSystem: UnitSystem;
+}) {
   const monitorStats = useMemo(() => {
     const activeMonitors = bundle.products.filter(
       (p) => p.category === "launch-monitor" && p.availability !== "discontinued",
@@ -63,6 +60,25 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
     };
   }, [bundle.products, room, unitSystem]);
 
+  return (
+    <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-background/70 p-3">
+      <span className="text-xs font-semibold text-muted-foreground">Fitting Launch Monitors</span>
+      <span className="text-sm font-bold text-foreground tabular-nums">
+        {monitorStats.fittingCount} of {monitorStats.totalCount} {monitorStats.totalCount === 1 ? "Model" : "Models"}
+      </span>
+    </div>
+  );
+});
+
+const QuickCheckerActionLinks = memo(function QuickCheckerActionLinks({
+  room,
+  bundle,
+  unitSystem,
+}: {
+  readonly room: RoomSpec;
+  readonly bundle: CatalogBundle;
+  readonly unitSystem: UnitSystem;
+}) {
   const plannerHref = useMemo(() => `/calculator/?${encodeShareState({ room })}`, [room]);
 
   const builderHref = useMemo(() => {
@@ -73,6 +89,73 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
       ...(preferred !== null ? { selection: preferred.selection } : {}),
     })}`;
   }, [bundle, room, unitSystem]);
+
+  return (
+    <div className="flex flex-col gap-2.5 sm:flex-row">
+      <Button variant="brand" size="lg" asChild className="flex-1">
+        <Link href={plannerHref}>
+          Open Full Space Planner
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </Button>
+
+      <Button variant="outline" size="lg" asChild className="flex-1">
+        <Link href={builderHref}>
+          <Wrench className="size-4" aria-hidden="true" />
+          Build Compatible Setup
+          <ArrowRight className="size-4" aria-hidden="true" />
+        </Link>
+      </Button>
+    </div>
+  );
+});
+
+export interface HomeQuickCheckerProps {
+  readonly bundle: CatalogBundle;
+}
+
+export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
+  const { unitSystem } = useUnitSystem();
+  const [room, setRoom] = useState<RoomSpec>(() => presetToRoomSpec(ROOM_PRESETS["single-garage"]));
+  const deferredRoom = useDeferredValue(room);
+  const handednessRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
+  const evaluation = useMemo(() => evaluateRoom(room, { unitSystem }), [room, unitSystem]);
+  const { swing } = evaluation;
+
+  const ceilingVerdictText =
+    swing.ceilingStatus === "safe"
+      ? `Clear (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`
+      : swing.ceilingStatus === "warn"
+        ? `Tight (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`
+        : swing.canSwingIrons
+          ? `Irons Only (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`
+          : "Too Low for Full Swing";
+
+  const offsetVerdictText =
+    swing.lateralStatus === "danger"
+      ? `Under ${formatBlueprintDimension(MIN_OFFSET_VIABLE_WIDTH_MM, unitSystem)} Minimum`
+      : swing.recommendedOffsetMm === 0
+        ? `Centered (${formatNonZeroOffsetByUnit(0, unitSystem)})`
+        : room.handedness === "both"
+          ? `Split ±${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)}`
+          : `${formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem)} ${swing.offsetDirection === "left" ? "Left" : "Right"}`;
+
+  // Debounce screen-reader live announcement while sliders are dragged
+  const liveVerdictText = `Driver ceiling: ${ceilingVerdictText}. Hitting offset: ${offsetVerdictText}.`;
+  const [announcedVerdict, setAnnouncedVerdict] = useState<string>("");
+  const initialVerdictRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (initialVerdictRef.current === null) {
+      initialVerdictRef.current = liveVerdictText;
+      return;
+    }
+    const timerId = window.setTimeout(() => {
+      setAnnouncedVerdict(liveVerdictText);
+    }, 300);
+    return () => window.clearTimeout(timerId);
+  }, [liveVerdictText]);
 
   return (
     <section aria-labelledby="quick-checker-heading" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
@@ -123,8 +206,9 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
               id="hero-width"
               label="Room Width"
               valueMm={room.widthMm}
-              minMm={2134}
-              maxMm={7620}
+              minMm={ROOM_DIMENSION_BOUNDS.widthMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.widthMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.widthMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(widthMm) => setRoom({ ...room, widthMm })}
             />
@@ -132,8 +216,9 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
               id="hero-depth"
               label="Room Depth"
               valueMm={room.depthMm}
-              minMm={3048}
-              maxMm={8534}
+              minMm={ROOM_DIMENSION_BOUNDS.depthMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.depthMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.depthMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(depthMm) => setRoom({ ...room, depthMm })}
             />
@@ -141,8 +226,9 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
               id="hero-ceiling"
               label="Ceiling Height"
               valueMm={room.ceilingMm}
-              minMm={2286}
-              maxMm={4267}
+              minMm={ROOM_DIMENSION_BOUNDS.ceilingMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.ceilingMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.ceilingMm.stepMm}
               unitSystem={unitSystem}
               onChangeMm={(ceilingMm) => setRoom({ ...room, ceilingMm })}
             />
@@ -150,22 +236,40 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
 
           {/* Handedness & Overhead Opener Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background/60 px-3 py-2.5">
-            <div className="inline-flex rounded-full border border-input bg-secondary p-0.5">
-              {(["right", "left", "both"] as readonly Handedness[]).map((hand) => (
-                <button
-                  key={hand}
-                  type="button"
-                  onClick={() => setRoom({ ...room, handedness: hand })}
-                  className={cn(
-                    "rounded-full px-2.5 py-1 text-xs font-medium capitalize transition-colors",
-                    room.handedness === hand
-                      ? "bg-card font-semibold text-foreground shadow-2xs"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  {hand === "both" ? "Both RH/LH" : `${hand} Hand`}
-                </button>
-              ))}
+            <div
+              role="radiogroup"
+              aria-label="Golfer Handedness"
+              className="inline-flex rounded-full border border-input bg-secondary p-0.5"
+            >
+              {HANDEDNESS_OPTIONS.map((hand, index) => {
+                const selected = room.handedness === hand;
+                return (
+                  <button
+                    key={hand}
+                    ref={(el) => {
+                      handednessRefs.current[index] = el;
+                    }}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    tabIndex={selected ? 0 : -1}
+                    onClick={() => setRoom({ ...room, handedness: hand })}
+                    onKeyDown={(event) =>
+                      handleRovingGroupKeyDown(event, HANDEDNESS_OPTIONS, index, handednessRefs.current, (nextHand) =>
+                        setRoom({ ...room, handedness: nextHand }),
+                      )
+                    }
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-xs font-medium capitalize transition-colors",
+                      selected
+                        ? "bg-card font-semibold text-foreground shadow-2xs"
+                        : "text-muted-foreground hover:text-foreground",
+                    )}
+                  >
+                    {hand === "both" ? "Both RH/LH" : `${hand} Hand`}
+                  </button>
+                );
+              })}
             </div>
 
             <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground select-none">
@@ -194,6 +298,10 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
         <div className="flex min-w-0 flex-col gap-4">
           <RoomBlueprintSvg evaluation={evaluation} unitSystem={unitSystem} compact showLegend={false} />
 
+          <p className="sr-only" aria-live="polite" aria-atomic="true">
+            {announcedVerdict}
+          </p>
+
           {/* 3 Verdict Metrics Row */}
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {/* 1. Driver Swing Verdict */}
@@ -217,13 +325,7 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
                 )}
                 <span>Driver Ceiling</span>
               </div>
-              <span className="text-sm font-bold tabular-nums">
-                {swing.canSwingDriver
-                  ? `Clear (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`
-                  : swing.canSwingIrons
-                    ? `Irons Only (${formatSignedClearance(swing.driverMarginMm, unitSystem)})`
-                    : "Too Low for Full Swing"}
-              </span>
+              <span className="text-sm font-bold tabular-nums">{ceilingVerdictText}</span>
             </div>
 
             {/* 2. Lateral Offset Verdict */}
@@ -247,44 +349,15 @@ export function HomeQuickChecker({ bundle }: HomeQuickCheckerProps) {
                 )}
                 <span>Hitting Offset</span>
               </div>
-              <span className="text-sm font-bold tabular-nums">
-                {swing.lateralStatus === "danger"
-                  ? `Under ${formatBlueprintDimension(MIN_OFFSET_VIABLE_WIDTH_MM, unitSystem)} Minimum`
-                  : swing.recommendedOffsetMm === 0
-                    ? `Centered (${unitSystem === "metric" ? "0 cm" : '0"'})`
-                    : room.handedness === "both"
-                      ? `Split ±${formatBlueprintSmallLength(swing.recommendedOffsetMm, unitSystem, 0)}`
-                      : `${formatBlueprintSmallLength(swing.recommendedOffsetMm, unitSystem, 0)} ${swing.offsetDirection === "left" ? "Left" : "Right"}`}
-              </span>
+              <span className="text-sm font-bold tabular-nums">{offsetVerdictText}</span>
             </div>
 
-            {/* 3. Compatible Launch Monitors Count */}
-            <div className="flex flex-col gap-0.5 rounded-xl border border-border bg-background/70 p-3">
-              <span className="text-xs font-semibold text-muted-foreground">Fitting Launch Monitors</span>
-              <span className="text-sm font-bold text-foreground tabular-nums">
-                {monitorStats.fittingCount} of {monitorStats.totalCount}{" "}
-                {monitorStats.totalCount === 1 ? "Model" : "Models"}
-              </span>
-            </div>
+            {/* 3. Compatible Launch Monitors Count (deferred during drag) */}
+            <QuickCheckerMonitorCount room={deferredRoom} bundle={bundle} unitSystem={unitSystem} />
           </div>
 
-          {/* Primary CTAs */}
-          <div className="flex flex-col gap-2.5 sm:flex-row">
-            <Button variant="brand" size="lg" asChild className="flex-1">
-              <Link href={plannerHref}>
-                Open Full Space Planner
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-
-            <Button variant="outline" size="lg" asChild className="flex-1">
-              <Link href={builderHref}>
-                <Wrench className="size-4" aria-hidden="true" />
-                Build Compatible Setup
-                <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
+          {/* Primary CTAs (deferred during drag) */}
+          <QuickCheckerActionLinks room={deferredRoom} bundle={bundle} unitSystem={unitSystem} />
         </div>
       </div>
     </section>

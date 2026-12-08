@@ -1,10 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { memo, useRef, useState } from "react";
 import type { AspectRatioId, UnitSystem } from "@golfsim/catalog";
 import {
   DEFAULT_OVERHEAD_OPENER_DROP_MM,
+  ROOM_DIMENSION_BOUNDS,
   ROOM_PRESETS,
+  getLowBeamHeightBounds,
+  getSideClearanceBounds,
   presetToRoomSpec,
   type Handedness,
   type RoomPreset,
@@ -16,6 +19,7 @@ import { Separator } from "@/components/ui/separator";
 import { formatBlueprintDimension } from "@/components/blueprint/blueprint-helpers";
 import { cn } from "@/lib/utils";
 import { DimensionField } from "./dimension-field";
+import { handleRovingGroupKeyDown } from "./keyboard-group-nav";
 
 const PRESET_ORDER: readonly RoomPresetId[] = ["single-garage", "double-garage", "basement", "spare-room"];
 
@@ -42,9 +46,16 @@ export interface RoomControlsPanelProps {
   readonly onChangeRoom: (next: RoomSpec) => void;
 }
 
-export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomControlsPanelProps) {
+export const RoomControlsPanel = memo(function RoomControlsPanel({
+  room,
+  unitSystem,
+  onChangeRoom,
+}: RoomControlsPanelProps) {
   const hasNonZeroSideClearance = room.obstacles.sideClearanceLeftMm > 0 || room.obstacles.sideClearanceRightMm > 0;
   const [sideClearanceToggle, setSideClearanceToggle] = useState<boolean>(hasNonZeroSideClearance);
+
+  const handednessRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const aspectRatioRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   // If external URL or preset introduces non-zero side clearance, ensure panel opens
   if (hasNonZeroSideClearance && !sideClearanceToggle) {
@@ -52,11 +63,13 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
   }
 
   const hasBeam = room.obstacles.lowBeamHeightMm !== null;
+  const beamBounds = getLowBeamHeightBounds(room.ceilingMm);
+  const sideBounds = getSideClearanceBounds(room.widthMm);
 
   return (
     <aside
       aria-label="Room dimensions and obstacles controls"
-      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24"
+      className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5 lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:overscroll-contain"
     >
       {/* 1. Room Presets */}
       <div className="flex flex-col gap-2">
@@ -115,9 +128,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
           id="calc-width"
           label="Room Width"
           valueMm={room.widthMm}
-          minMm={1829}
-          maxMm={8534}
-          stepMm={25}
+          minMm={ROOM_DIMENSION_BOUNDS.widthMm.minMm}
+          maxMm={ROOM_DIMENSION_BOUNDS.widthMm.maxMm}
+          stepMm={ROOM_DIMENSION_BOUNDS.widthMm.stepMm}
           unitSystem={unitSystem}
           onChangeMm={(widthMm) => onChangeRoom({ ...room, widthMm })}
         />
@@ -126,9 +139,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
           id="calc-depth"
           label="Room Depth"
           valueMm={room.depthMm}
-          minMm={2438}
-          maxMm={9144}
-          stepMm={25}
+          minMm={ROOM_DIMENSION_BOUNDS.depthMm.minMm}
+          maxMm={ROOM_DIMENSION_BOUNDS.depthMm.maxMm}
+          stepMm={ROOM_DIMENSION_BOUNDS.depthMm.stepMm}
           unitSystem={unitSystem}
           onChangeMm={(depthMm) => onChangeRoom({ ...room, depthMm })}
         />
@@ -137,9 +150,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
           id="calc-ceiling"
           label="Ceiling Height"
           valueMm={room.ceilingMm}
-          minMm={2134}
-          maxMm={4572}
-          stepMm={25}
+          minMm={ROOM_DIMENSION_BOUNDS.ceilingMm.minMm}
+          maxMm={ROOM_DIMENSION_BOUNDS.ceilingMm.maxMm}
+          stepMm={ROOM_DIMENSION_BOUNDS.ceilingMm.stepMm}
           unitSystem={unitSystem}
           onChangeMm={(ceilingMm) =>
             onChangeRoom({
@@ -158,9 +171,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
           id="calc-golfer"
           label="Golfer Height"
           valueMm={room.golferHeightMm}
-          minMm={1473}
-          maxMm={2083}
-          stepMm={13}
+          minMm={ROOM_DIMENSION_BOUNDS.golferHeightMm.minMm}
+          maxMm={ROOM_DIMENSION_BOUNDS.golferHeightMm.maxMm}
+          stepMm={ROOM_DIMENSION_BOUNDS.golferHeightMm.stepMm}
           unitSystem={unitSystem}
           onChangeMm={(golferHeightMm) => onChangeRoom({ ...room, golferHeightMm })}
         />
@@ -173,15 +186,24 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
             aria-label="Golfer Handedness"
             className="grid grid-cols-3 rounded-full border border-input bg-secondary p-1"
           >
-            {HANDEDNESS_OPTIONS.map((opt) => {
+            {HANDEDNESS_OPTIONS.map((opt, index) => {
               const selected = room.handedness === opt.value;
               return (
                 <button
                   key={opt.value}
+                  ref={(el) => {
+                    handednessRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={selected}
+                  tabIndex={selected ? 0 : -1}
                   onClick={() => onChangeRoom({ ...room, handedness: opt.value })}
+                  onKeyDown={(event) =>
+                    handleRovingGroupKeyDown(event, HANDEDNESS_OPTIONS, index, handednessRefs.current, (next) =>
+                      onChangeRoom({ ...room, handedness: next.value }),
+                    )
+                  }
                   className={cn(
                     "h-7 rounded-full text-xs font-medium transition-all duration-150",
                     selected
@@ -212,15 +234,24 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
             aria-label="Screen Aspect Ratio"
             className="grid grid-cols-4 rounded-full border border-input bg-secondary p-1"
           >
-            {ASPECT_RATIO_OPTIONS.map((ratio) => {
+            {ASPECT_RATIO_OPTIONS.map((ratio, index) => {
               const selected = room.targetAspectRatio === ratio;
               return (
                 <button
                   key={ratio}
+                  ref={(el) => {
+                    aspectRatioRefs.current[index] = el;
+                  }}
                   type="button"
                   role="radio"
                   aria-checked={selected}
+                  tabIndex={selected ? 0 : -1}
                   onClick={() => onChangeRoom({ ...room, targetAspectRatio: ratio })}
+                  onKeyDown={(event) =>
+                    handleRovingGroupKeyDown(event, ASPECT_RATIO_OPTIONS, index, aspectRatioRefs.current, (nextRatio) =>
+                      onChangeRoom({ ...room, targetAspectRatio: nextRatio }),
+                    )
+                  }
                   className={cn(
                     "h-7 rounded-full text-xs font-medium tabular-nums transition-all duration-150",
                     selected
@@ -239,9 +270,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
           id="calc-mat"
           label="Hitting Mat Thickness"
           valueMm={room.matThicknessMm}
-          minMm={12}
-          maxMm={90}
-          stepMm={3}
+          minMm={ROOM_DIMENSION_BOUNDS.matThicknessMm.minMm}
+          maxMm={ROOM_DIMENSION_BOUNDS.matThicknessMm.maxMm}
+          stepMm={ROOM_DIMENSION_BOUNDS.matThicknessMm.stepMm}
           scale="small"
           unitSystem={unitSystem}
           onChangeMm={(matThicknessMm) => onChangeRoom({ ...room, matThicknessMm })}
@@ -284,9 +315,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
               id="obs-opener-drop"
               label="Motor / Rail Drop"
               valueMm={room.obstacles.openerDropMm ?? DEFAULT_OVERHEAD_OPENER_DROP_MM}
-              minMm={100}
-              maxMm={762}
-              stepMm={13}
+              minMm={ROOM_DIMENSION_BOUNDS.openerDropMm.minMm}
+              maxMm={ROOM_DIMENSION_BOUNDS.openerDropMm.maxMm}
+              stepMm={ROOM_DIMENSION_BOUNDS.openerDropMm.stepMm}
               scale="small"
               showSlider={false}
               unitSystem={unitSystem}
@@ -317,7 +348,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
                   ...room,
                   obstacles: {
                     ...room.obstacles,
-                    lowBeamHeightMm: checked ? Math.max(1829, room.ceilingMm - 254) : null,
+                    lowBeamHeightMm: checked
+                      ? Math.min(beamBounds.maxMm, Math.max(beamBounds.minMm, room.ceilingMm - 254))
+                      : null,
                   },
                 })
               }
@@ -327,10 +360,10 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
             <DimensionField
               id="obs-beam-height"
               label="Floor-to-Beam Height"
-              valueMm={Math.min(room.obstacles.lowBeamHeightMm, room.ceilingMm)}
-              minMm={1829}
-              maxMm={room.ceilingMm}
-              stepMm={25}
+              valueMm={Math.min(beamBounds.maxMm, Math.max(beamBounds.minMm, room.obstacles.lowBeamHeightMm))}
+              minMm={beamBounds.minMm}
+              maxMm={beamBounds.maxMm}
+              stepMm={beamBounds.stepMm}
               scale="major"
               showSlider={false}
               unitSystem={unitSystem}
@@ -339,7 +372,7 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
                   ...room,
                   obstacles: {
                     ...room.obstacles,
-                    lowBeamHeightMm: Math.min(lowBeamHeightMm, room.ceilingMm),
+                    lowBeamHeightMm: Math.min(beamBounds.maxMm, Math.max(beamBounds.minMm, lowBeamHeightMm)),
                   },
                 })
               }
@@ -375,9 +408,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
                 id="obs-side-left"
                 label="Left Wall Clearance"
                 valueMm={room.obstacles.sideClearanceLeftMm}
-                minMm={0}
-                maxMm={1829}
-                stepMm={25}
+                minMm={sideBounds.minMm}
+                maxMm={sideBounds.maxMm}
+                stepMm={sideBounds.stepMm}
                 scale="small"
                 showSlider={false}
                 unitSystem={unitSystem}
@@ -395,9 +428,9 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
                 id="obs-side-right"
                 label="Right Wall Clearance"
                 valueMm={room.obstacles.sideClearanceRightMm}
-                minMm={0}
-                maxMm={1829}
-                stepMm={25}
+                minMm={sideBounds.minMm}
+                maxMm={sideBounds.maxMm}
+                stepMm={sideBounds.stepMm}
                 scale="small"
                 showSlider={false}
                 unitSystem={unitSystem}
@@ -417,4 +450,4 @@ export function RoomControlsPanel({ room, unitSystem, onChangeRoom }: RoomContro
       </div>
     </aside>
   );
-}
+});

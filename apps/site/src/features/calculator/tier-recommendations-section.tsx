@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, XCircle } from "lucide-react";
 import { formatUsd, type CatalogBundle, type CatalogProduct, type CategoryId, type UnitSystem } from "@golfsim/catalog";
@@ -51,13 +52,13 @@ function formatItemPriceTag(product: CatalogProduct): string {
   return product.msrpUsd !== null ? formatUsd(product.msrpUsd) : "TBD";
 }
 
-export function TierRecommendationsSection({
+export const TierRecommendationsSection = memo(function TierRecommendationsSection({
   room,
   selection,
   bundle,
   unitSystem = "imperial",
 }: TierRecommendationsSectionProps) {
-  const tiers = recommendThreeTierBuilds(room, bundle, unitSystem);
+  const tiers = useMemo(() => recommendThreeTierBuilds(room, bundle, unitSystem), [bundle, room, unitSystem]);
 
   return (
     <section aria-labelledby="tier-builds-heading" className="flex flex-col gap-4">
@@ -202,4 +203,4 @@ export function TierRecommendationsSection({
       </div>
     </section>
   );
-}
+});

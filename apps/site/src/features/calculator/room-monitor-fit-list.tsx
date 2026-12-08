@@ -1,5 +1,6 @@
 "use client";
 
+import { memo, useMemo } from "react";
 import Link from "next/link";
 import { AlertTriangle, ArrowRight, CheckCircle2, Crosshair, XCircle } from "lucide-react";
 import {
@@ -10,15 +11,23 @@ import {
   type UnitSystem,
 } from "@golfsim/catalog";
 import {
+  DEFAULT_REAR_UNIT_TO_BALL_MM,
+  DEFAULT_REAR_WALL_BUFFER_MM,
+  MIN_BALL_TO_SCREEN_MM,
+  MIN_REAR_BACKSWING_DEPTH_MM,
+  REAR_MONITOR_HALF_DEPTH_MM,
+  calculateSwingClearance,
   calculateThreeYearTco,
   checkProductRoomFit,
   encodeShareState,
   formatProductDisplayName,
   getNumberParam,
   getStringParam,
+  isRearPlacedMonitor,
   type ProductRoomFitResult,
   type RoomSpec,
   type SimBuildSelection,
+  type ThreeYearTcoResult,
 } from "@golfsim/sim-core";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -55,28 +64,204 @@ function formatTechToken(raw: string | null): string {
   return raw.charAt(0).toUpperCase() + raw.slice(1).replace(/_/g, " ");
 }
 
-export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: RoomMonitorFitListProps) {
-  const lmCategory = bundle.categories.find((cat) => cat.id === "launch-monitor");
-  const lmRouteSlug = lmCategory?.routeSlug ?? "launch-monitors";
-  const gsproProduct = bundle.products.find((p) => p.category === "software" && p.slug === "gspro") ?? null;
+function resolveRequiredDepthMm(product: CatalogProduct): number | null {
+  const minDepthMm = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.minRoomDepthMm);
+  const ballToScreenMinMm = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.ballToScreenMinMm);
+  const unitToBallMinMm = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm);
 
-  const activeMonitors = bundle.products.filter(
-    (product) => product.category === "launch-monitor" && product.availability !== "discontinued",
+  const flightNeededMm = Math.max(
+    MIN_BALL_TO_SCREEN_MM,
+    ballToScreenMinMm !== null ? Math.round(ballToScreenMinMm) : MIN_BALL_TO_SCREEN_MM,
   );
 
-  const evaluated: readonly { readonly product: CatalogProduct; readonly fit: ProductRoomFitResult }[] =
-    activeMonitors.map((product) => ({
-      product,
-      fit: checkProductRoomFit(product, room, null, unitSystem),
-    }));
+  let derivedDepthMm: number;
+  if (isRearPlacedMonitor(product)) {
+    const rearUnitNeededMm = Math.round(unitToBallMinMm ?? DEFAULT_REAR_UNIT_TO_BALL_MM);
+    const rearSpaceNeededMm = Math.max(MIN_REAR_BACKSWING_DEPTH_MM, rearUnitNeededMm + REAR_MONITOR_HALF_DEPTH_MM);
+    derivedDepthMm = DEFAULT_REAR_WALL_BUFFER_MM + flightNeededMm + rearSpaceNeededMm;
+  } else {
+    derivedDepthMm = DEFAULT_REAR_WALL_BUFFER_MM + flightNeededMm + MIN_REAR_BACKSWING_DEPTH_MM;
+  }
 
-  const compatible = evaluated
-    .filter((entry) => entry.fit.fits)
-    .sort((a, b) => (a.product.msrpUsd ?? 999999) - (b.product.msrpUsd ?? 999999));
+  const requiredMm = Math.max(minDepthMm ?? 0, derivedDepthMm);
+  return requiredMm > 0 ? requiredMm : null;
+}
 
-  const eliminated = evaluated
-    .filter((entry) => !entry.fit.fits)
-    .sort((a, b) => (a.product.msrpUsd ?? 999999) - (b.product.msrpUsd ?? 999999));
+function buildEmptyMonitorGuidance(
+  eliminated: readonly { readonly product: CatalogProduct; readonly fit: ProductRoomFitResult }[],
+  room: RoomSpec,
+  unitSystem: UnitSystem,
+): string {
+  if (eliminated.length === 0) {
+    return "No active launch monitors are available in the current catalog.";
+  }
+
+  const swing = calculateSwingClearance(room);
+  const sideClearanceTotalMm =
+    Math.max(0, room.obstacles.sideClearanceLeftMm) + Math.max(0, room.obstacles.sideClearanceRightMm);
+
+  let widthFailed = false;
+  let depthFailed = false;
+  let ceilingFailed = false;
+  let minWidthThresholdMm: number | null = null;
+  let minDepthThresholdMm: number | null = null;
+  let minCeilingThresholdMm: number | null = null;
+
+  for (const { product, fit } of eliminated) {
+    const reasonText = fit.reasons.join(" ").toLowerCase();
+
+    if (reasonText.includes("width") || reasonText.includes("narrow")) {
+      widthFailed = true;
+      const w = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.minRoomWidthMm);
+      if (w !== null && (minWidthThresholdMm === null || w < minWidthThresholdMm)) {
+        minWidthThresholdMm = w;
+      }
+    }
+
+    if (reasonText.includes("depth") || reasonText.includes("ball-to-screen")) {
+      depthFailed = true;
+      const d = resolveRequiredDepthMm(product);
+      if (d !== null && (minDepthThresholdMm === null || d < minDepthThresholdMm)) {
+        minDepthThresholdMm = d;
+      }
+    }
+
+    if (reasonText.includes("ceiling") || reasonText.includes("height")) {
+      ceilingFailed = true;
+      const h = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm);
+      if (h !== null && (minCeilingThresholdMm === null || h < minCeilingThresholdMm)) {
+        minCeilingThresholdMm = h;
+      }
+    }
+  }
+
+  const actions: string[] = [];
+
+  if (widthFailed) {
+    if (sideClearanceTotalMm > 0 && (minWidthThresholdMm === null || room.widthMm >= minWidthThresholdMm)) {
+      actions.push(
+        `reduce side door clearance (${formatBlueprintDimension(sideClearanceTotalMm, unitSystem)} reserved)${
+          minWidthThresholdMm !== null
+            ? ` so usable width reaches at least ${formatBlueprintDimension(minWidthThresholdMm, unitSystem)}`
+            : ""
+        }`,
+      );
+    } else if (sideClearanceTotalMm > 0) {
+      actions.push(
+        `reduce side door clearance or widen the room${
+          minWidthThresholdMm !== null
+            ? ` so usable width reaches at least ${formatBlueprintDimension(minWidthThresholdMm, unitSystem)}`
+            : ""
+        }`,
+      );
+    } else {
+      actions.push(
+        `increase room width${
+          minWidthThresholdMm !== null
+            ? ` to at least ${formatBlueprintDimension(minWidthThresholdMm, unitSystem)}`
+            : ` beyond ${formatBlueprintDimension(swing.usableWidthMm, unitSystem)}`
+        }`,
+      );
+    }
+  }
+
+  if (depthFailed) {
+    actions.push(
+      `increase room depth${
+        minDepthThresholdMm !== null
+          ? ` to at least ${formatBlueprintDimension(minDepthThresholdMm, unitSystem)}`
+          : ` beyond ${formatBlueprintDimension(room.depthMm, unitSystem)}`
+      }`,
+    );
+  }
+
+  if (ceilingFailed) {
+    actions.push(
+      `increase ceiling height${
+        minCeilingThresholdMm !== null
+          ? ` to at least ${formatBlueprintDimension(minCeilingThresholdMm, unitSystem)}`
+          : ` beyond ${formatBlueprintDimension(room.ceilingMm, unitSystem)}`
+      }`,
+    );
+  }
+
+  if (actions.length === 0) {
+    return (
+      eliminated[0]?.fit.reasons[0] ?? "Adjust your room dimensions or side clearances to unlock compatible monitors."
+    );
+  }
+
+  const joined =
+    actions.length === 1
+      ? (actions[0] ?? "")
+      : actions.length === 2
+        ? `${actions[0] ?? ""} or ${actions[1] ?? ""}`
+        : `${actions.slice(0, -1).join(", ")}, or ${actions[actions.length - 1] ?? ""}`;
+
+  return `${joined.charAt(0).toUpperCase()}${joined.slice(1)} to unlock fitting launch monitors.`;
+}
+
+export const RoomMonitorFitList = memo(function RoomMonitorFitList({
+  room,
+  selection,
+  bundle,
+  unitSystem,
+}: RoomMonitorFitListProps) {
+  const lmRouteSlug = useMemo(
+    () => bundle.categories.find((cat) => cat.id === "launch-monitor")?.routeSlug ?? "launch-monitors",
+    [bundle.categories],
+  );
+
+  const gsproProduct = useMemo(
+    () => bundle.products.find((p) => p.category === "software" && p.slug === "gspro") ?? null,
+    [bundle.products],
+  );
+
+  const activeMonitors = useMemo(
+    () =>
+      bundle.products.filter(
+        (product) => product.category === "launch-monitor" && product.availability !== "discontinued",
+      ),
+    [bundle.products],
+  );
+
+  const tcoByMonitorSlug = useMemo(() => {
+    const map = new Map<string, ThreeYearTcoResult>();
+    for (const product of activeMonitors) {
+      map.set(
+        product.slug,
+        calculateThreeYearTco({
+          hardwareProducts: [product],
+          softwareProduct: gsproProduct,
+          softwareCompatibility: bundle.softwareCompatibility,
+        }),
+      );
+    }
+    return map;
+  }, [activeMonitors, bundle.softwareCompatibility, gsproProduct]);
+
+  const { compatible, eliminated } = useMemo(() => {
+    const evaluated: { readonly product: CatalogProduct; readonly fit: ProductRoomFitResult }[] = activeMonitors.map(
+      (product) => ({
+        product,
+        fit: checkProductRoomFit(product, room, null, unitSystem),
+      }),
+    );
+
+    return {
+      compatible: evaluated
+        .filter((entry) => entry.fit.fits)
+        .sort((a, b) => (a.product.msrpUsd ?? 999999) - (b.product.msrpUsd ?? 999999)),
+      eliminated: evaluated
+        .filter((entry) => !entry.fit.fits)
+        .sort((a, b) => (a.product.msrpUsd ?? 999999) - (b.product.msrpUsd ?? 999999)),
+    };
+  }, [activeMonitors, room, unitSystem]);
+
+  const emptyGuidance = useMemo(
+    () => (compatible.length === 0 ? buildEmptyMonitorGuidance(eliminated, room, unitSystem) : null),
+    [compatible.length, eliminated, room, unitSystem],
+  );
 
   return (
     <section aria-labelledby="monitor-fit-heading" className="flex flex-col gap-5">
@@ -102,10 +287,7 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
       {compatible.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-border bg-card p-6 text-center">
           <p className="text-sm font-medium text-foreground">0 launch monitors fit these exact room limits</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            Increase room depth to at least {formatBlueprintDimension(4267, unitSystem)} or ceiling height to{" "}
-            {formatBlueprintDimension(2591, unitSystem)} to unlock side-mounted photometric units.
-          </p>
+          {emptyGuidance !== null && <p className="mt-1 text-xs text-muted-foreground">{emptyGuidance}</p>}
         </div>
       ) : (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -117,11 +299,7 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
             );
             const tech = formatTechToken(getStringParam(product, STANDARD_PARAM_KEYS.launchMonitor.trackingTech));
 
-            const tco = calculateThreeYearTco({
-              hardwareProducts: [product],
-              softwareProduct: gsproProduct,
-              softwareCompatibility: bundle.softwareCompatibility,
-            });
+            const tco = tcoByMonitorSlug.get(product.slug);
 
             const firstImage = product.images[0];
             const detailHref = `/${lmRouteSlug}/${product.slug}/`;
@@ -136,7 +314,7 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
             return (
               <div
                 key={product.slug}
-                className="flex flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/30"
+                className="flex min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/30"
               >
                 <div className="flex items-start gap-3">
                   <Link
@@ -163,11 +341,11 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         href={detailHref}
-                        className="line-clamp-2 text-[15px] leading-[22px] font-semibold text-foreground hover:underline"
+                        className="line-clamp-2 min-w-0 text-[15px] leading-[22px] font-semibold text-foreground hover:underline"
                       >
                         {formatProductDisplayName(product)}
                       </Link>
-                      <Badge variant={fit.status === "warn" ? "warn" : "safe"}>
+                      <Badge variant={fit.status === "warn" ? "warn" : "safe"} className="shrink-0">
                         {fit.status === "warn" ? (
                           <>
                             <AlertTriangle className="size-3" aria-hidden="true" />
@@ -200,15 +378,19 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 border-t border-border pt-2.5">
-                  <div className="flex items-baseline gap-2 tabular-nums">
+                <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 border-t border-border pt-2.5">
+                  <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5 tabular-nums">
                     <span className="text-sm font-bold text-foreground">
                       {product.msrpUsd !== null ? formatUsd(product.msrpUsd) : "MSRP TBD"}
                     </span>
-                    <span className="text-xs text-muted-foreground">3-Yr TCO: {formatUsd(tco.threeYearTotalUsd)}</span>
+                    {tco !== undefined && (
+                      <span className="text-xs whitespace-nowrap text-muted-foreground">
+                        3-Yr TCO: {formatUsd(tco.threeYearTotalUsd)}
+                      </span>
+                    )}
                   </div>
 
-                  <Button variant="outline" size="xs" asChild>
+                  <Button variant="outline" size="xs" asChild className="shrink-0">
                     <Link href={builderHref}>
                       Build With This
                       <ArrowRight className="size-3" aria-hidden="true" />
@@ -234,22 +416,24 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
             {eliminated.map(({ product, fit }) => (
               <div
                 key={product.slug}
-                className="flex flex-col justify-between gap-1.5 py-2.5 opacity-75 sm:flex-row sm:items-center"
+                className="flex flex-col justify-between gap-1.5 py-2.5 opacity-75 sm:flex-row sm:items-start sm:gap-4"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-0.5">
                   <XCircle className="size-4 shrink-0 text-status-danger-fg" aria-hidden="true" />
                   <Link
                     href={`/${lmRouteSlug}/${product.slug}/`}
-                    className="text-sm font-medium text-foreground hover:underline"
+                    className="min-w-0 text-sm font-medium break-words text-foreground hover:underline"
                   >
                     {formatProductDisplayName(product)}
                   </Link>
                   {product.msrpUsd !== null && (
-                    <span className="text-xs text-muted-foreground tabular-nums">({formatUsd(product.msrpUsd)})</span>
+                    <span className="shrink-0 text-xs text-muted-foreground tabular-nums">
+                      ({formatUsd(product.msrpUsd)})
+                    </span>
                   )}
                 </div>
 
-                <span className="text-xs leading-4 text-status-danger-fg tabular-nums">
+                <span className="min-w-0 text-xs leading-4 break-words text-status-danger-fg tabular-nums sm:max-w-[55%] sm:text-right">
                   {fit.reasons[0] ?? "Exceeds current room clearance boundaries."}
                 </span>
               </div>
@@ -259,4 +443,4 @@ export function RoomMonitorFitList({ room, selection, bundle, unitSystem }: Room
       )}
     </section>
   );
-}
+});

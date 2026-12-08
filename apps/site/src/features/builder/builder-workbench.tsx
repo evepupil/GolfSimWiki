@@ -1,19 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useCallback, useMemo, useState } from "react";
 import { AlertTriangle, CheckCircle2, X, XCircle } from "lucide-react";
 import { formatUsd } from "@golfsim/catalog";
-import {
-  decodeShareState,
-  encodeShareState,
-  evaluateSimBuild,
-  formatRedditMarkdown,
-  type RoomSpec,
-  type SimBuildSelection,
-} from "@golfsim/sim-core";
+import { evaluateSimBuild, formatRedditMarkdown, type SimBuildSelection } from "@golfsim/sim-core";
 import { getCatalogBundle } from "@/lib/catalog-data";
 import { useUnitSystem } from "@/lib/unit-context";
+import { useSyncedShareState } from "@/lib/use-synced-share-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { copyTextToClipboard, exportBlueprintShareCard } from "@/components/blueprint";
@@ -23,22 +16,18 @@ import { SlotPickerDialog } from "./slot-picker-dialog";
 import type { BuilderSlotDefinition, BuilderSlotKey } from "./slot-metadata";
 
 export function BuilderWorkbench() {
-  const searchParams = useSearchParams();
-  const routerSearchStr = searchParams.toString();
   const { unitSystem } = useUnitSystem();
   const bundle = useMemo(() => getCatalogBundle(), []);
 
-  const initialDecoded = useMemo(
-    () => decodeShareState(new URLSearchParams(routerSearchStr)),
-    // Decode initial URL state once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
-
-  const [room, setRoom] = useState<RoomSpec>(initialDecoded.room);
-  const [selection, setSelection] = useState<SimBuildSelection>(initialDecoded.selection);
-  const [prevRouterSearch, setPrevRouterSearch] = useState<string>(routerSearchStr);
-  const [showRecoveryBanner, setShowRecoveryBanner] = useState<boolean>(initialDecoded.recoveredFromPartial);
+  const {
+    room,
+    selection,
+    shareQuery: encodedQuery,
+    showRecoveryBanner,
+    setRoom,
+    setSelection,
+    dismissRecoveryBanner,
+  } = useSyncedShareState();
 
   const [activePickerSlot, setActivePickerSlot] = useState<BuilderSlotDefinition | null>(null);
   const [pickerOpen, setPickerOpen] = useState<boolean>(false);
@@ -49,47 +38,6 @@ export function BuilderWorkbench() {
   const [copyError, setCopyError] = useState<string | null>(null);
   const [copiedReddit, setCopiedReddit] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
-
-  const encodedQuery = useMemo(() => encodeShareState({ room, selection }), [room, selection]);
-
-  // Detect external navigation (clicking top-bar Sim Builder link or browser Back/Forward)
-  if (routerSearchStr !== prevRouterSearch) {
-    setPrevRouterSearch(routerSearchStr);
-    if (routerSearchStr !== encodedQuery) {
-      const nextDecoded = decodeShareState(new URLSearchParams(routerSearchStr));
-      setRoom(nextDecoded.room);
-      setSelection(nextDecoded.selection);
-      setShowRecoveryBanner(nextDecoded.recoveredFromPartial);
-    }
-  }
-
-  // Sync URL query string smoothly
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const targetSearch = `?${encodedQuery}`;
-    if (window.location.search !== targetSearch) {
-      window.history.replaceState(null, "", `${window.location.pathname}${targetSearch}`);
-    }
-  }, [encodedQuery]);
-
-  // Listen to native popstate Back/Forward events
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const handlePopState = () => {
-      const rawSearch = window.location.search.replace(/^\?/, "");
-      const decoded = decodeShareState(new URLSearchParams(rawSearch));
-      setPrevRouterSearch(rawSearch);
-      setRoom(decoded.room);
-      setSelection(decoded.selection);
-      setShowRecoveryBanner(decoded.recoveredFromPartial);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
 
   const report = useMemo(
     () => evaluateSimBuild(room, selection, bundle, unitSystem),
@@ -102,24 +50,30 @@ export function BuilderWorkbench() {
     setPickerOpen(true);
   }, []);
 
-  const handleSelectProduct = useCallback((slot: BuilderSlotDefinition, slug: string) => {
-    setSelection((prev) => ({
-      ...prev,
-      [slot.slotKey]: slug,
-    }));
-  }, []);
+  const handleSelectProduct = useCallback(
+    (slot: BuilderSlotDefinition, slug: string) => {
+      setSelection((prev) => ({
+        ...prev,
+        [slot.slotKey]: slug,
+      }));
+    },
+    [setSelection],
+  );
 
-  const handleRemoveSlot = useCallback((slotKey: BuilderSlotKey) => {
-    setSelection((prev) => {
-      const next: Record<string, string | null | undefined> = { ...prev };
-      delete next[slotKey];
-      return next as SimBuildSelection;
-    });
-  }, []);
+  const handleRemoveSlot = useCallback(
+    (slotKey: BuilderSlotKey) => {
+      setSelection((prev) => {
+        const next: Record<string, string | null | undefined> = { ...prev };
+        delete next[slotKey];
+        return next as SimBuildSelection;
+      });
+    },
+    [setSelection],
+  );
 
   const handleClearAll = useCallback(() => {
     setSelection({});
-  }, []);
+  }, [setSelection]);
 
   const handleExportPng = useCallback(async () => {
     setIsExportingPng(true);
@@ -196,7 +150,7 @@ export function BuilderWorkbench() {
           </div>
           <button
             type="button"
-            onClick={() => setShowRecoveryBanner(false)}
+            onClick={dismissRecoveryBanner}
             aria-label="Dismiss notice"
             className="rounded-md p-1 hover:bg-status-warn-fg/10"
           >

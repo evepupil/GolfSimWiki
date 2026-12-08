@@ -1,6 +1,7 @@
 import { STANDARD_PARAM_KEYS, formatLength, type CatalogProduct, type UnitSystem } from "@golfsim/catalog";
 import {
   evaluateRoom,
+  formatNonZeroOffsetByUnit,
   getStringParam,
   mmToInches,
   type BlueprintSummaryPill,
@@ -145,7 +146,7 @@ export function formatUnitAwareSummaryPill(
         : `Centered Stance (${unitSystem === "metric" ? "0 cm" : '0"'} Offset)`;
     }
     if (swing.lateralStatus === "warn") {
-      const offsetText = formatBlueprintSmallLength(swing.recommendedOffsetMm, unitSystem, 0);
+      const offsetText = formatNonZeroOffsetByUnit(swing.recommendedOffsetMm, unitSystem);
       if (room.handedness === "both") {
         return `Split RH/LH Offset (${offsetText} Each Side)`;
       }

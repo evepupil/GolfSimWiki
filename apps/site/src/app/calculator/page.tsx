@@ -77,7 +77,7 @@ export default function CalculatorPage() {
   ];
 
   return (
-    <>
+    <main>
       <JsonLd data={structuredData} />
 
       <div className="mx-auto w-full max-w-[1280px] px-5 pt-6 sm:px-6 lg:pt-8">
@@ -132,6 +132,6 @@ export default function CalculatorPage() {
           { href: "/guides/4k-short-throw-golf-sim-projectors/", label: "4K Short-Throw Projectors" },
         ]}
       />
-    </>
+    </main>
   );
 }

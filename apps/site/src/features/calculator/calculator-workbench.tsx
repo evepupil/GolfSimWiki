@@ -1,23 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { AlertTriangle, ArrowRight, Check, CheckCircle2, Download, Share2, Wrench, X, XCircle } from "lucide-react";
 import { STANDARD_PARAM_KEYS, type CatalogProduct, type CategoryId } from "@golfsim/catalog";
 import {
-  decodeShareState,
   encodeShareState,
   evaluateRoom,
   evaluateSimBuild,
   getNumberParam,
   getStringParam,
-  type RoomSpec,
   type SafetyStatus,
   type SimBuildSelection,
 } from "@golfsim/sim-core";
 import { getCatalogBundle } from "@/lib/catalog-data";
 import { useUnitSystem } from "@/lib/unit-context";
+import { useSyncedShareState } from "@/lib/use-synced-share-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,70 +41,27 @@ function SummaryStatusIcon({ status }: { readonly status: SafetyStatus }) {
 }
 
 export function CalculatorWorkbench() {
-  const searchParams = useSearchParams();
-  const routerSearchStr = searchParams.toString();
   const { unitSystem } = useUnitSystem();
   const bundle = useMemo(() => getCatalogBundle(), []);
 
-  const initialDecoded = useMemo(
-    () => decodeShareState(new URLSearchParams(routerSearchStr)),
-    // Decode initial URL query parameters once on mount
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [],
-  );
+  const {
+    room,
+    selection,
+    shareQuery: roomQuery,
+    showRecoveryBanner,
+    setRoom,
+    dismissRecoveryBanner,
+  } = useSyncedShareState();
 
-  const [room, setRoom] = useState<RoomSpec>(initialDecoded.room);
-  const [selection, setSelection] = useState<SimBuildSelection>(initialDecoded.selection);
-  const [prevRouterSearch, setPrevRouterSearch] = useState<string>(routerSearchStr);
-  const [showRecoveryBanner, setShowRecoveryBanner] = useState<boolean>(initialDecoded.recoveredFromPartial);
+  const deferredRoom = useDeferredValue(room);
+
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [copyError, setCopyError] = useState<string | null>(null);
   const [isExportingPng, setIsExportingPng] = useState<boolean>(false);
 
-  // Preserve all 6-slot build selections across URL updates and links to /builder/
-  const roomQuery = useMemo(() => encodeShareState({ room, selection }), [room, selection]);
-
-  // Detect external navigation (e.g. clicking header Calculator link or browser Back/Forward)
-  if (routerSearchStr !== prevRouterSearch) {
-    setPrevRouterSearch(routerSearchStr);
-    if (routerSearchStr !== roomQuery) {
-      const nextDecoded = decodeShareState(new URLSearchParams(routerSearchStr));
-      setRoom(nextDecoded.room);
-      setSelection(nextDecoded.selection);
-      setShowRecoveryBanner(nextDecoded.recoveredFromPartial);
-    }
-  }
-
-  // Sync URL query string silently and handle native browser popstate Back/Forward
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const targetSearch = `?${roomQuery}`;
-    if (window.location.search !== targetSearch) {
-      const nextUrl = `${window.location.pathname}${targetSearch}`;
-      window.history.replaceState(null, "", nextUrl);
-    }
-  }, [roomQuery]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") {
-      return;
-    }
-    const handlePopState = () => {
-      const rawSearch = window.location.search.replace(/^\?/, "");
-      const decoded = decodeShareState(new URLSearchParams(rawSearch));
-      setPrevRouterSearch(rawSearch);
-      setRoom(decoded.room);
-      setSelection(decoded.selection);
-      setShowRecoveryBanner(decoded.recoveredFromPartial);
-    };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
-  }, []);
-
-  // Resolve selected hardware from preserved 6-slot selection to enrich room blueprint evaluation
-  const evaluation = useMemo(() => {
+  // Resolve selected hardware and filter out enclosure/mat overrides whose specs no longer match the user's controls,
+  // sharing the exact same filtered selection between screen blueprint rendering and PNG share card export.
+  const { evaluation, filteredSelection } = useMemo(() => {
     const findItem = (category: CategoryId, slug: string | null | undefined): CatalogProduct | null => {
       if (!slug) {
         return null;
@@ -119,7 +74,6 @@ export function CalculatorWorkbench() {
     const selectedEnclosure = findItem("enclosure", selection.enclosureSlug);
     const selectedMat = findItem("mat", selection.matSlug);
 
-    // Only pass enclosure/mat overrides while their aspect ratio / thickness align with the user's controls
     const enclosureAspect = getStringParam(selectedEnclosure, STANDARD_PARAM_KEYS.enclosure.aspectRatio);
     const enclosureForEval =
       selectedEnclosure !== null && (enclosureAspect === null || enclosureAspect === room.targetAspectRatio)
@@ -132,14 +86,45 @@ export function CalculatorWorkbench() {
         ? selectedMat
         : null;
 
-    return evaluateRoom(room, {
+    const { enclosureSlug, matSlug, ...restSelection } = selection;
+    const nextFilteredSelection: SimBuildSelection = {
+      ...restSelection,
+      ...(enclosureForEval !== null && enclosureSlug !== undefined ? { enclosureSlug } : {}),
+      ...(matForEval !== null && matSlug !== undefined ? { matSlug } : {}),
+    };
+
+    const nextEvaluation = evaluateRoom(room, {
       launchMonitor: selectedMonitor,
       projector: selectedProjector,
       enclosure: enclosureForEval,
       mat: matForEval,
       unitSystem,
     });
+
+    return {
+      evaluation: nextEvaluation,
+      filteredSelection: nextFilteredSelection,
+    };
   }, [bundle.products, room, selection, unitSystem]);
+
+  // Debounce screen-reader live announcement of conclusion pills while sliders are dragged
+  const liveSummaryText = useMemo(
+    () => evaluation.summaryPills.map((pill) => formatUnitAwareSummaryPill(pill, evaluation, unitSystem)).join(". "),
+    [evaluation, unitSystem],
+  );
+  const [announcedSummary, setAnnouncedSummary] = useState<string>("");
+  const initialSummaryRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (initialSummaryRef.current === null) {
+      initialSummaryRef.current = liveSummaryText;
+      return;
+    }
+    const timerId = window.setTimeout(() => {
+      setAnnouncedSummary(liveSummaryText);
+    }, 300);
+    return () => window.clearTimeout(timerId);
+  }, [liveSummaryText]);
 
   // Find a wall-mounted jackshaft opener in the catalog if present for quick jump
   const jackshaftProduct = useMemo(
@@ -177,7 +162,7 @@ export function CalculatorWorkbench() {
     setIsExportingPng(true);
     setCopyError(null);
     try {
-      const buildReport = evaluateSimBuild(room, selection, bundle, unitSystem);
+      const buildReport = evaluateSimBuild(room, filteredSelection, bundle, unitSystem);
       await exportBlueprintShareCard({
         report: buildReport,
         unitSystem,
@@ -187,7 +172,7 @@ export function CalculatorWorkbench() {
     } finally {
       setIsExportingPng(false);
     }
-  }, [bundle, room, selection, unitSystem]);
+  }, [bundle, filteredSelection, room, unitSystem]);
 
   return (
     <div className="mx-auto flex w-full max-w-[1280px] flex-col gap-6 px-5 py-4 sm:px-6 lg:py-5">
@@ -205,7 +190,7 @@ export function CalculatorWorkbench() {
           </div>
           <button
             type="button"
-            onClick={() => setShowRecoveryBanner(false)}
+            onClick={dismissRecoveryBanner}
             aria-label="Dismiss notice"
             className="rounded-md p-1 hover:bg-status-warn-fg/10"
           >
@@ -300,19 +285,23 @@ export function CalculatorWorkbench() {
                 <Button
                   variant="outline"
                   size="xs"
-                  disabled={isExportingPng}
+                  loading={isExportingPng}
                   onClick={handleExportBlueprintPng}
                   aria-label="Download 1600x1000 PNG blueprint share card"
+                  className="min-w-[104px] justify-center tabular-nums"
                 >
-                  <Download className="size-3.5" aria-hidden="true" />
-                  {isExportingPng ? "Exporting..." : "Export PNG"}
+                  {!isExportingPng && <Download className="size-3.5" aria-hidden="true" />}
+                  <span>Export PNG</span>
                 </Button>
               </div>
             </div>
 
             <RoomBlueprintSvg evaluation={evaluation} unitSystem={unitSystem} />
 
-            {/* Conclusion Summary Pills Row */}
+            {/* Conclusion Summary Pills Row + Debounced Screen-Reader Live Region */}
+            <p className="sr-only" aria-live="polite" aria-atomic="true">
+              {announcedSummary}
+            </p>
             <div className="flex flex-wrap items-center gap-2 pt-1">
               {evaluation.summaryPills.map((pill) => (
                 <Badge key={pill.id} variant={pill.status} className="px-3 py-1 text-xs tabular-nums">
@@ -383,11 +372,16 @@ export function CalculatorWorkbench() {
             )}
           </section>
 
-          {/* Lower Right Part A: 3-Tier Room-Matched Full Builds */}
-          <TierRecommendationsSection room={room} selection={selection} bundle={bundle} unitSystem={unitSystem} />
+          {/* Lower Right Part A: 3-Tier Room-Matched Full Builds (deferred during slider drag) */}
+          <TierRecommendationsSection
+            room={deferredRoom}
+            selection={selection}
+            bundle={bundle}
+            unitSystem={unitSystem}
+          />
 
-          {/* Lower Right Part B: Compatible vs Eliminated Launch Monitors */}
-          <RoomMonitorFitList room={room} selection={selection} bundle={bundle} unitSystem={unitSystem} />
+          {/* Lower Right Part B: Compatible vs Eliminated Launch Monitors (deferred during slider drag) */}
+          <RoomMonitorFitList room={deferredRoom} selection={selection} bundle={bundle} unitSystem={unitSystem} />
         </div>
       </div>
     </div>
