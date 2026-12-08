@@ -176,12 +176,18 @@ export function SvgCalloutsLayer({ callouts }: { readonly callouts: readonly Sce
         const bg = statusBgVar(callout.status);
         const fg = statusFgVar(callout.status);
         const hasIcon = callout.icon !== "none";
+        const lines = callout.lines && callout.lines.length > 0 ? callout.lines : [callout.text];
+        const isMultiline = lines.length > 1;
+        const cornerRadius = Math.min(10, callout.pillRect.height / 2);
         const iconSize = callout.fontSize * 0.86;
         const leftPad = 6.5;
         const rightPad = 6.5;
         const iconGap = 4.5;
+        const lineHeight = callout.fontSize * 1.24;
         const iconX = callout.pillRect.x + leftPad;
-        const iconY = callout.pillRect.y + (callout.pillRect.height - iconSize) / 2;
+        const iconY = isMultiline
+          ? callout.pillRect.y + 5.5
+          : callout.pillRect.y + (callout.pillRect.height - iconSize) / 2;
         const textCenterX = hasIcon
           ? callout.pillRect.x +
             leftPad +
@@ -189,7 +195,10 @@ export function SvgCalloutsLayer({ callouts }: { readonly callouts: readonly Sce
             iconGap +
             (callout.pillRect.width - leftPad - iconSize - iconGap - rightPad) / 2
           : callout.pillRect.x + callout.pillRect.width / 2;
-        const textY = callout.pillRect.y + callout.pillRect.height / 2 + callout.fontSize * 0.34;
+        const blockHeight = lines.length * lineHeight;
+        const firstLineY = isMultiline
+          ? callout.pillRect.y + (callout.pillRect.height - blockHeight) / 2 + callout.fontSize * 0.92
+          : callout.pillRect.y + callout.pillRect.height / 2 + callout.fontSize * 0.34;
         const l0 = callout.leaderPoints[0];
         const l1 = callout.leaderPoints[1];
 
@@ -216,7 +225,7 @@ export function SvgCalloutsLayer({ callouts }: { readonly callouts: readonly Sce
               y={callout.pillRect.y}
               width={callout.pillRect.width}
               height={callout.pillRect.height}
-              rx={callout.pillRect.height / 2}
+              rx={cornerRadius}
               fill="var(--card)"
             />
             <rect
@@ -224,7 +233,7 @@ export function SvgCalloutsLayer({ callouts }: { readonly callouts: readonly Sce
               y={callout.pillRect.y}
               width={callout.pillRect.width}
               height={callout.pillRect.height}
-              rx={callout.pillRect.height / 2}
+              rx={cornerRadius}
               fill={bg}
               stroke={stroke}
               strokeWidth={1.1}
@@ -235,14 +244,18 @@ export function SvgCalloutsLayer({ callouts }: { readonly callouts: readonly Sce
 
             <text
               x={textCenterX}
-              y={textY}
+              y={firstLineY}
               textAnchor="middle"
               fill={fg}
               fontSize={callout.fontSize}
               fontWeight={600}
               className="tabular-nums"
             >
-              {callout.text}
+              {lines.map((line, idx) => (
+                <tspan key={`${callout.id}-l${String(idx)}`} x={textCenterX} dy={idx === 0 ? 0 : lineHeight}>
+                  {line}
+                </tspan>
+              ))}
             </text>
           </g>
         );

@@ -3,6 +3,8 @@ import { ROOM_PRESETS, evaluateRoom, type RoomSpec } from "@golfsim/sim-core";
 import { describe, expect, it } from "vitest";
 import { drawRoundedRect } from "../../export/canvas-theme";
 import {
+  MIN_CALLOUT_GAP_X,
+  MIN_CALLOUT_GAP_Y,
   buildBlueprintScene,
   createViewportTransform,
   estimateTextWidthPx,
@@ -11,8 +13,13 @@ import {
   type ViewportRect,
 } from "../index";
 
-function rectsIntersect(a: ViewportRect, b: ViewportRect): boolean {
-  return a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+function rectsIntersect(a: ViewportRect, b: ViewportRect, padX = 0, padY = 0): boolean {
+  return (
+    a.x - padX < b.x + b.width &&
+    a.x + a.width + padX > b.x &&
+    a.y - padY < b.y + b.height &&
+    a.y + a.height + padY > b.y
+  );
 }
 
 function makeTestProjector(slug: string, throwMin: number, throwMax: number, lensShift: boolean): CatalogProduct {
@@ -184,7 +191,11 @@ describe("Blueprint shared scene model", () => {
     expect(scene.topView.hittingZoneRect).not.toBeNull();
     expect(scene.topView.launchMonitorDistanceLine).not.toBeNull();
     expect(scene.sideView.launchMonitorZone).not.toBeNull();
-    expect(scene.topView.callouts.some((c) => c.id === "top-launch-monitor-distance")).toBe(true);
+    const mergedLmCallout = scene.topView.callouts.find((c) => c.id === "top-launch-monitor");
+    expect(mergedLmCallout?.text).toContain("EYE XO");
+    expect(mergedLmCallout?.text).toContain("ahead");
+    expect(mergedLmCallout?.text).toContain("mount");
+    expect(scene.topView.callouts.some((c) => c.id === "top-launch-monitor-distance")).toBe(false);
     expect(scene.topView.callouts.some((c) => c.id === "top-hitting-zone")).toBe(true);
     expect(scene.sideView.callouts.some((c) => c.id === "side-overhead-collision")).toBe(true);
 
@@ -196,7 +207,9 @@ describe("Blueprint shared scene model", () => {
         expect(a.pillRect.x + a.pillRect.width).toBeLessThanOrEqual(view.viewWidth);
         expect(a.pillRect.y + a.pillRect.height).toBeLessThanOrEqual(view.viewHeight);
         for (let j = i + 1; j < view.callouts.length; j += 1) {
-          expect(rectsIntersect(a.pillRect, view.callouts[j]!.pillRect)).toBe(false);
+          expect(
+            rectsIntersect(a.pillRect, view.callouts[j]!.pillRect, MIN_CALLOUT_GAP_X - 0.1, MIN_CALLOUT_GAP_Y - 0.1),
+          ).toBe(false);
         }
       }
     }
@@ -319,5 +332,160 @@ describe("Blueprint shared scene model", () => {
     expect(ops[0]).toBe("beginPath");
     expect(ops.filter((op) => op === "arcTo")).toHaveLength(4);
     expect(ops[ops.length - 1]).toBe("closePath");
+  });
+
+  it("merges overhead launch monitor name+distance, moves secondary zone outside, and enforces spacing in ProTee VX + GT2000HDR collision", () => {
+    const source = { url: "https://example.com/specs", kind: "official" as const, checkedAt: "2026-12-08" };
+    const proTeeVx: CatalogProduct = {
+      slug: "protee-vx",
+      category: "launch-monitor",
+      brandSlug: "protee",
+      brandName: "ProTee United",
+      modelName: "ProTee VX",
+      availability: "current",
+      releaseYear: 2023,
+      predecessorSlug: null,
+      msrpUsd: 6500,
+      msrpSource: source,
+      baseVendorAnnualUsd: 0,
+      lastVerifiedAt: "2026-12-08",
+      images: [],
+      retailerListings: [],
+      parameters: {
+        [STANDARD_PARAM_KEYS.launchMonitor.placement]: { status: "present", value: "overhead", source },
+        [STANDARD_PARAM_KEYS.launchMonitor.bothHandsSeamless]: { status: "present", value: true, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm]: { status: "present", value: 2743, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.ballToScreenMinMm]: { status: "present", value: 2743, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm]: { status: "present", value: 1016, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneWidthMm]: { status: "present", value: 635, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneLengthMm]: { status: "present", value: 533, source },
+      },
+    };
+    const gt2000hdr = makeTestProjector("optoma-gt2000hdr", 0.496, 0.496, false);
+
+    const evaluation = evaluateRoom(ROOM_PRESETS["single-garage"], {
+      launchMonitor: proTeeVx,
+      projector: gt2000hdr,
+    });
+
+    for (const viewport of [defaultSize, canvasSize]) {
+      const scene = buildBlueprintScene({
+        evaluation,
+        unitSystem: "imperial",
+        topViewportSize: viewport,
+        sideViewportSize: viewport,
+      });
+
+      const { topView } = scene;
+      const lmCallout = topView.callouts.find((c) => c.id === "top-launch-monitor");
+      expect(lmCallout).toBeDefined();
+      expect(lmCallout?.text).toBe("ProTee VX · 3' 4\" ahead / 9' 0\" mount");
+      expect(topView.callouts.some((c) => c.id === "top-launch-monitor-distance")).toBe(false);
+
+      // Secondary hitting zone label moves outside the tight single-garage room with a leader line
+      const zoneCallout = topView.callouts.find((c) => c.id === "top-hitting-zone");
+      expect(zoneCallout).toBeDefined();
+      expect(zoneCallout?.text).toBe('25" × 21" Zone');
+      expect(zoneCallout?.leaderPoints.length).toBeGreaterThanOrEqual(2);
+      if (zoneCallout) {
+        const rightWallOuterX = topView.wallCollar.outerRect.x + topView.wallCollar.outerRect.width;
+        const leftWallOuterX = topView.wallCollar.outerRect.x;
+        const isOutside =
+          zoneCallout.pillRect.x >= rightWallOuterX ||
+          zoneCallout.pillRect.x + zoneCallout.pillRect.width <= leftWallOuterX;
+        expect(isOutside).toBe(true);
+      }
+
+      // Every callout maintains minimum spacing and stays clear of golfer silhouette and side walls
+      for (let i = 0; i < topView.callouts.length; i += 1) {
+        const a = topView.callouts[i]!;
+        expect(a.pillRect.x).toBeGreaterThanOrEqual(0);
+        expect(a.pillRect.y).toBeGreaterThanOrEqual(0);
+        expect(a.pillRect.x + a.pillRect.width).toBeLessThanOrEqual(topView.viewWidth);
+        expect(a.pillRect.y + a.pillRect.height).toBeLessThanOrEqual(topView.viewHeight);
+        for (const golfer of topView.golfers) {
+          expect(rectsIntersect(a.pillRect, golfer.bounds)).toBe(false);
+        }
+        for (let j = i + 1; j < topView.callouts.length; j += 1) {
+          const b = topView.callouts[j]!;
+          expect(rectsIntersect(a.pillRect, b.pillRect, MIN_CALLOUT_GAP_X - 0.1, MIN_CALLOUT_GAP_Y - 0.1)).toBe(false);
+        }
+      }
+    }
+
+    // Metric units also format the merged callout consistently without overlap
+    const metricEval = evaluateRoom(ROOM_PRESETS["single-garage"], {
+      launchMonitor: proTeeVx,
+      projector: gt2000hdr,
+      unitSystem: "metric",
+    });
+    const metricScene = buildBlueprintScene({
+      evaluation: metricEval,
+      unitSystem: "metric",
+      topViewportSize: defaultSize,
+      sideViewportSize: defaultSize,
+    });
+    const metricLm = metricScene.topView.callouts.find((c) => c.id === "top-launch-monitor");
+    expect(metricLm?.text).toBe("ProTee VX · 1.02 m ahead / 2.74 m mount");
+    for (let i = 0; i < metricScene.topView.callouts.length; i += 1) {
+      for (let j = i + 1; j < metricScene.topView.callouts.length; j += 1) {
+        expect(
+          rectsIntersect(
+            metricScene.topView.callouts[i]!.pillRect,
+            metricScene.topView.callouts[j]!.pillRect,
+            MIN_CALLOUT_GAP_X - 0.1,
+            MIN_CALLOUT_GAP_Y - 0.1,
+          ),
+        ).toBe(false);
+      }
+    }
+  });
+
+  it("merges rear and side launch monitor name+distance labels cleanly without crowding", () => {
+    const source = { url: "https://example.com/specs", kind: "official" as const, checkedAt: "2026-12-08" };
+    const sideLm: CatalogProduct = {
+      slug: "eye-mini-lite",
+      category: "launch-monitor",
+      brandSlug: "uneekor",
+      brandName: "Uneekor",
+      modelName: "EYE MINI LITE",
+      availability: "current",
+      releaseYear: 2024,
+      predecessorSlug: null,
+      msrpUsd: 2750,
+      msrpSource: source,
+      baseVendorAnnualUsd: 0,
+      lastVerifiedAt: "2026-12-08",
+      images: [],
+      retailerListings: [],
+      parameters: {
+        [STANDARD_PARAM_KEYS.launchMonitor.placement]: { status: "present", value: "side", source },
+        [STANDARD_PARAM_KEYS.launchMonitor.unitToBallMinMm]: { status: "present", value: 406, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneWidthMm]: { status: "present", value: 356, source },
+        [STANDARD_PARAM_KEYS.launchMonitor.hittingZoneLengthMm]: { status: "present", value: 457, source },
+      },
+    };
+    const ev = evaluateRoom(ROOM_PRESETS["single-garage"], { launchMonitor: sideLm });
+    const scene = buildBlueprintScene({
+      evaluation: ev,
+      unitSystem: "imperial",
+      topViewportSize: defaultSize,
+      sideViewportSize: defaultSize,
+    });
+    const lmCallout = scene.topView.callouts.find((c) => c.id === "top-launch-monitor");
+    expect(lmCallout?.text).toBe('EYE MINI LITE · 16" beside ball');
+    expect(scene.topView.callouts.some((c) => c.id === "top-launch-monitor-distance")).toBe(false);
+    for (let i = 0; i < scene.topView.callouts.length; i += 1) {
+      for (let j = i + 1; j < scene.topView.callouts.length; j += 1) {
+        expect(
+          rectsIntersect(
+            scene.topView.callouts[i]!.pillRect,
+            scene.topView.callouts[j]!.pillRect,
+            MIN_CALLOUT_GAP_X - 0.1,
+            MIN_CALLOUT_GAP_Y - 0.1,
+          ),
+        ).toBe(false);
+      }
+    }
   });
 });

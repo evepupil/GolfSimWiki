@@ -64,9 +64,13 @@ export interface RecommendRoomRescuesOptions {
   readonly unitSystem?: UnitSystem | undefined;
 }
 
+type RescueProblemSeverity =
+  "fatal_width" | "fatal_ceiling" | "driver_or_obstacle_danger" | "warn_constraint" | "advisory";
+
 interface RankedRescue {
   readonly suggestion: RoomRescueSuggestion;
   readonly resolvedSeverity: SafetyStatus | null;
+  readonly problemSeverity: RescueProblemSeverity;
 }
 
 function compareProductsByPriceAsc(a: CatalogProduct, b: CatalogProduct): number {
@@ -176,8 +180,18 @@ function findBestCeilingBaffle(
   return fitting[0] ?? null;
 }
 
+function getFatalBlockRank(entry: RankedRescue): number {
+  if (entry.problemSeverity === "fatal_width") {
+    return 0;
+  }
+  if (entry.problemSeverity === "fatal_ceiling") {
+    return 1;
+  }
+  return 2;
+}
+
 function getRescuePriorityTier(entry: RankedRescue): number {
-  const { suggestion, resolvedSeverity } = entry;
+  const { suggestion, resolvedSeverity, problemSeverity } = entry;
   if (suggestion.resolvesIssue && resolvedSeverity === "danger") {
     return 0;
   }
@@ -187,7 +201,10 @@ function getRescuePriorityTier(entry: RankedRescue): number {
   if (suggestion.recoveredMm > 0) {
     return 2;
   }
-  return 3;
+  if (problemSeverity === "driver_or_obstacle_danger") {
+    return 3;
+  }
+  return 4;
 }
 
 function hasOneClickAction(suggestion: RoomRescueSuggestion): boolean {
@@ -227,12 +244,18 @@ export function recommendRoomRescues(
   if (openerConflict !== undefined && !openerAlreadySolved) {
     const dropMm = Math.max(MIN_OPENER_DROP_MM, room.obstacles.openerDropMm ?? DEFAULT_OVERHEAD_OPENER_DROP_MM);
     const { fitting: jackshaft, hasCatalogOptions } = findBestJackshaftAccessory(activeProducts, room, unitSystem);
+    const openerSeverity: RescueProblemSeverity = !swing.canSwingIrons
+      ? "fatal_ceiling"
+      : openerConflict.severity === "danger"
+        ? "driver_or_obstacle_danger"
+        : "warn_constraint";
 
     if (jackshaft !== null) {
       const productName = formatProductDisplayName(jackshaft);
       const bareNote = !swing.canSwingDriver ? " (bare ceiling still below driver minimum)" : "";
       ranked.push({
         resolvedSeverity: openerConflict.severity,
+        problemSeverity: openerSeverity,
         suggestion: {
           id: "jackshaft_opener",
           title: "Switch to Wall-Mount Jackshaft Opener",
@@ -249,6 +272,7 @@ export function recommendRoomRescues(
     } else if (!hasCatalogOptions) {
       ranked.push({
         resolvedSeverity: openerConflict.severity,
+        problemSeverity: openerSeverity,
         suggestion: {
           id: "jackshaft_opener",
           title: "Convert to Wall-Mount Jackshaft Opener",
@@ -263,6 +287,7 @@ export function recommendRoomRescues(
     } else {
       ranked.push({
         resolvedSeverity: null,
+        problemSeverity: openerSeverity,
         suggestion: {
           id: "jackshaft_opener",
           title: "Relocate Overhead Opener Rail",
@@ -283,6 +308,11 @@ export function recommendRoomRescues(
       const afterSwing = calculateSwingClearance({ ...room, matThicknessMm: thinnest.thicknessMm });
       const resolvesIssue = !swing.canSwingDriver ? afterSwing.canSwingDriver : afterSwing.ceilingStatus === "safe";
       const matName = formatProductDisplayName(thinnest.product);
+      const matSeverity: RescueProblemSeverity = !swing.canSwingIrons
+        ? "fatal_ceiling"
+        : swing.ceilingStatus === "danger"
+          ? "driver_or_obstacle_danger"
+          : "warn_constraint";
 
       let description: string;
       if (!swing.canSwingDriver) {
@@ -300,6 +330,7 @@ export function recommendRoomRescues(
 
       ranked.push({
         resolvedSeverity: resolvesIssue ? swing.ceilingStatus : null,
+        problemSeverity: matSeverity,
         suggestion: {
           id: "thinner_mat",
           title: "Use a Thinner Hitting Mat",
@@ -331,6 +362,7 @@ export function recommendRoomRescues(
 
     ranked.push({
       resolvedSeverity: "warn",
+      problemSeverity: "warn_constraint",
       suggestion: {
         id: "narrow_offset",
         title,
@@ -355,6 +387,7 @@ export function recommendRoomRescues(
     if (totalSideMm > 0 && sideClearedSwing.lateralStatus !== "danger") {
       ranked.push({
         resolvedSeverity: "danger",
+        problemSeverity: "fatal_width",
         suggestion: {
           id: "reclaim_side_clearance",
           title: "Reclaim Side Door Clearance",
@@ -372,13 +405,37 @@ export function recommendRoomRescues(
         },
       });
     } else {
+      if (totalSideMm > 0) {
+        const remainingWidthShortfallMm = Math.max(0, MIN_OFFSET_VIABLE_WIDTH_MM - sideClearedSwing.usableWidthMm);
+        ranked.push({
+          resolvedSeverity: null,
+          problemSeverity: "fatal_width",
+          suggestion: {
+            id: "reclaim_side_clearance",
+            title: "Reclaim Side Door Clearance",
+            description: `Clearing ${fmtSmall(totalSideMm, 0)} reserved side clearance opens usable width to ${fmtDim(sideClearedSwing.usableWidthMm)} (still ${fmtSmall(remainingWidthShortfallMm, 0)} below the ${fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM)} minimum).`,
+            recoveredMm: totalSideMm,
+            resolvesIssue: false,
+            targetConstraint: "lateral",
+            roomPatch: {
+              obstacles: {
+                sideClearanceLeftMm: 0,
+                sideClearanceRightMm: 0,
+              },
+            },
+            actionLabel: "Apply",
+          },
+        });
+      }
+
       const widthShortfallMm = Math.max(0, MIN_OFFSET_VIABLE_WIDTH_MM - swing.usableWidthMm);
       ranked.push({
         resolvedSeverity: null,
+        problemSeverity: "fatal_width",
         suggestion: {
           id: "narrow_offset",
-          title: "Bay Width Below 9'0\" Minimum",
-          description: `Usable width is ${fmtSmall(widthShortfallMm, 0)} below the ${fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM)} minimum even with full offset; test slow practice swings before ordering.`,
+          title: `Bay Width Below ${fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM)} Minimum`,
+          description: `Usable width is ${fmtSmall(widthShortfallMm, 0)} below the ${fmtDim(MIN_OFFSET_VIABLE_WIDTH_MM)} minimum, even with a full hitting offset.`,
           recoveredMm: 0,
           resolvesIssue: false,
           targetConstraint: "lateral",
@@ -394,9 +451,16 @@ export function recommendRoomRescues(
     const baffleName = baffle !== null ? formatProductDisplayName(baffle) : null;
     const beamClearanceStr =
       beamConflict.clearanceHeightMm !== undefined ? fmtDim(beamConflict.clearanceHeightMm) : "low";
+    const beamSeverity: RescueProblemSeverity =
+      beamConflict.clearanceHeightMm !== undefined && beamConflict.clearanceHeightMm < swing.ironMinCeilingMm
+        ? "fatal_ceiling"
+        : beamConflict.severity === "danger"
+          ? "driver_or_obstacle_danger"
+          : "advisory";
 
     ranked.push({
       resolvedSeverity: null,
+      problemSeverity: beamSeverity,
       suggestion: {
         id: "low_beam_baffle",
         title: "Pad Low Beam / Duct Zone",
@@ -416,8 +480,9 @@ export function recommendRoomRescues(
     });
   }
 
-  // 5. Tiny ceiling shortfall (<= 2 in / 51 mm): advise foam noodle test swing without promising safety
+  // 5. Tiny ceiling shortfall (<= 2 in / 51 mm): advise foam noodle test swing only when bay width and irons are playable
   if (
+    swing.lateralStatus !== "danger" &&
     !swing.canSwingDriver &&
     swing.canSwingIrons &&
     swing.driverMarginMm < 0 &&
@@ -426,6 +491,7 @@ export function recommendRoomRescues(
     const gapMm = Math.abs(swing.driverMarginMm);
     ranked.push({
       resolvedSeverity: null,
+      problemSeverity: "advisory",
       suggestion: {
         id: "foam_noodle_test",
         title: "Test Swing With a Foam Noodle",
@@ -438,6 +504,10 @@ export function recommendRoomRescues(
   }
 
   ranked.sort((a, b) => {
+    const fatalDiff = getFatalBlockRank(a) - getFatalBlockRank(b);
+    if (fatalDiff !== 0) {
+      return fatalDiff;
+    }
     const tierDiff = getRescuePriorityTier(a) - getRescuePriorityTier(b);
     if (tierDiff !== 0) {
       return tierDiff;

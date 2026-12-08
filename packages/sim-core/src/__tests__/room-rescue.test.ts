@@ -48,8 +48,16 @@ describe("room-rescue suggestions", () => {
     expect(foam?.recoveredMm).toBe(0);
     expect(foam?.description.toLowerCase()).toContain("does not guarantee");
 
-    // Jackshaft opener resolves a hard danger blocker so it ranks first
-    expect(rescues[0]?.id).toBe("jackshaft_opener");
+    // Default single garage preserves priority order: jackshaft opener -> narrow offset -> thinner mat -> foam noodle
+    expect(rescues.map((r) => r.id)).toEqual(["jackshaft_opener", "narrow_offset", "thinner_mat", "foam_noodle_test"]);
+
+    // Without a thinner mat (matching real catalog 41 mm min), default single garage order stays jackshaft -> offset -> foam noodle
+    const noMatBundle: CatalogBundle = { ...bundle, products: bundle.products.filter((p) => p.category !== "mat") };
+    expect(recommendRoomRescues(single, noMatBundle).map((r) => r.id)).toEqual([
+      "jackshaft_opener",
+      "narrow_offset",
+      "foam_noodle_test",
+    ]);
   });
 
   it("omits jackshaft recommendation once a jackshaft accessory is already applied", () => {
@@ -221,5 +229,80 @@ describe("room-rescue suggestions", () => {
     expect(baffle).toBeDefined();
     expect(baffle?.resolvesIssue).toBe(false);
     expect(baffle?.selectionPatch?.accessorySlug).toBe("ceiling-foam-baffle");
+  });
+
+  it("ranks fatal width guidance first and suppresses foam-noodle test in unplayable 6'x30'x9' rooms", () => {
+    const narrow6x30NoOpener: RoomSpec = {
+      ...ROOM_PRESETS["single-garage"],
+      widthMm: 1829,
+      depthMm: 9144,
+      ceilingMm: 2743,
+      obstacles: {
+        ...ROOM_PRESETS["single-garage"].obstacles,
+        hasOverheadGarageOpener: false,
+      },
+    };
+    const noOpenerRescues = recommendRoomRescues(narrow6x30NoOpener, bundle);
+    expect(noOpenerRescues[0]?.id).toBe("narrow_offset");
+    expect(noOpenerRescues[0]?.title).toContain("9'0\" Minimum");
+    expect(noOpenerRescues[0]?.description).toContain("36 in below");
+    expect(noOpenerRescues.some((r) => r.id === "foam_noodle_test")).toBe(false);
+
+    // Even when an overhead opener and a thicker mat (driver-only limit) are present, fatal width stays first
+    const narrow6x30WithOpenerAndThickMat: RoomSpec = {
+      ...ROOM_PRESETS["single-garage"],
+      widthMm: 1829,
+      depthMm: 9144,
+      ceilingMm: 2743,
+      matThicknessMm: 64,
+    };
+    const multiLimitRescues = recommendRoomRescues(narrow6x30WithOpenerAndThickMat, bundle);
+    expect(multiLimitRescues[0]?.id).toBe("narrow_offset");
+    expect(multiLimitRescues.some((r) => r.id === "foam_noodle_test")).toBe(false);
+
+    // When 6'0" usable width is caused by side door clearance in a 9'6"+ bay, side-clearance reclaim leads
+    const reclaimableNarrow: RoomSpec = {
+      ...ROOM_PRESETS["single-garage"],
+      widthMm: 3048,
+      depthMm: 9144,
+      ceilingMm: 2743,
+      obstacles: {
+        ...ROOM_PRESETS["single-garage"].obstacles,
+        sideClearanceLeftMm: 1219,
+      },
+    };
+    const reclaimRescues = recommendRoomRescues(reclaimableNarrow, bundle);
+    expect(reclaimRescues[0]?.id).toBe("reclaim_side_clearance");
+
+    // Partial side-clearance reclaim in an 8'x30' room still ranks ahead of generic width notice and ceiling tips
+    const partialReclaimRoom: RoomSpec = {
+      ...ROOM_PRESETS["single-garage"],
+      widthMm: 2438,
+      depthMm: 9144,
+      ceilingMm: 2743,
+      obstacles: {
+        ...ROOM_PRESETS["single-garage"].obstacles,
+        hasOverheadGarageOpener: false,
+        sideClearanceLeftMm: 610,
+      },
+    };
+    const partialReclaimRescues = recommendRoomRescues(partialReclaimRoom, bundle);
+    expect(partialReclaimRescues.map((r) => r.id)).toEqual(["reclaim_side_clearance", "narrow_offset", "thinner_mat"]);
+    expect(partialReclaimRescues[0]?.resolvesIssue).toBe(false);
+    expect(partialReclaimRescues[0]?.description).toContain("12 in below");
+  });
+
+  it("ranks fatal iron-ceiling limits ahead of non-fatal narrow-bay offset warnings", () => {
+    const tooLowForIrons: RoomSpec = {
+      ...ROOM_PRESETS["single-garage"],
+      ceilingMm: 2515,
+      matThicknessMm: 64,
+      obstacles: {
+        ...ROOM_PRESETS["single-garage"].obstacles,
+        hasOverheadGarageOpener: false,
+      },
+    };
+    const rescues = recommendRoomRescues(tooLowForIrons, bundle);
+    expect(rescues.map((r) => r.id)).toEqual(["thinner_mat", "narrow_offset"]);
   });
 });

@@ -3,7 +3,12 @@ import type { RoomEvaluationResult } from "@golfsim/sim-core";
 import { resolveCalloutPlacements } from "./callouts";
 import { buildTopViewGolfers } from "./golfer-shapes";
 import { buildTopProjectorShape, type ClampedProjectorPosition } from "./projector-shapes";
-import { buildTopViewCalloutSeeds, buildTopViewExclusions, mapSceneRect } from "./scene-callout-seeds";
+import {
+  buildTopViewCalloutSeeds,
+  buildTopViewExclusions,
+  buildTopViewOutsideLanes,
+  mapSceneRect,
+} from "./scene-callout-seeds";
 import type { BlueprintTopViewScene, SceneBallMarker, SceneLineItem, SceneOffsetArrow, SceneRectItem } from "./types";
 import { buildGridAndTicks, createViewportTransform } from "./viewport";
 
@@ -307,14 +312,36 @@ export function buildTopViewScene(
     };
   });
 
-  const seeds = buildTopViewCalloutSeeds(evaluation, unitSystem, compact, vp, matRectPx, launchMonitorZone.rect);
-  const exclusions = buildTopViewExclusions(vp, compact, screenPt1, screenPt2, golfers, ballMarkers);
+  const outsideLanes = buildTopViewOutsideLanes(evaluation, vp, compact);
+  const seeds = buildTopViewCalloutSeeds(
+    evaluation,
+    unitSystem,
+    compact,
+    vp,
+    matRectPx,
+    launchMonitorZone.rect,
+    outsideLanes,
+  );
+  const exclusions = buildTopViewExclusions(
+    vp,
+    compact,
+    screenPt1,
+    screenPt2,
+    golfers,
+    ballMarkers,
+    hittingZoneRect,
+    launchMonitorZone.rect,
+    obstacles,
+    offsetArrow,
+    projUnitResult.unit.chassisRect,
+  );
   const callouts = resolveCalloutPlacements({
     viewWidth: width,
     viewHeight: height,
     compact,
     seeds,
     exclusions,
+    outsideLanes,
     measureTextWidth,
   });
 

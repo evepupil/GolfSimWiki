@@ -210,6 +210,7 @@ export interface SceneWedgeTrajectory {
 export interface SceneCallout {
   readonly id: string;
   readonly text: string;
+  readonly lines?: readonly string[] | undefined;
   readonly status: SemanticTone;
   readonly icon: StatusIconKind;
   readonly dashedBorder: boolean;

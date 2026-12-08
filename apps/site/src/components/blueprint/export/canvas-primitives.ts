@@ -221,13 +221,17 @@ export function drawCalloutsLayer(
       ctx.restore();
     }
 
+    const lines = callout.lines && callout.lines.length > 0 ? callout.lines : [callout.text];
+    const isMultiline = lines.length > 1;
+    const cornerRadius = Math.min(10, callout.pillRect.height / 2);
+
     drawRoundedRect(
       ctx,
       callout.pillRect.x,
       callout.pillRect.y,
       callout.pillRect.width,
       callout.pillRect.height,
-      callout.pillRect.height / 2,
+      cornerRadius,
     );
     ctx.fillStyle = palette.card;
     ctx.fill();
@@ -248,8 +252,11 @@ export function drawCalloutsLayer(
     const leftPad = 6.5;
     const rightPad = 6.5;
     const iconGap = 4.5;
+    const lineHeight = callout.fontSize * 1.24;
     const iconX = callout.pillRect.x + leftPad;
-    const iconY = callout.pillRect.y + (callout.pillRect.height - iconSize) / 2;
+    const iconY = isMultiline
+      ? callout.pillRect.y + 5.5
+      : callout.pillRect.y + (callout.pillRect.height - iconSize) / 2;
 
     if (hasIcon) {
       drawCanvasVectorStatusIcon(ctx, callout.icon, iconX, iconY, iconSize, colors.fg);
@@ -262,13 +269,18 @@ export function drawCalloutsLayer(
         iconGap +
         (callout.pillRect.width - leftPad - iconSize - iconGap - rightPad) / 2
       : callout.pillRect.x + callout.pillRect.width / 2;
-    const textY = callout.pillRect.y + callout.pillRect.height / 2 + callout.fontSize * 0.34;
+    const blockHeight = lines.length * lineHeight;
+    const firstLineY = isMultiline
+      ? callout.pillRect.y + (callout.pillRect.height - blockHeight) / 2 + callout.fontSize * 0.92
+      : callout.pillRect.y + callout.pillRect.height / 2 + callout.fontSize * 0.34;
 
     ctx.save();
     ctx.fillStyle = colors.fg;
     ctx.font = `600 ${String(callout.fontSize)}px ${FONT_STACK}`;
     ctx.textAlign = "center";
-    ctx.fillText(callout.text, textCenterX, textY);
+    lines.forEach((line, idx) => {
+      ctx.fillText(line, textCenterX, firstLineY + idx * lineHeight);
+    });
     ctx.restore();
   }
 }
