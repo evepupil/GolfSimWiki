@@ -14,6 +14,7 @@ import type {
 } from "@golfsim/catalog";
 import { inspectImageBuffer, openCatalogDatabase } from "@golfsim/storage";
 import {
+  auditProductStructuredData,
   decodeHtmlEntities,
   escapeCsvCell,
   exportCatalogSiteAssets,
@@ -582,5 +583,46 @@ describe("@golfsim/build static asset export, GEO open data, and output verifier
     expect(brokenReport.brokenLinks.map((b) => b.resolvedPath)).toEqual(
       expect.arrayContaining(["/missing-from-out/", "/calculator/", "/catalog-images/missing-2x.webp", "/calculator/"]),
     );
+  });
+
+  it("flags Product JSON-LD without offers or with a $0 price so GSC product snippet errors fail the build", async () => {
+    const jsonLd = (data: unknown) => `<script type="application/ld+json">${JSON.stringify(data)}</script>`;
+    const breadcrumb = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [] };
+    const product = (name: string, offers?: unknown) => ({
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name,
+      ...(offers === undefined ? {} : { offers }),
+    });
+
+    expect(
+      auditProductStructuredData(
+        jsonLd(product("Optoma ZH450ST", { "@type": "Offer", price: 1999, priceCurrency: "USD" })) + jsonLd(breadcrumb),
+      ),
+    ).toEqual([]);
+    expect(auditProductStructuredData(jsonLd(breadcrumb))).toEqual([]);
+    expect(auditProductStructuredData(jsonLd(product("Optoma ZW350ST")))).toEqual([
+      'Product "Optoma ZW350ST" has no offers',
+    ]);
+    expect(
+      auditProductStructuredData(jsonLd(product("Uneekor VIEW", { "@type": "Offer", price: 0, priceCurrency: "USD" }))),
+    ).toEqual(['Product "Uneekor VIEW" has no offer with a positive price and priceCurrency']);
+    expect(auditProductStructuredData('<script type="application/ld+json">{oops</script>')).toEqual([
+      "JSON-LD block is not valid JSON",
+    ]);
+
+    const outDir = join(tempDir, "jsonld-out");
+    await mkdir(join(outDir, "projectors", "optoma-zw350st"), { recursive: true });
+    await writeFile(join(outDir, "index.html"), `<!doctype html><html><body>${jsonLd(breadcrumb)}</body></html>`);
+    await writeFile(
+      join(outDir, "projectors", "optoma-zw350st", "index.html"),
+      `<!doctype html><html><body>${jsonLd(product("Optoma ZW350ST"))}</body></html>`,
+    );
+
+    const report = await verifyStaticExportDir(outDir, { requiredFiles: [] });
+    expect(report.ok).toBe(false);
+    expect(report.errors).toEqual([
+      expect.objectContaining({ code: "INVALID_STRUCTURED_DATA", filePath: "projectors/optoma-zw350st/index.html" }),
+    ]);
   });
 });

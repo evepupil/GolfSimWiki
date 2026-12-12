@@ -21,6 +21,7 @@ export {
   DEFAULT_REQUIRED_OUT_FILES,
   WORKERS_STATIC_MAX_FILES,
   WORKERS_STATIC_MAX_FILE_BYTES,
+  auditProductStructuredData,
   decodeHtmlEntities,
   verifyStaticExportDir,
   type BrokenLinkEntry,

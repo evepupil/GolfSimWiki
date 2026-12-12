@@ -15,7 +15,8 @@ export type StaticExportIssueCode =
   | "INVALID_HEADERS"
   | "INSECURE_INTERNAL_LINK"
   | "SITEMAP_BROKEN_LOC"
-  | "BROKEN_INTERNAL_LINK";
+  | "BROKEN_INTERNAL_LINK"
+  | "INVALID_STRUCTURED_DATA";
 
 export interface StaticExportIssue {
   readonly code: StaticExportIssueCode;
@@ -193,6 +194,85 @@ function extractHtmlReferences(html: string): ExtractedHtmlReference[] {
   }
 
   return refs;
+}
+
+const JSON_LD_SCRIPT_PATTERN = /<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+
+function hasSchemaType(node: Record<string, unknown>, typeName: string): boolean {
+  const rawType = node["@type"];
+  return Array.isArray(rawType) ? rawType.includes(typeName) : rawType === typeName;
+}
+
+function collectSchemaNodesOfType(value: unknown, typeName: string, found: Record<string, unknown>[]): void {
+  if (Array.isArray(value)) {
+    for (const item of value) {
+      collectSchemaNodesOfType(item, typeName, found);
+    }
+    return;
+  }
+  if (typeof value !== "object" || value === null) {
+    return;
+  }
+  const node = value as Record<string, unknown>;
+  if (hasSchemaType(node, typeName)) {
+    found.push(node);
+  }
+  for (const child of Object.values(node)) {
+    collectSchemaNodesOfType(child, typeName, found);
+  }
+}
+
+function isValidPositiveOffer(offer: unknown): boolean {
+  if (typeof offer !== "object" || offer === null) {
+    return false;
+  }
+  const record = offer as Record<string, unknown>;
+  const rawPrice = record["price"] ?? record["lowPrice"];
+  const price = typeof rawPrice === "string" ? Number(rawPrice) : rawPrice;
+  const currency = record["priceCurrency"];
+  return (
+    typeof price === "number" &&
+    Number.isFinite(price) &&
+    price > 0 &&
+    typeof currency === "string" &&
+    currency.trim().length > 0
+  );
+}
+
+/**
+ * Google 产品摘要的硬门槛：每个 Product 都必须带价格大于 0、写明币种的 offers。
+ * 目录缺价时生成器漏掉 offers、免费软件写出 0 元报价，都会在 Search Console 里记成严重问题，构建期就拦下。
+ */
+export function auditProductStructuredData(html: string): string[] {
+  const problems: string[] = [];
+  for (const match of html.matchAll(JSON_LD_SCRIPT_PATTERN)) {
+    const rawJson = (match[1] ?? "").trim();
+    if (rawJson === "") {
+      continue;
+    }
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(rawJson);
+    } catch {
+      problems.push("JSON-LD block is not valid JSON");
+      continue;
+    }
+    const products: Record<string, unknown>[] = [];
+    collectSchemaNodesOfType(parsed, "Product", products);
+    for (const product of products) {
+      const name = typeof product["name"] === "string" ? product["name"] : "(unnamed)";
+      const offers = product["offers"];
+      if (offers === undefined || offers === null) {
+        problems.push(`Product "${name}" has no offers`);
+        continue;
+      }
+      const offerList: unknown[] = Array.isArray(offers) ? offers : [offers];
+      if (!offerList.some(isValidPositiveOffer)) {
+        problems.push(`Product "${name}" has no offer with a positive price and priceCurrency`);
+      }
+    }
+  }
+  return problems;
 }
 
 function pageUrlDirectoryOf(relativeHtmlPath: string): string {
@@ -498,6 +578,15 @@ export async function verifyStaticExportDir(
     const htmlContent = await readFile(join(resolvedOutDir, ...htmlFile.relativePath.split("/")), "utf8");
     const pageUrlDir = pageUrlDirectoryOf(htmlFile.relativePath);
     const references = extractHtmlReferences(htmlContent);
+
+    for (const problem of auditProductStructuredData(htmlContent)) {
+      errors.push({
+        code: "INVALID_STRUCTURED_DATA",
+        severity: "error",
+        filePath: htmlFile.relativePath,
+        message: `${problem} in ${htmlFile.relativePath}; Google product snippets require offers with a price above 0`,
+      });
+    }
 
     for (const ref of references) {
       const classified = classifyHtmlUrl(ref.rawUrl, pageUrlDir, originUrl);
