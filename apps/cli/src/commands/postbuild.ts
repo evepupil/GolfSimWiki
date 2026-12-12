@@ -42,6 +42,15 @@ export async function runPostbuildCommand(ctx: CliContext, args: ParsedCliArgs):
     `Static export audit: files=${String(report.totalFiles)}, html=${String(report.htmlFilesCount)}, internalLinks=${String(report.checkedInternalLinks)}, brokenLinks=${String(report.brokenLinks.length)}, errors=${String(report.errors.length)}`,
   );
 
+  if (report.contentQuality !== undefined) {
+    const similarity = Object.entries(report.contentQuality.maxSimilarityByTemplate)
+      .map(([template, value]) => `${template}=${String(value)}`)
+      .join(", ");
+    ctx.writeOut(
+      `Content quality: ${String(report.contentQuality.checkedPages)} templated page(s); max same-template similarity ${similarity.length > 0 ? similarity : "n/a"}`,
+    );
+  }
+
   for (const warn of report.warnings) {
     ctx.writeOut(`  WARN [${warn.code}] ${warn.filePath}: ${warn.message}`);
   }

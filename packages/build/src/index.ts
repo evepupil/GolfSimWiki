@@ -30,3 +30,18 @@ export {
   type VerifyStaticExportOptions,
   type VerifyStaticExportReport,
 } from "./verify-out.js";
+export {
+  DEFAULT_MAX_TEMPLATE_SIMILARITY,
+  DEFAULT_MIN_UNIQUE_WORDS,
+  PAGE_TEMPLATE_ATTRIBUTE,
+  auditContentQuality,
+  buildShingles,
+  extractMainText,
+  jaccardSimilarity,
+  readPageTemplate,
+  tokenizeWords,
+  type ContentQualityFinding,
+  type ContentQualityOptions,
+  type ContentQualityPage,
+  type ContentQualityReport,
+} from "./content-quality.js";

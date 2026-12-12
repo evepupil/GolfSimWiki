@@ -1,6 +1,12 @@
 import { existsSync } from "node:fs";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path, { join, resolve } from "node:path";
+import {
+  auditContentQuality,
+  type ContentQualityOptions,
+  type ContentQualityPage,
+  type ContentQualityReport,
+} from "./content-quality.js";
 
 export const WORKERS_STATIC_MAX_FILES = 20_000;
 export const WORKERS_STATIC_MAX_FILE_BYTES = 25 * 1024 * 1024;
@@ -16,7 +22,9 @@ export type StaticExportIssueCode =
   | "INSECURE_INTERNAL_LINK"
   | "SITEMAP_BROKEN_LOC"
   | "BROKEN_INTERNAL_LINK"
-  | "INVALID_STRUCTURED_DATA";
+  | "INVALID_STRUCTURED_DATA"
+  | "THIN_CONTENT"
+  | "NEAR_DUPLICATE_CONTENT";
 
 export interface StaticExportIssue {
   readonly code: StaticExportIssueCode;
@@ -37,6 +45,7 @@ export interface VerifyStaticExportOptions {
   readonly maxFiles?: number;
   readonly maxFileBytes?: number;
   readonly requiredFiles?: readonly string[];
+  readonly contentQuality?: ContentQualityOptions;
 }
 
 export interface VerifyStaticExportReport {
@@ -49,6 +58,8 @@ export interface VerifyStaticExportReport {
   readonly brokenLinks: readonly BrokenLinkEntry[];
   readonly errors: readonly StaticExportIssue[];
   readonly warnings: readonly StaticExportIssue[];
+  /** Templated pages checked by the content quality gate and the worst same-template similarity seen. */
+  readonly contentQuality?: Pick<ContentQualityReport, "checkedPages" | "maxSimilarityByTemplate">;
 }
 
 interface ScannedFile {
@@ -573,9 +584,11 @@ export async function verifyStaticExportDir(
   }
 
   const htmlFiles = files.filter((f) => f.relativePath.endsWith(".html"));
+  const qualityPages: ContentQualityPage[] = [];
 
   for (const htmlFile of htmlFiles) {
     const htmlContent = await readFile(join(resolvedOutDir, ...htmlFile.relativePath.split("/")), "utf8");
+    qualityPages.push({ filePath: htmlFile.relativePath, html: htmlContent });
     const pageUrlDir = pageUrlDirectoryOf(htmlFile.relativePath);
     const references = extractHtmlReferences(htmlContent);
 
@@ -634,8 +647,28 @@ export async function verifyStaticExportDir(
     }
   }
 
+  const quality = auditContentQuality(qualityPages, options?.contentQuality);
+  for (const finding of quality.findings) {
+    if (finding.kind === "thin") {
+      errors.push({
+        code: "THIN_CONTENT",
+        severity: "error",
+        filePath: finding.filePath,
+        message: `"${finding.template}" page has only ${String(finding.uniqueWords)} distinct words in its main content`,
+      });
+    } else {
+      errors.push({
+        code: "NEAR_DUPLICATE_CONTENT",
+        severity: "error",
+        filePath: finding.filePath,
+        message: `"${finding.template}" page is ${String(finding.similarity)} similar to ${finding.otherFilePath}`,
+      });
+    }
+  }
+
   return {
     ok: errors.length === 0,
+    contentQuality: { checkedPages: quality.checkedPages, maxSimilarityByTemplate: quality.maxSimilarityByTemplate },
     outDir: resolvedOutDir,
     totalFiles: files.length,
     htmlFilesCount: htmlFiles.length,
