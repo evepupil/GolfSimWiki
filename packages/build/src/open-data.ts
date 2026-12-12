@@ -229,6 +229,27 @@ function buildLlmsTxt(
     `- [Open Data & Citations Portal](${origin}/data/)`,
   );
 
+  if (bundle.hubs.length > 0) {
+    lines.push("", "## Room Planning Guides", "");
+    for (const hub of bundle.hubs) {
+      lines.push(`- [${hub.title}](${origin}/guides/${hub.slug}/): ${hub.description}`);
+    }
+  }
+
+  const spaceProducts = bundle.spaceRequirementPages
+    .map((page) => bundle.products.find((product) => product.slug === page.productSlug))
+    .filter((product): product is CatalogProduct => product !== undefined);
+  if (spaceProducts.length > 0) {
+    const launchMonitorRoute = resolveCategoryRouteSlug("launch-monitor", categoryMap, outDir);
+    lines.push("", "## Launch Monitor Space Requirements", "");
+    for (const product of spaceProducts) {
+      const name = formatFullProductName(product.brandName, product.modelName);
+      lines.push(
+        `- [${name} space requirements](${origin}/${launchMonitorRoute}/${product.slug}/space-requirements/): Room depth, width, ceiling and common rooms checked.`,
+      );
+    }
+  }
+
   if (bundle.guides.length > 0) {
     lines.push("", "## Curated Scenario Guides", "");
     for (const guide of bundle.guides) {
@@ -837,15 +858,34 @@ function buildRouteLastModMap(
     byRoute.set(`/brands/${brand.slug}/`, brandMaxDate.get(brand.slug) ?? fallbackDate);
   }
 
+  // Content pages change when either their editorial text (updatedAt) or the model data they render changes.
+  const latest = (...dates: readonly (string | undefined)[]): string => {
+    const valid = dates.filter((date): date is string => date !== undefined && date !== "");
+    return valid.length > 0 ? valid.reduce((a, b) => (b > a ? b : a)) : fallbackDate;
+  };
+
   for (const pair of bundle.curatedVsPairs) {
-    const dateA = productDateBySlug.get(pair.productASlug) ?? "";
-    const dateB = productDateBySlug.get(pair.productBSlug) ?? "";
-    const best = dateA >= dateB ? dateA : dateB;
-    byRoute.set(`/vs/${pair.slug}/`, best !== "" ? best : fallbackDate);
+    byRoute.set(
+      `/vs/${pair.slug}/`,
+      latest(productDateBySlug.get(pair.productASlug), productDateBySlug.get(pair.productBSlug), pair.updatedAt),
+    );
   }
 
   for (const guide of bundle.guides) {
-    byRoute.set(`/guides/${guide.slug}/`, categoryMaxDate.get(guide.category) ?? fallbackDate);
+    byRoute.set(`/guides/${guide.slug}/`, latest(categoryMaxDate.get(guide.category), guide.updatedAt));
+  }
+
+  for (const hub of bundle.hubs) {
+    const dataCategory: CategoryId = hub.topic === "projector-distance" ? "projector" : "launch-monitor";
+    byRoute.set(`/guides/${hub.slug}/`, latest(categoryMaxDate.get(dataCategory), hub.updatedAt));
+  }
+
+  const launchMonitorRoute = resolveCategoryRouteSlug("launch-monitor", categoryMap, outDir);
+  for (const page of bundle.spaceRequirementPages) {
+    byRoute.set(
+      `/${launchMonitorRoute}/${page.productSlug}/space-requirements/`,
+      latest(productDateBySlug.get(page.productSlug), page.updatedAt),
+    );
   }
 
   return { byRoute, fallbackDate };

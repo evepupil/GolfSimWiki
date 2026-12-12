@@ -570,5 +570,7 @@ export function createTestCatalogBundle(): CatalogBundle {
     retailers: [],
     curatedVsPairs: [],
     guides: [],
+    hubs: [],
+    spaceRequirementPages: [],
   };
 }

@@ -6,7 +6,14 @@
     "category": "launch-monitor",
     "filterPreset": {
       "min_ceiling_height_mm": 2743
-    }
+    },
+    "intro": "A 9 ft ceiling fits a full driver swing for golfers up to about {tallestDriver9ft} on a {referenceMat} mat, so the golfer's height matters more than the launch monitor. The models below publish a minimum ceiling of 9 ft or less, which means the manufacturer has confirmed they work in a room this tall. Floor units that do not publish a ceiling figure generally work too, as long as the swing itself clears.",
+    "tips": [
+      "Measure from the top of the mat to the lowest beam, duct or light above the swing, not to the flat ceiling.",
+      "Ceiling-mounted units need the ceiling inside their mounting range, and 9 ft sits at the low end of most ranges.",
+      "Golfers taller than {tallestDriver9ft} should check the ceiling height table for the clearance they actually need."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "10ft-narrow-garage-side-launch-monitors",
@@ -17,7 +24,14 @@
       "placement": "side_floor",
       "min_room_width_mm": 3048,
       "supports_offset_calibration": true
-    }
+    },
+    "intro": "A 10 ft wide garage is narrower than the {centerWidth:ft} a centered driver swing needs, so the ball has to move toward one wall. The launch monitors below sit beside the ball, publish a minimum room width of 10 ft or less and support an offset hitting position, so their readings stay valid when the ball is not centered in the room.",
+    "tips": [
+      "Pair the unit with simulator software that can shift the aim line, or shots will read as pushed.",
+      "The offset works in one direction only; a left-handed golfer needs the open side on the other wall.",
+      "Check the garage door opener rail too: in one-car garages it often hangs directly over the swing."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "no-subscription-launch-monitors",
@@ -26,7 +40,14 @@
     "category": "launch-monitor",
     "filterPreset": {
       "baseVendorAnnualUsd": 0
-    }
+    },
+    "intro": "These launch monitors have no mandatory annual fee from the hardware maker, either to use the unit or to connect it to third-party simulator software. Over three years that keeps the cost close to the purchase price plus whichever simulator software you choose. Optional memberships for extra features may still exist, but none is required to play.",
+    "tips": [
+      "Simulator software is usually a separate yearly or lifetime purchase; compare it on the three-year cost line of each model.",
+      "Check which simulator programs the unit connects to before buying, since connection options vary by model.",
+      "Some brands sell a one-time unlock for simulator play; those are counted in the three-year cost, not as a subscription."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "gspro-native-compatible-launch-monitors",
@@ -36,7 +57,14 @@
     "filterPreset": {
       "compatibleSoftware": "gspro",
       "supportLevel": "native"
-    }
+    },
+    "intro": "These launch monitors connect to GSPro directly, without a third-party bridge program running in the background. A native connection is the simplest way to play GSPro, though some models still need a paid tier from the hardware maker to unlock simulator play, which each card's three-year cost includes.",
+    "tips": [
+      "GSPro runs on Windows PCs, so budget for a computer with a capable graphics card.",
+      "A bridge connection also works for many other launch monitors but adds one more program to keep updated.",
+      "If the room is narrow, GSPro's aim adjustment pairs well with an offset hitting position."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "4k-short-throw-golf-sim-projectors",
@@ -47,7 +75,14 @@
       "native_resolution": "4K UHD",
       "throw_ratio_min": 0.85,
       "light_source": "laser"
-    }
+    },
+    "intro": "A 4K short-throw laser projector mounts above the golfer, close to the screen, so the golfer's shadow stays off the image and the picture stays sharp across a large impact screen. The models below project native 4K UHD, use a laser light source and have a throw ratio of 0.85 or lower.",
+    "tips": [
+      "Check the throw chart for your screen size before buying; a projector without zoom has only one correct distance.",
+      "A 16:9 projector on a 4:3 screen must sit farther back to fill the height.",
+      "Horizontal lens shift helps when the mount cannot sit on the screen's center line."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "elbow-friendly-shock-absorbing-golf-mats",
@@ -57,7 +92,14 @@
     "filterPreset": {
       "joint_protection": "high",
       "replaceable_hitting_strip": true
-    }
+    },
+    "intro": "Hitting off concrete through a thin mat sends shock into the elbows and wrists, especially on steep iron shots. The mats below are rated for high joint protection and have a replaceable hitting strip, so the most-used area can be swapped without replacing the whole mat.",
+    "tips": [
+      "A thicker mat lifts you closer to the ceiling; check the ceiling height table if headroom is tight.",
+      "Replace or rotate the hitting strip when it packs down, because a worn strip stops absorbing shock.",
+      "A separate stance mat at the same height keeps your feet level with the ball."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "garage-overhead-opener-clearance-solutions",
@@ -66,7 +108,14 @@
     "category": "accessory",
     "filterPreset": {
       "solves_obstacle": "overhead_garage_opener"
-    }
+    },
+    "intro": "A center-rail garage door opener hangs in the swing zone of most garage simulators. The products below remove that obstacle, mostly by moving the opener to the wall beside the door, which frees the ceiling over the hitting area.",
+    "tips": [
+      "Measure the door tracks as well; they stay in place after the opener moves.",
+      "Torsion springs are under high tension, so follow the installation instructions closely or hire an installer.",
+      "If depth allows, moving the hitting area away from the rail can avoid the upgrade entirely."
+    ],
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "1080p-short-throw-golf-sim-projectors",
@@ -77,6 +126,46 @@
       "native_resolution": "1080p",
       "throw_ratio_min": 0.6,
       "light_source": "laser"
-    }
+    },
+    "intro": "A 1080p laser short-throw projector is the value choice for golf simulators: bright, sharp enough for most screen sizes and mountable close to the screen. The models below have a throw ratio of 0.6 or lower, native 1080p resolution and a laser light source.",
+    "tips": [
+      "For a very large screen, compare the 4K guide before deciding, because pixels grow with the image.",
+      "Check the throw chart for your screen so the mount lands above the golfer, not behind.",
+      "Laser light sources hold their brightness far longer than lamps, which suits long simulator sessions."
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "8ft-ceiling-golf-simulator",
+    "title": "Golf Simulator With an 8 ft Ceiling: What Fits",
+    "description": "Under an 8 ft ceiling most adults can only swing irons. See how tall a golfer can be and which floor launch monitors still work.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "roomCeilingMm": 2438
+    },
+    "intro": "An 8 ft ceiling is too low for a full driver swing for most adults. On a {referenceMat} mat, golfers up to about {tallestIron8ft} can make a full iron swing; taller players need to shorten the swing or find extra height between the joists. Launch monitors that sit on the floor beside or behind the ball still work here, but ceiling-mounted units do not, and models whose maker publishes a taller minimum ceiling are left out.",
+    "tips": [
+      "Recess the mat or use a thinner one: every inch under your feet is an inch of headroom.",
+      "Remove drop-ceiling tiles over the swing zone to reach the space between the joists.",
+      "Treat the room as an irons-and-wedges simulator and hit driver outdoors."
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "10ft-ceiling-overhead-launch-monitors",
+    "title": "Overhead Launch Monitors for 10 ft Ceilings",
+    "description": "Ceiling-mounted launch monitors that a 10 ft room can take, with published mounting heights, room depth and price.",
+    "category": "launch-monitor",
+    "filterPreset": {
+      "roomCeilingMm": 3048,
+      "placement": "overhead"
+    },
+    "intro": "A 10 ft ceiling clears a full driver swing for golfers up to about {tallestDriver10ft} and opens up ceiling-mounted launch monitors, which keep the floor clear and serve left- and right-handed golfers without moving anything. The units below mount overhead, and none of them publishes a minimum mounting height above 10 ft.",
+    "tips": [
+      "Run power and data to the ceiling before the enclosure or drywall goes up.",
+      "Keep the unit and the projector mount on separate joists so neither shadows the other.",
+      "Check the maximum mounting height too: a ceiling above the range needs a drop mount."
+    ],
+    "updatedAt": "2026-12-12"
   }
 ]

@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { isHostnameAllowedForDomains, isSafeRetailerUrlTemplate, parseStrictHttpsUrl } from "./affiliate";
-import { CATEGORY_IDS, STANDARD_PARAM_KEYS } from "./types";
+import { CATEGORY_IDS, HUB_TOPIC_IDS, STANDARD_PARAM_KEYS } from "./types";
 import type {
   AspectRatioId,
   AvailabilityStatus,
@@ -11,6 +11,8 @@ import type {
   CategoryDefinition,
   CategoryId,
   CuratedVsPair,
+  EditorialFaq,
+  EditorialSection,
   GuideTopic,
   MetricMethod,
   MissingReason,
@@ -26,6 +28,8 @@ import type {
   SoftwareCompatibilityRule,
   SourceCitation,
   SourceKind,
+  SpaceRequirementPage,
+  TopicHub,
   UnitSystem,
 } from "./types";
 
@@ -360,6 +364,7 @@ export const curatedVsPairSchema = z
     productASlug: kebabSlugSchema,
     productBSlug: kebabSlugSchema,
     headline: z.string().min(1),
+    updatedAt: z.iso.date().exactOptional(),
   })
   .superRefine((pair, ctx) => {
     if (pair.productASlug === pair.productBSlug) {
@@ -378,6 +383,9 @@ export const guideTopicSchema = z
     description: z.string().min(1),
     category: categoryIdSchema,
     filterPreset: z.record(z.string().min(1), z.union([z.string().min(1), z.number().nonnegative(), z.boolean()])),
+    intro: z.string().min(1).exactOptional(),
+    tips: z.array(z.string().min(1)).readonly().exactOptional(),
+    updatedAt: z.iso.date().exactOptional(),
   })
   .superRefine((guide, ctx) => {
     if (Object.keys(guide.filterPreset).length === 0) {
@@ -388,6 +396,32 @@ export const guideTopicSchema = z
       });
     }
   }) satisfies z.ZodType<GuideTopic>;
+
+export const editorialSectionSchema = z.object({
+  heading: z.string().min(1),
+  paragraphs: z.array(z.string().min(1)).min(1).readonly(),
+}) satisfies z.ZodType<EditorialSection>;
+
+export const editorialFaqSchema = z.object({
+  question: z.string().min(1),
+  answer: z.string().min(1),
+}) satisfies z.ZodType<EditorialFaq>;
+
+export const topicHubSchema = z.object({
+  slug: kebabSlugSchema,
+  topic: z.enum(HUB_TOPIC_IDS),
+  title: z.string().min(1),
+  description: z.string().min(1),
+  intro: z.string().min(1),
+  sections: z.array(editorialSectionSchema).min(1).readonly(),
+  faq: z.array(editorialFaqSchema).readonly(),
+  updatedAt: z.iso.date().exactOptional(),
+}) satisfies z.ZodType<TopicHub>;
+
+export const spaceRequirementPageSchema = z.object({
+  productSlug: kebabSlugSchema,
+  updatedAt: z.iso.date().exactOptional(),
+}) satisfies z.ZodType<SpaceRequirementPage>;
 
 const INTEGER_CANONICAL_UNITS = new Set<CanonicalUnit>(["mm", "g", "count", "year"]);
 
@@ -638,6 +672,8 @@ export const catalogBundleSchema = z
     retailers: z.array(retailerConfigSchema).readonly(),
     curatedVsPairs: z.array(curatedVsPairSchema).readonly(),
     guides: z.array(guideTopicSchema).readonly(),
+    hubs: z.array(topicHubSchema).readonly(),
+    spaceRequirementPages: z.array(spaceRequirementPageSchema).readonly(),
   })
   .superRefine((bundle, ctx) => {
     const categoryById = new Map<CategoryId, CategoryDefinition>();
@@ -813,5 +849,47 @@ export const catalogBundleSchema = z
         });
       }
       guideSlugs.add(guide.slug);
+    }
+
+    // Hubs share the /guides/<slug>/ URL space with scenario guides.
+    const hubSlugs = new Set<string>();
+    const hubTopics = new Set<string>();
+    for (const [idx, hub] of bundle.hubs.entries()) {
+      if (hubSlugs.has(hub.slug) || guideSlugs.has(hub.slug)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["hubs", idx, "slug"],
+          message: `Hub slug "${hub.slug}" collides with another hub or guide under /guides/`,
+        });
+      }
+      hubSlugs.add(hub.slug);
+      if (hubTopics.has(hub.topic)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["hubs", idx, "topic"],
+          message: `Duplicate hub topic "${hub.topic}"`,
+        });
+      }
+      hubTopics.add(hub.topic);
+    }
+
+    const spacePageSlugs = new Set<string>();
+    for (const [idx, page] of bundle.spaceRequirementPages.entries()) {
+      if (spacePageSlugs.has(page.productSlug)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["spaceRequirementPages", idx, "productSlug"],
+          message: `Duplicate space requirements page for "${page.productSlug}"`,
+        });
+      }
+      spacePageSlugs.add(page.productSlug);
+      const product = productBySlug.get(page.productSlug);
+      if (product !== undefined && product.category !== "launch-monitor") {
+        ctx.addIssue({
+          code: "custom",
+          path: ["spaceRequirementPages", idx, "productSlug"],
+          message: `Space requirements pages only apply to launch monitors ("${page.productSlug}" is "${product.category}")`,
+        });
+      }
     }
   }) satisfies z.ZodType<CatalogBundle>;

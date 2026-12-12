@@ -1,0 +1,235 @@
+[
+  {
+    "slug": "golf-simulator-ceiling-height",
+    "topic": "ceiling-height",
+    "title": "Golf Simulator Ceiling Height by Golfer Height",
+    "description": "How high a ceiling you need to swing a driver or irons indoors, scaled to your height, plus the launch monitors that need extra room overhead.",
+    "intro": "Ceiling height depends on the golfer more than on the launch monitor. A {referenceGolfer} golfer needs about {driverCeiling} of clearance above the hitting surface to swing a driver, so on a {referenceMat} mat the room itself needs about {driverRoomCeiling}. A full {comfortCeiling:ft} above the mat removes the urge to flatten the swing. Irons need roughly {ironCeiling:ft} above the mat. Every inch of golfer height adds about {ceilingPerInch} inches to those figures, and ceiling-mounted launch monitors add their own mounting requirement on top.",
+    "sections": [
+      {
+        "heading": "Why your height matters more than the launch monitor",
+        "paragraphs": [
+          "The highest point of a golf swing is the clubhead at the top of the backswing and again at the finish. That arc grows with arm length and club length, so a taller golfer sweeps a bigger circle. Our clearance model starts from a {referenceGolfer} reference golfer and scales the required height by {ceilingPerInch} inches for every inch of height above or below that, which is why the table above has a different answer for each golfer.",
+          "Anything you stand on comes off the ceiling. A thick hitting mat, a stance platform or a raised turf deck all lift you closer to the joists. Measure from the top of the surface you will actually stand on, and measure at the lowest point above the swing: a beam, a duct, a light fixture or a garage door rail, never the average ceiling height of the room."
+        ]
+      },
+      {
+        "heading": "Driver versus irons: what a low ceiling costs you",
+        "paragraphs": [
+          "A short iron needs noticeably less headroom than a driver because the club is shorter and the swing is more upright. Many basement simulators are built as irons-and-wedges rooms on purpose. That is a reasonable trade if you mainly want to work on scoring clubs and play simulated rounds with a forward tee, but it is worth deciding before you buy, not after the first time the club touches drywall.",
+          "Shortening a driver swing to fit a room also changes the data. Club speed drops, the attack angle changes and the launch monitor faithfully records a swing you would never make on the course. If the room only clears irons, it is usually better to hit driver outside and keep the indoor numbers honest."
+        ]
+      },
+      {
+        "heading": "Ceiling-mounted launch monitors need height of their own",
+        "paragraphs": [
+          "Overhead launch monitors such as the Trackman iO, Uneekor EYE XO2 and Foresight Falcon hang above the hitting area and look down at the ball. They need the ceiling to sit within a mounting height range the manufacturer specifies, and they must clear the swing arc. Floor units that sit beside or behind the ball have no ceiling requirement beyond the golfer's swing.",
+          "The table above separates figures the manufacturer publishes from figures our model estimates. When a brand gives a minimum ceiling, it is often the height its own fitting team considers safe for a typical golfer, so taller players should still check the swing table rather than relying on the brand number alone."
+        ]
+      },
+      {
+        "heading": "Ways to gain headroom",
+        "paragraphs": [
+          "The cheapest inches come from the floor. A thinner mat or a mat set into a recessed platform puts your feet closer to the slab. In basements with suspended ceilings, removing the tiles directly above the hitting area often exposes extra height between the joists, and the swing only needs that height in a small zone around the ball.",
+          "In garages, a center-rail door opener and its track usually hang lower than the ceiling itself. A wall-mounted jackshaft opener clears that zone entirely. If a beam or duct cannot move, shifting the ball forward or backward a little so the top of the swing lands between joists can recover more height than any piece of equipment."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "What is the minimum ceiling height for a golf simulator?",
+        "answer": "For a {referenceGolfer} golfer on a {referenceMat} mat, about {driverRoomCeiling} to swing a driver and about {ironRoomCeiling} for irons. Taller golfers need more, at roughly {ceilingPerInch} extra inches of ceiling per inch of height."
+      },
+      {
+        "question": "Can you build a golf simulator with an 8 ft ceiling?",
+        "answer": "Usually only for irons and only for shorter golfers. Under an 8 ft ceiling, golfers up to about {tallestIron8ft} can make a full iron swing on a {referenceMat} mat; a full driver swing does not fit for most adults."
+      },
+      {
+        "question": "Is a 9 ft ceiling enough for a golf simulator?",
+        "answer": "For a driver, a 9 ft ceiling suits golfers up to about {tallestDriver9ft} on a {referenceMat} mat. Taller players can still hit irons comfortably, or should look for a few extra inches between joists."
+      },
+      {
+        "question": "Do overhead launch monitors need a higher ceiling?",
+        "answer": "Yes. Ceiling-mounted units must be installed within the manufacturer's mounting height range and above the swing. Floor units placed beside or behind the ball only need enough height for the golfer's swing."
+      },
+      {
+        "question": "Where should I measure ceiling height for a golf simulator?",
+        "answer": "From the top of the surface you stand on to the lowest obstruction above the swing: beams, ducts, light fixtures, sprinkler heads or garage door rails. Use the lowest point in the swing zone, not the average height of the room."
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "golf-simulator-room-size",
+    "topic": "room-size",
+    "title": "Golf Simulator Room Size: Depth, Width and Height",
+    "description": "How deep, wide and tall a golf simulator room needs to be, with each launch monitor's requirement and common rooms checked.",
+    "intro": "A golf simulator room needs depth for the ball to fly into the screen with the launch monitor in the right place, width to swing without hitting a side wall, and height for the driver. With a launch monitor beside the ball, plan on about {minDepthSideUnit} of depth; a radar that sits behind the golfer pushes that to about {minDepthRearUnit}. A centered stance needs about {centerWidth} of width, and about {driverRoomCeiling:ft} of height covers a {referenceGolfer} golfer.",
+    "sections": [
+      {
+        "heading": "Depth: screen, ball flight and the space behind you",
+        "paragraphs": [
+          "Room depth is three pieces added together. The impact screen needs about {screenBuffer} of slack in front of the wall so a hard shot does not punch through to drywall. The ball needs at least {minBallToScreen} of flight before the screen, and {idealBallToScreen} is more comfortable because rebounds lose speed before they come back toward you. Behind the ball you need enough room for a full backswing, about {minBackswing:ft} for the golfer alone.",
+          "The launch monitor can change the third piece. Radar units that sit behind the golfer need several feet of setback to see the ball's flight, so the space behind the ball is set by the unit rather than the swing. That is why the same room can be generous for a side-of-ball camera and short for a rear radar."
+        ]
+      },
+      {
+        "heading": "Width: centered or offset hitting position",
+        "paragraphs": [
+          "With the ball in the middle of the room, a full driver swing needs about {centerWidth} of width so neither the backswing nor the follow-through reaches a side wall. Narrower rooms can still work by moving the ball toward one wall so the club side keeps its space, which our calculator calls an offset hitting position. That works down to about {offsetWidth:ft} for one-handed setups.",
+          "An offset ball changes the aim line, so the simulator software has to let you shift the target to match. Households with left- and right-handed golfers lose that trick, because the open side flips with the golfer. Side-of-ball launch monitors also need to sit on the side the golfer faces, which takes more width when both hands share the room."
+        ]
+      },
+      {
+        "heading": "Placement type sets the floor plan",
+        "paragraphs": [
+          "Launch monitors fall into three layouts. Behind-the-ball units such as the Garmin Approach R10 and FlightScope Mevo+ sit on the floor several feet behind the golfer and need depth. Side-of-ball units such as the Bushnell Launch Pro, SkyTrak+ and Square Golf sit next to the ball facing the golfer and need width on that side. Overhead units such as the Trackman iO mount on the ceiling and need height instead of floor space.",
+          "The table above lists the room each model needs, with official figures separated from GolfSimWiki estimates. Use it to shortlist models for your room, then open the space calculator to check your exact dimensions, obstacles and golfer height."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "How much space do you need for a golf simulator?",
+        "answer": "About {minDepthSideUnit} deep, {centerWidth} wide and {driverRoomCeiling} high for a {referenceGolfer} golfer with a side-of-ball launch monitor. Rear radars need about {minDepthRearUnit} of depth. Narrower rooms can work with an offset hitting position."
+      },
+      {
+        "question": "What is the minimum golf simulator room size in meters?",
+        "answer": "Roughly {minDepthSideUnit} deep by {centerWidth} wide by {driverRoomCeiling} high for a centered stance with a side-of-ball launch monitor. With an offset stance the width can drop to about {offsetWidth}."
+      },
+      {
+        "question": "How far should the ball be from the golf simulator screen?",
+        "answer": "At least {minBallToScreen}, and {idealBallToScreen} is more comfortable because rebounds lose more speed before they reach you. Some launch monitors publish their own minimum, listed in the table above."
+      },
+      {
+        "question": "How wide does a golf simulator room need to be?",
+        "answer": "About {centerWidth} with the ball centered. With an offset hitting position for one-handed golfers, about {offsetWidth} can work, provided your simulator software supports adjusting the aim line."
+      },
+      {
+        "question": "Do radar launch monitors need a bigger room?",
+        "answer": "They need a deeper one. A radar placed behind the golfer typically sits about {rearUnitSetback:ft} behind the ball, so total depth rises to about {minDepthRearUnit} even though the width and height requirements stay the same."
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "garage-golf-simulator",
+    "topic": "garage",
+    "title": "Garage Golf Simulator: 1-Car and 2-Car Garage Fit",
+    "description": "Which launch monitors fit a one-car or two-car garage, how garage door openers and tracks get in the way, and how to work around them.",
+    "intro": "Most two-car garages fit a full simulator with room to spare. One-car garages usually work too, but they are narrow, so the ball moves off-center and a center-mounted garage door opener often hangs right in the swing path. The matrix below checks popular launch monitors against a standard one-car garage with and without a center opener and against a two-car garage, using the same model as our space calculator.",
+    "sections": [
+      {
+        "heading": "The garage door opener problem",
+        "paragraphs": [
+          "A center-rail opener hangs from the middle of the ceiling and runs back toward the hitting area, which is exactly where the top of the backswing and the finish want to be. Its rail, motor and the door itself when it rolls up all sit lower than the ceiling. In our garage matrix, the center opener is the most common reason a one-car garage fails.",
+          "A jackshaft opener mounts on the wall beside the door and drives the torsion bar directly, which clears the ceiling. Moving the swing zone toward the back of the garage, away from the opener, is a cheaper alternative when the depth allows it. Keep the door's travel in mind as well: a door that opens with the screen in place needs its own clearance."
+        ]
+      },
+      {
+        "heading": "One-car garages are a width problem",
+        "paragraphs": [
+          "Typical one-car garages are narrower than the width a centered driver swing needs, so the ball usually moves toward one wall. That offset works well for one golfer, but households with both left- and right-handed players lose the extra room when the golfer switches sides.",
+          "Side-of-ball launch monitors also claim floor space next to the ball on the side the golfer faces. Units that support an offset hitting position and software that lets you shift the aim line make narrow bays far easier to live with. Our guide to narrow-garage launch monitors lists the models that do both."
+        ]
+      },
+      {
+        "heading": "Two-car garages: choosing the bay",
+        "paragraphs": [
+          "In a two-car garage, width stops being a concern and the question becomes which direction to hit. Hitting toward the back wall uses the full depth and leaves the door free; hitting across the width shortens the room but can keep one bay open for parking. Our two-car reference garage is checked with the ball centered and the screen on the back wall.",
+          "Overhead launch monitors become realistic in a two-car garage with a high ceiling, since the unit can sit clear of the door's travel. Check the door track height and any storage racks before you commit to a ceiling mount."
+        ]
+      },
+      {
+        "heading": "Garage-specific practicalities",
+        "paragraphs": [
+          "Garages are colder, dustier and brighter than finished rooms. Cold balls fly shorter and feel harder, so many garage golfers keep balls indoors between sessions. Some camera-based launch monitors are sensitive to direct sunlight or bright lights shining into the lens, so check the manual before hitting with the door open.",
+          "Concrete is unforgiving under a thin mat, so a quality hitting mat and stance pad matter more here than in a carpeted room. Plan power for the projector, computer and launch monitor before installing an enclosure, because outlets end up hidden behind it."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "Can you fit a golf simulator in a one-car garage?",
+        "answer": "Usually, with an offset hitting position. A centered driver swing needs about {centerWidth} of width, which most one-car garages lack, but moving the ball toward one wall works down to about {offsetWidth} for one-handed setups."
+      },
+      {
+        "question": "Do I need to move my garage door opener for a golf simulator?",
+        "answer": "If it is a center-rail opener over the hitting area, very likely. The rail and motor hang below the ceiling in the swing zone. A wall-mounted jackshaft opener clears the ceiling, or the hitting area can move away from the rail if depth allows."
+      },
+      {
+        "question": "What launch monitor is best for a garage?",
+        "answer": "It depends on the garage. In narrow one-car bays, a side-of-ball unit with offset hitting support pairs well with simulator software that can shift the aim line. In deep two-car garages, rear radars and overhead units both fit. The matrix above compares them."
+      },
+      {
+        "question": "How high does a garage ceiling need to be for a golf simulator?",
+        "answer": "The same as any room: about {driverRoomCeiling} for a {referenceGolfer} golfer swinging a driver on a {referenceMat} mat. In a garage, measure under the opener rail and door track, which usually hang lower than the ceiling."
+      },
+      {
+        "question": "Can I still park a car in a garage golf simulator?",
+        "answer": "In a two-car garage, often yes, by hitting toward the back wall in one bay or using a retractable screen. In a one-car garage, the simulator usually takes the whole space while set up."
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "golf-simulator-projector-distance",
+    "topic": "projector-distance",
+    "title": "Golf Simulator Projector Distance and Throw Chart",
+    "description": "How far a projector must sit from a golf simulator screen, for every projector in our catalog on five common screen sizes.",
+    "intro": "Projector distance equals the throw ratio multiplied by the image width. A projector with a throw ratio of 0.5 sits half as far from the screen as the picture is wide, which is why short-throw models can hang above the golfer instead of behind them. The chart below works out the mounting distance for every projector in our catalog on five common screen sizes, including the extra distance a 16:9 projector needs to fill the height of a 4:3 screen.",
+    "sections": [
+      {
+        "heading": "Throw ratio, explained",
+        "paragraphs": [
+          "Throw ratio is the distance from the lens to the screen divided by the width of the image. A lower number means the projector can sit closer. Golf simulators favor short-throw projectors because the ideal mount point is above and slightly in front of the golfer, out of the swing and out of the ball's path.",
+          "Projectors with optical zoom have a throw ratio range rather than a single number, which turns into a range of mounting distances. Fixed-lens short-throw models have one exact distance for each screen size, so measure carefully before drilling the mount."
+        ]
+      },
+      {
+        "heading": "Matching the projector to the screen shape",
+        "paragraphs": [
+          "Most golf impact screens are either 4:3, which is taller, or 16:9, which is wider. Most projectors produce a 16:9 image. On a 4:3 screen you can fill the width and leave unused strips at the top and bottom, or move the projector back to fill the height and let the image spill past the sides onto masking.",
+          "Our chart assumes the second approach, because a full-height picture looks better on a golf screen. The fill column shows how much of the projected image lands on the screen. On a 16:9 screen with a 16:9 projector the fit is exact."
+        ]
+      },
+      {
+        "heading": "Where to mount the projector",
+        "paragraphs": [
+          "Mounting the projector above the golfer, slightly toward the screen, keeps the golfer's shadow off the image and keeps the lens out of the ball's path. Floor mounts in front of the screen work with very short throw ratios, but they need protection from errant shots.",
+          "If the mount cannot sit on the screen's center line, horizontal lens shift moves the image sideways without the softening that digital keystone correction causes. The projector pages list which models have it."
+        ]
+      },
+      {
+        "heading": "Brightness and room light",
+        "paragraphs": [
+          "Garages with windows and rooms with light-colored walls wash out the picture, so brighter projectors help there. Laser light sources keep their brightness over many more hours than lamp models, which matters in a simulator that runs for long sessions.",
+          "Manufacturers measure brightness in slightly different ways, so treat small differences in rated lumens as a tie and pay more attention to throw distance, lens shift and input lag."
+        ]
+      }
+    ],
+    "faq": [
+      {
+        "question": "How far should a projector be from a golf simulator screen?",
+        "answer": "Multiply the projector's throw ratio by the screen width. The chart above does this for every projector in our catalog on five common screen sizes, including the extra distance needed when a 16:9 projector fills a 4:3 screen."
+      },
+      {
+        "question": "What throw ratio do I need for a golf simulator?",
+        "answer": "Pick the ratio that lets the projector mount above or slightly in front of the golfer. Divide the distance from that mount point to the screen by the screen width; any projector at or below that number, with zoom covering it, will fit."
+      },
+      {
+        "question": "Can a golf simulator projector sit on the floor?",
+        "answer": "Yes, with a very short throw ratio and protection from mishits. Most golfers prefer a ceiling mount above the hitting area because it keeps the projector out of the ball's path and avoids shadows."
+      },
+      {
+        "question": "Will a projector cast a shadow on my golf simulator screen?",
+        "answer": "Not if it is mounted above and slightly in front of the golfer. Shadows happen when the projector sits behind the golfer at head height, which is why short-throw projectors are the standard choice."
+      },
+      {
+        "question": "Should I use a 16:9 or 4:3 screen for a golf simulator?",
+        "answer": "A 16:9 screen matches most projectors exactly and feels wider. A 4:3 screen is taller and fits narrow rooms, but a 16:9 projector has to sit farther back to fill its height. The chart above shows both."
+      }
+    ],
+    "updatedAt": "2026-12-12"
+  }
+]

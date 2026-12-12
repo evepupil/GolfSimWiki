@@ -438,6 +438,8 @@ describe("@golfsim/build static asset export, GEO open data, and output verifier
           filterPreset: { maxCeilingMm: 2743 },
         },
       ],
+      hubs: [],
+      spaceRequirementPages: [],
     };
 
     const result = await generateOpenDataAndSeoFiles({
@@ -536,6 +538,8 @@ describe("@golfsim/build static asset export, GEO open data, and output verifier
       retailers: [],
       curatedVsPairs: [],
       guides: [],
+      hubs: [],
+      spaceRequirementPages: [],
     };
 
     await generateOpenDataAndSeoFiles({

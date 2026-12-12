@@ -653,6 +653,8 @@ const EMPTY_CATALOG_BUNDLE: CatalogBundle = {
   retailers: [],
   curatedVsPairs: [],
   guides: [],
+  hubs: [],
+  spaceRequirementPages: [],
 };
 
 /**

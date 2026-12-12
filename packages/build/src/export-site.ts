@@ -14,6 +14,8 @@ import type {
   ProductImageMeta,
   RetailerConfig,
   SoftwareCompatibilityRule,
+  SpaceRequirementPage,
+  TopicHub,
 } from "@golfsim/catalog";
 import { openCatalogDatabase, type SeedCatalogInput, type StoredImageBlobRow } from "@golfsim/storage";
 
@@ -43,6 +45,8 @@ interface RawSeedBundleFile extends SeedCatalogInput {
   readonly retailers?: readonly RetailerConfig[];
   readonly curatedVsPairs?: readonly CuratedVsPair[];
   readonly guides?: readonly GuideTopic[];
+  readonly hubs?: readonly TopicHub[];
+  readonly spaceRequirementPages?: readonly SpaceRequirementPage[];
 }
 
 const DEFAULT_MAX_IMAGE_DIMENSION = 960;
@@ -268,6 +272,18 @@ export async function exportCatalogSiteAssets(options?: ExportSiteAssetsOptions)
     ["guides"],
     seedFallbackData?.guides ?? [],
   );
+  const hubs = unwrapArrayConfig(
+    await readJsonIfPresent(join(contentDir, "hubs.json")),
+    ["hubs"],
+    seedFallbackData?.hubs ?? [],
+  );
+  // Only keep space pages whose launch monitor is actually exported, so no page renders for a missing model.
+  const exportedSlugs = new Set(products.map((product) => product.slug));
+  const spaceRequirementPages = unwrapArrayConfig<SpaceRequirementPage>(
+    await readJsonIfPresent(join(contentDir, "space-pages.json")),
+    ["spaceRequirementPages", "pages"],
+    seedFallbackData?.spaceRequirementPages ?? [],
+  ).filter((page) => exportedSlugs.has(page.productSlug));
 
   // 只导出确实被当前导出产品引用到的原图，并清理孤立旧 .webp（不动非 .webp 文件）
   const referencedImageHashes = new Set<string>();
@@ -353,6 +369,8 @@ export async function exportCatalogSiteAssets(options?: ExportSiteAssetsOptions)
     retailers,
     curatedVsPairs,
     guides,
+    hubs,
+    spaceRequirementPages,
   };
 
   await mkdir(dirname(outCatalogJsonPath), { recursive: true });

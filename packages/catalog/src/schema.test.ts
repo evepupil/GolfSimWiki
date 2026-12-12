@@ -8,6 +8,8 @@ import {
   categoryDefinitionSchema,
   curatedVsPairSchema,
   guideTopicSchema,
+  spaceRequirementPageSchema,
+  topicHubSchema,
   parseCatalogProductForCategory,
   retailerConfigSchema,
   siteConfigSchema,
@@ -68,11 +70,23 @@ describe("schema.ts & real content/*.json validation", () => {
 
     const vsPairs = z.array(curatedVsPairSchema).parse(readJsonFile("content/curated-vs.json"));
     expect(vsPairs.length).toBeGreaterThanOrEqual(10);
-    expect(vsPairs.length).toBeLessThanOrEqual(15);
+    expect(new Set(vsPairs.map((pair) => pair.slug)).size).toBe(vsPairs.length);
 
     const guides = z.array(guideTopicSchema).parse(readJsonFile("content/guides.json"));
     expect(guides.length).toBeGreaterThanOrEqual(6);
-    expect(guides.length).toBeLessThanOrEqual(8);
+    for (const guide of guides) {
+      expect(guide.intro, guide.slug).toBeDefined();
+    }
+
+    const hubs = z.array(topicHubSchema).parse(readJsonFile("content/hubs.json"));
+    expect(hubs.map((hub) => hub.topic).sort()).toEqual([
+      "ceiling-height",
+      "garage",
+      "projector-distance",
+      "room-size",
+    ]);
+    const spacePages = z.array(spaceRequirementPageSchema).parse(readJsonFile("content/space-pages.json"));
+    expect(spacePages.length).toBeGreaterThan(0);
   });
 
   it("validates a complete CatalogBundle assembled with real content JSON files", () => {
@@ -82,6 +96,12 @@ describe("schema.ts & real content/*.json validation", () => {
     const retailers = z.array(retailerConfigSchema).parse(readJsonFile("content/retailers.json"));
     const curatedVsPairs = z.array(curatedVsPairSchema).parse(readJsonFile("content/curated-vs.json"));
     const guides = z.array(guideTopicSchema).parse(readJsonFile("content/guides.json"));
+    const hubs = z.array(topicHubSchema).parse(readJsonFile("content/hubs.json"));
+    // Product whitelist is validated against the real catalog at export time; this bundle has one product.
+    const spaceRequirementPages = z
+      .array(spaceRequirementPageSchema)
+      .parse(readJsonFile("content/space-pages.json"))
+      .filter((page) => page.productSlug === "bushnell-launch-pro");
 
     const bundle = catalogBundleSchema.parse({
       generatedAt: "2026-12-07T06:45:00Z",
@@ -179,6 +199,8 @@ describe("schema.ts & real content/*.json validation", () => {
       retailers,
       curatedVsPairs,
       guides,
+      hubs,
+      spaceRequirementPages,
     });
 
     expect(bundle.products).toHaveLength(1);
@@ -397,6 +419,8 @@ describe("schema.ts & real content/*.json validation", () => {
         retailers,
         curatedVsPairs: [],
         guides: [],
+        hubs: [],
+        spaceRequirementPages: [],
       }),
     ).toThrow();
 
@@ -462,12 +486,70 @@ describe("schema.ts & real content/*.json validation", () => {
       retailers,
       curatedVsPairs: [],
       guides: [],
+      hubs: [],
+      spaceRequirementPages: [],
     });
     expect(circularResult.success).toBe(false);
     if (!circularResult.success) {
       const messages = circularResult.error.issues.map((i) => i.message).join(" | ");
       expect(messages).toContain("Circular predecessorSlug chain");
       expect(messages).toContain("cross-category predecessor");
+    }
+  });
+
+  it("rejects hub slugs that collide with guides and space pages for non launch monitors", () => {
+    const guide = {
+      slug: "golf-simulator-room-size",
+      title: "Guide",
+      description: "Guide",
+      category: "launch-monitor" as const,
+      filterPreset: { placement: "overhead" },
+    };
+    const hub = {
+      slug: "golf-simulator-room-size",
+      topic: "room-size" as const,
+      title: "Hub",
+      description: "Hub",
+      intro: "Intro",
+      sections: [{ heading: "H", paragraphs: ["P"] }],
+      faq: [],
+    };
+    const result = catalogBundleSchema.safeParse({
+      generatedAt: "2026-12-07",
+      brands: [{ slug: "brand", name: "Brand", websiteUrl: "https://brand.example" }],
+      categories: [],
+      products: [
+        {
+          slug: "proj",
+          category: "projector",
+          brandSlug: "brand",
+          brandName: "Brand",
+          modelName: "Proj",
+          availability: "current",
+          releaseYear: 2024,
+          predecessorSlug: null,
+          msrpUsd: null,
+          msrpSource: null,
+          baseVendorAnnualUsd: 0,
+          lastVerifiedAt: "2026-12-07",
+          images: [],
+          parameters: {},
+          retailerListings: [],
+        },
+      ],
+      softwareCompatibility: [],
+      retailers: [],
+      curatedVsPairs: [],
+      guides: [guide],
+      hubs: [hub, { ...hub, slug: "second-hub" }],
+      spaceRequirementPages: [{ productSlug: "proj" }],
+    });
+    expect(result.success).toBe(false);
+    if (!result.success) {
+      const messages = result.error.issues.map((issue) => issue.message).join(" | ");
+      expect(messages).toContain("collides with another hub or guide");
+      expect(messages).toContain('Duplicate hub topic "room-size"');
+      expect(messages).toContain("only apply to launch monitors");
     }
   });
 });

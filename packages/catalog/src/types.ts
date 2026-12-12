@@ -157,6 +157,8 @@ export interface CuratedVsPair {
   readonly productASlug: string;
   readonly productBSlug: string;
   readonly headline: string;
+  /** Last editorial change (ISO date); sitemap lastmod takes the later of this and the models' verification. */
+  readonly updatedAt?: string;
 }
 
 export interface GuideTopic {
@@ -165,6 +167,46 @@ export interface GuideTopic {
   readonly description: string;
   readonly category: CategoryId;
   readonly filterPreset: Readonly<Record<string, string | number | boolean>>;
+  /** Editorial opening paragraph shown under the computed answer (no hard-coded spec numbers). */
+  readonly intro?: string;
+  /** Scenario-specific buying or setup tips. */
+  readonly tips?: readonly string[];
+  /** Last editorial change (ISO date). */
+  readonly updatedAt?: string;
+}
+
+/** Topic hubs pair hand-written explanations with computed tables; `topic` selects the data blocks. */
+export const HUB_TOPIC_IDS = ["ceiling-height", "room-size", "garage", "projector-distance"] as const;
+export type HubTopicId = (typeof HUB_TOPIC_IDS)[number];
+
+export interface EditorialSection {
+  readonly heading: string;
+  readonly paragraphs: readonly string[];
+}
+
+export interface EditorialFaq {
+  readonly question: string;
+  readonly answer: string;
+}
+
+export interface TopicHub {
+  readonly slug: string;
+  readonly topic: HubTopicId;
+  readonly title: string;
+  /** Meta description (also the lede under the H1). */
+  readonly description: string;
+  readonly intro: string;
+  readonly sections: readonly EditorialSection[];
+  readonly faq: readonly EditorialFaq[];
+  /** Last editorial change (ISO date). */
+  readonly updatedAt?: string;
+}
+
+/** Whitelist of launch monitors that get a dedicated /<category>/<slug>/space-requirements/ page. */
+export interface SpaceRequirementPage {
+  readonly productSlug: string;
+  /** Last change to the page template or content (ISO date). */
+  readonly updatedAt?: string;
 }
 
 export interface CatalogBundle {
@@ -176,6 +218,8 @@ export interface CatalogBundle {
   readonly retailers: readonly RetailerConfig[];
   readonly curatedVsPairs: readonly CuratedVsPair[];
   readonly guides: readonly GuideTopic[];
+  readonly hubs: readonly TopicHub[];
+  readonly spaceRequirementPages: readonly SpaceRequirementPage[];
 }
 
 /**

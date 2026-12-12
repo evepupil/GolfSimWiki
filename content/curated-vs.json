@@ -4,104 +4,319 @@
     "category": "launch-monitor",
     "productASlug": "skytrak-plus",
     "productBSlug": "bushnell-launch-pro",
-    "headline": "SkyTrak+ vs. Bushnell Launch Pro: Floor Camera Accuracy & 3-Year Subscription Math"
+    "headline": "SkyTrak+ vs. Bushnell Launch Pro: Floor Camera Accuracy & 3-Year Subscription Math",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "garmin-approach-r10-vs-rapsodo-mlm2pro",
     "category": "launch-monitor",
     "productASlug": "garmin-approach-r10",
     "productBSlug": "rapsodo-mlm2pro",
-    "headline": "Garmin Approach R10 vs. Rapsodo MLM2PRO: Entry Radar vs. Dual-Camera Spin Tracking"
+    "headline": "Garmin Approach R10 vs. Rapsodo MLM2PRO: Entry Radar vs. Dual-Camera Spin Tracking",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "uneekor-eye-mini-lite-vs-bushnell-launch-pro",
     "category": "launch-monitor",
     "productASlug": "uneekor-eye-mini-lite",
     "productBSlug": "bushnell-launch-pro",
-    "headline": "Uneekor EYE MINI Lite vs. Bushnell Launch Pro: PC-Tethered Value vs. Tour Photometrics"
+    "headline": "Uneekor EYE MINI Lite vs. Bushnell Launch Pro: PC-Tethered Value vs. Tour Photometrics",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "uneekor-eye-mini-vs-foresight-gc3",
     "category": "launch-monitor",
     "productASlug": "uneekor-eye-mini",
     "productBSlug": "foresight-gc3",
-    "headline": "Uneekor EYE MINI vs. Foresight Sports GC3: Portable Camera Specs & Unlocked Ownership Cost"
+    "headline": "Uneekor EYE MINI vs. Foresight Sports GC3: Portable Camera Specs & Unlocked Ownership Cost",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "square-golf-he-vs-rapsodo-mlm2pro",
     "category": "launch-monitor",
     "productASlug": "square-golf-he",
     "productBSlug": "rapsodo-mlm2pro",
-    "headline": "Square Golf HE vs. Rapsodo MLM2PRO: Tight Indoor Footprint vs. Outdoor Range Use"
+    "headline": "Square Golf HE vs. Rapsodo MLM2PRO: Tight Indoor Footprint vs. Outdoor Range Use",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "flightscope-mevo-plus-vs-skytrak-plus",
     "category": "launch-monitor",
     "productASlug": "flightscope-mevo-plus",
     "productBSlug": "skytrak-plus",
-    "headline": "FlightScope Mevo+ vs. SkyTrak+: Garage Depth Requirements & Zero-Subscription Ownership"
+    "headline": "FlightScope Mevo+ vs. SkyTrak+: Garage Depth Requirements & Zero-Subscription Ownership",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "uneekor-eye-xo-vs-protee-vx",
     "category": "launch-monitor",
     "productASlug": "uneekor-eye-xo",
     "productBSlug": "protee-vx",
-    "headline": "Uneekor EYE XO vs. ProTee VX: Overhead Hitting Zone Size, Marked Balls & Annual Fees"
+    "headline": "Uneekor EYE XO vs. ProTee VX: Overhead Hitting Zone Size, Marked Balls & Annual Fees",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "foresight-falcon-vs-trackman-io",
     "category": "launch-monitor",
     "productASlug": "foresight-falcon",
     "productBSlug": "trackman-io",
-    "headline": "Foresight Falcon vs. Trackman iO: Flagship Ceiling-Mounted Launch Monitors Compared"
+    "headline": "Foresight Falcon vs. Trackman iO: Flagship Ceiling-Mounted Launch Monitors Compared",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "benq-ah700st-vs-benq-ak700st",
     "category": "projector",
     "productASlug": "benq-ah700st",
     "productBSlug": "benq-ak700st",
-    "headline": "BenQ AH700ST vs. BenQ AK700ST: 1080p vs. 4K UHD Laser Short-Throw Golf Sim Projectors"
+    "headline": "BenQ AH700ST vs. BenQ AK700ST: 1080p vs. 4K UHD Laser Short-Throw Golf Sim Projectors",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "benq-tk710sti-vs-optoma-gt2100hdr",
     "category": "projector",
     "productASlug": "benq-tk710sti",
     "productBSlug": "optoma-gt2100hdr",
-    "headline": "BenQ TK710STi vs. Optoma GT2100HDR: Short-Throw Laser Brightness & Shadow-Free Mounting"
+    "headline": "BenQ TK710STi vs. Optoma GT2100HDR: Short-Throw Laser Brightness & Shadow-Free Mounting",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "sigpro-softy-vs-fiberbuilt-grass-series-hourglass-pro",
     "category": "mat",
     "productASlug": "sigpro-softy",
     "productBSlug": "fiberbuilt-grass-series-hourglass-pro",
-    "headline": "SIGPRO Softy vs. Fiberbuilt Grass Series Hourglass Pro: Joint Cushioning & Ceiling Height Loss"
+    "headline": "SIGPRO Softy vs. Fiberbuilt Grass Series Hourglass Pro: Joint Cushioning & Ceiling Height Loss",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "carls-pro-enclosure-9x12-vs-sig10-enclosure",
     "category": "enclosure",
     "productASlug": "carls-pro-enclosure-9x12",
     "productBSlug": "sig10-enclosure",
-    "headline": "Carl's Place Pro 9x12 vs. SIG10 Enclosure: Frame Footprint, Screen Layers & Bounce-Back"
+    "headline": "Carl's Place Pro 9x12 vs. SIG10 Enclosure: Frame Footprint, Screen Layers & Bounce-Back",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "gspro-vs-e6-connect",
     "category": "software",
     "productASlug": "gspro",
     "productBSlug": "e6-connect",
-    "headline": "GSPro vs. E6 Connect: Course Library, PC GPU Requirements & 3-Year Licensing Cost"
+    "headline": "GSPro vs. E6 Connect: Course Library, PC GPU Requirements & 3-Year Licensing Cost",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "bushnell-launch-pro-i-vs-uneekor-eye-mini-lite",
     "category": "launch-monitor",
     "productASlug": "bushnell-launch-pro-i",
     "productBSlug": "uneekor-eye-mini-lite",
-    "headline": "Bushnell Launch Pro i vs. Uneekor EYE MINI LITE: $1,999 Indoor Floor Cameras & GSPro Subscription Math"
+    "headline": "Bushnell Launch Pro i vs. Uneekor EYE MINI LITE: $1,999 Indoor Floor Cameras & GSPro Subscription Math",
+    "updatedAt": "2026-12-12"
   },
   {
     "slug": "uneekor-gameday-vs-gspro",
     "category": "software",
     "productASlug": "uneekor-gameday",
     "productBSlug": "gspro",
-    "headline": "Uneekor GAMEDAY vs. GSPro: 4K Course Subscription, Dual-Screen Rule & Hardware Lock-In"
+    "headline": "Uneekor GAMEDAY vs. GSPro: 4K Course Subscription, Dual-Screen Rule & Hardware Lock-In",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "foresight-gcquad-vs-trackman-io",
+    "category": "launch-monitor",
+    "productASlug": "foresight-gcquad",
+    "productBSlug": "trackman-io",
+    "headline": "Foresight GCQuad vs. Trackman iO: Floor Cameras vs. Ceiling Mount",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "bushnell-launch-pro-vs-foresight-gc3",
+    "category": "launch-monitor",
+    "productASlug": "bushnell-launch-pro",
+    "productBSlug": "foresight-gc3",
+    "headline": "Bushnell Launch Pro vs. Foresight GC3: Room Fit, Software & 3-Year Cost",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "skytrak-plus-vs-skytrak-st-max",
+    "category": "launch-monitor",
+    "productASlug": "skytrak-plus",
+    "productBSlug": "skytrak-st-max",
+    "headline": "SkyTrak+ vs. SkyTrak ST MAX: Which SkyTrak Fits Your Room and Budget",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "gspro-vs-awesome-golf",
+    "category": "software",
+    "productASlug": "gspro",
+    "productBSlug": "awesome-golf",
+    "headline": "GSPro vs. Awesome Golf: Hardware Support, Aim Control & 3-Year Cost",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "foresight-gc3-vs-full-swing-kit",
+    "category": "launch-monitor",
+    "productASlug": "foresight-gc3",
+    "productBSlug": "full-swing-kit",
+    "headline": "Foresight GC3 vs. Full Swing KIT: Side-of-Ball Camera vs. Rear Unit",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "garmin-approach-r10-vs-square-golf-he",
+    "category": "launch-monitor",
+    "productASlug": "garmin-approach-r10",
+    "productBSlug": "square-golf-he",
+    "headline": "Garmin Approach R10 vs. Square Golf HE: Budget Rear Radar vs. Side Camera",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "foresight-gcquad-vs-garmin-approach-r50",
+    "category": "launch-monitor",
+    "productASlug": "foresight-gcquad",
+    "productBSlug": "garmin-approach-r50",
+    "headline": "Foresight GCQuad vs. Garmin Approach R50: Two Floor Cameras, Two Price Tiers",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "garmin-approach-r50-vs-square-golf-omni",
+    "category": "launch-monitor",
+    "productASlug": "garmin-approach-r50",
+    "productBSlug": "square-golf-omni",
+    "headline": "Garmin Approach R50 vs. Square Golf OE: Side Cameras, Putting & Software Cost",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "flightscope-mevo-gen2-vs-flightscope-mevo-plus",
+    "category": "launch-monitor",
+    "productASlug": "flightscope-mevo-gen2",
+    "productBSlug": "flightscope-mevo-plus",
+    "headline": "FlightScope Mevo Gen2 vs. Mevo+: Indoor Space, Spin & Software Cost",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "skytrak-st-max-vs-uneekor-eye-mini",
+    "category": "launch-monitor",
+    "productASlug": "skytrak-st-max",
+    "productBSlug": "uneekor-eye-mini",
+    "headline": "SkyTrak ST MAX vs. Uneekor EYE MINI: Side-of-Ball Units for Smaller Rooms",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "garmin-approach-r10-vs-swing-caddie-sc4-pro",
+    "category": "launch-monitor",
+    "productASlug": "garmin-approach-r10",
+    "productBSlug": "swing-caddie-sc4-pro",
+    "headline": "Garmin Approach R10 vs. Swing Caddie SC4 Pro: Budget Radars Indoors",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "trackman-4-vs-trackman-io",
+    "category": "launch-monitor",
+    "productASlug": "trackman-4",
+    "productBSlug": "trackman-io",
+    "headline": "Trackman 4 vs. Trackman iO: Rear Radar vs. Indoor Ceiling Unit",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "awesome-golf-vs-e6-connect",
+    "category": "software",
+    "productASlug": "awesome-golf",
+    "productBSlug": "e6-connect",
+    "headline": "Awesome Golf vs. E6 Connect: Launch Monitor Support & 3-Year Cost",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "benq-ak700st-vs-benq-lk936st",
+    "category": "projector",
+    "productASlug": "benq-ak700st",
+    "productBSlug": "benq-lk936st",
+    "headline": "BenQ AK700ST vs. LK936ST: 4K Laser Brightness and Mounting Distance",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "bushnell-launch-pro-vs-garmin-approach-r50",
+    "category": "launch-monitor",
+    "productASlug": "bushnell-launch-pro",
+    "productBSlug": "garmin-approach-r50",
+    "headline": "Bushnell Launch Pro vs. Garmin Approach R50: Floor Cameras Compared",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "bushnell-launch-pro-vs-flightscope-mevo-gen2",
+    "category": "launch-monitor",
+    "productASlug": "bushnell-launch-pro",
+    "productBSlug": "flightscope-mevo-gen2",
+    "headline": "Bushnell Launch Pro vs. FlightScope Mevo Gen2: Side Camera vs. Rear Unit",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "bushnell-launch-pro-vs-skytrak-st-max",
+    "category": "launch-monitor",
+    "productASlug": "bushnell-launch-pro",
+    "productBSlug": "skytrak-st-max",
+    "headline": "Bushnell Launch Pro vs. SkyTrak ST MAX: Mid-Price Side-of-Ball Units",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "flightscope-mevo-gen2-vs-garmin-approach-r10",
+    "category": "launch-monitor",
+    "productASlug": "flightscope-mevo-gen2",
+    "productBSlug": "garmin-approach-r10",
+    "headline": "FlightScope Mevo Gen2 vs. Garmin Approach R10: Rear Units Indoors",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "garmin-approach-r10-vs-garmin-approach-r50",
+    "category": "launch-monitor",
+    "productASlug": "garmin-approach-r10",
+    "productBSlug": "garmin-approach-r50",
+    "headline": "Garmin Approach R10 vs. R50: Rear Radar vs. Side-of-Ball Camera",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "foresight-gcquad-vs-foresight-quadmax",
+    "category": "launch-monitor",
+    "productASlug": "foresight-gcquad",
+    "productBSlug": "foresight-quadmax",
+    "headline": "Foresight GCQuad vs. QuadMAX: What the Upgrade Adds Indoors",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "flightscope-mevo-gen2-vs-skytrak-plus",
+    "category": "launch-monitor",
+    "productASlug": "flightscope-mevo-gen2",
+    "productBSlug": "skytrak-plus",
+    "headline": "FlightScope Mevo Gen2 vs. SkyTrak+: Rear Unit vs. Side-of-Ball Unit",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "rapsodo-mlm2pro-vs-rapsodo-mlm2xpro",
+    "category": "launch-monitor",
+    "productASlug": "rapsodo-mlm2pro",
+    "productBSlug": "rapsodo-mlm2xpro",
+    "headline": "Rapsodo MLM2PRO vs. MLM2XPRO: What the Extra Cost Buys",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "uneekor-eye-mini-vs-uneekor-eye-mini-lite",
+    "category": "launch-monitor",
+    "productASlug": "uneekor-eye-mini",
+    "productBSlug": "uneekor-eye-mini-lite",
+    "headline": "Uneekor EYE MINI vs. EYE MINI LITE: Which Mini Fits Your Setup",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "full-swing-kit-vs-trackman-io",
+    "category": "launch-monitor",
+    "productASlug": "full-swing-kit",
+    "productBSlug": "trackman-io",
+    "headline": "Full Swing KIT vs. Trackman iO: Rear Unit vs. Ceiling Mount",
+    "updatedAt": "2026-12-12"
+  },
+  {
+    "slug": "optoma-gt2000hdr-vs-benq-ah700st",
+    "category": "projector",
+    "productASlug": "optoma-gt2000hdr",
+    "productBSlug": "benq-ah700st",
+    "headline": "Optoma GT2000HDR vs. BenQ AH700ST: Mounting Distance and Brightness",
+    "updatedAt": "2026-12-12"
   }
 ]
