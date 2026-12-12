@@ -9,3 +9,4 @@ export * from "./tco";
 export * from "./compatibility";
 export * from "./share-codec";
 export * from "./room-rescue";
+export * from "./insights";
