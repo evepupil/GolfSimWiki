@@ -10,6 +10,7 @@ import { openCatalogDatabase, type DatabaseStatusSummary } from "@golfsim/storag
 import { runCli, type CliIoOptions } from "./main.js";
 import { buildDeployWranglerConfig } from "./commands/deploy.js";
 import { loadProjectEnv, parseDotEnvText } from "./env-loader.js";
+import { parseCliArgs } from "./types.js";
 
 interface CapturedRun {
   readonly code: number;
@@ -59,6 +60,15 @@ const ENCLOSURE_CATEGORY_DEF: CategoryDefinition = {
     },
   ],
 };
+
+describe("parseCliArgs deploy flags", () => {
+  it("defaults IndexNow to new + updated URLs and accepts --indexnow-new-only", () => {
+    expect(parseCliArgs(["deploy", "--confirm"]).indexNowNewOnly).toBe(false);
+    const parsed = parseCliArgs(["deploy", "--confirm", "--indexnow-new-only"]);
+    expect(parsed.indexNowNewOnly).toBe(true);
+    expect(parsed.confirm).toBe(true);
+  });
+});
 
 describe("@golfsim/cli end-to-end subcommands", () => {
   let tempRoot = "";

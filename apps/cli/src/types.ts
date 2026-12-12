@@ -40,6 +40,8 @@ export interface ParsedCliArgs {
   readonly replace: boolean;
   readonly confirm: boolean;
   readonly skipBuild: boolean;
+  /** 发布后只向 IndexNow 推送线上 sitemap 里没有的新网址（默认推送新增 + 更新日期变化的网址） */
+  readonly indexNowNewOnly: boolean;
   readonly help: boolean;
 }
 
@@ -103,6 +105,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
   let replace = false;
   let confirm = false;
   let skipBuild = false;
+  let indexNowNewOnly = false;
   let help = false;
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -139,6 +142,10 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     }
     if (token === "--skip-build") {
       skipBuild = true;
+      continue;
+    }
+    if (token === "--indexnow-new-only") {
+      indexNowNewOnly = true;
       continue;
     }
 
@@ -209,6 +216,7 @@ export function parseCliArgs(argv: readonly string[]): ParsedCliArgs {
     replace,
     confirm,
     skipBuild,
+    indexNowNewOnly,
     help,
   };
 }

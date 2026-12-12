@@ -28,7 +28,7 @@ export const CLI_USAGE = [
   "  pnpm wiki remove     --slug <slug>                       Backup catalog and remove specified product slug(s)",
   "  pnpm wiki export                                         Export apps/site/src/data/catalog.json & Sharp WebP images",
   "  pnpm wiki postbuild  [--preview]                         Generate GEO open-data files in apps/site/out & verify links/quotas",
-  "  pnpm wiki deploy     [--dry-run] [--preview] [--confirm] Run full build + audit pre-flight (requires --confirm for live upload)",
+  "  pnpm wiki deploy     [--dry-run] [--preview] [--confirm] [--indexnow-new-only] Run full build + audit pre-flight (requires --confirm for live upload; IndexNow gets URLs new or updated since the live sitemap)",
 ].join("\n");
 
 /**

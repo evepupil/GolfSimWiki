@@ -11,6 +11,7 @@ import type {
   ParameterPrimitiveValue,
   ParameterValueRecord,
 } from "@golfsim/catalog";
+import type { SitemapEntry } from "./indexnow-diff.js";
 
 export interface GenerateOpenDataOptions {
   readonly bundle: CatalogBundle;
@@ -27,6 +28,8 @@ export interface GenerateOpenDataResult {
   readonly writtenFiles: readonly string[];
   readonly sitemapUrlsCount: number;
   readonly sitemapUrls: readonly string[];
+  /** 本次 sitemap 的网址与 lastmod，供发布时和线上旧 sitemap 比对做增量 IndexNow 推送 */
+  readonly sitemapEntries: readonly SitemapEntry[];
   readonly indexNowKeyFile?: string;
 }
 
@@ -1045,6 +1048,10 @@ export async function generateOpenDataAndSeoFiles(options: GenerateOpenDataOptio
   const { byRoute: lastModByRoute, fallbackDate } = buildRouteLastModMap(bundle, categoryMap, outDir);
   await writeOutFile("sitemap.xml", buildSitemapXml(origin, sitemapRoutes, lastModByRoute, fallbackDate));
   const sitemapUrls = sitemapRoutes.map((routePath) => `${origin}${routePath}`);
+  const sitemapEntries: SitemapEntry[] = [...new Set(sitemapRoutes)].map((routePath) => ({
+    url: `${origin}${routePath}`,
+    lastmod: lastModByRoute.get(routePath) ?? fallbackDate,
+  }));
 
   // 5. robots.txt, _headers & optional IndexNow verification key file
   await writeOutFile("robots.txt", buildRobotsTxt(origin));
@@ -1062,6 +1069,7 @@ export async function generateOpenDataAndSeoFiles(options: GenerateOpenDataOptio
     writtenFiles,
     sitemapUrlsCount: sitemapRoutes.length,
     sitemapUrls,
+    sitemapEntries,
     ...(indexNowKeyFile !== undefined ? { indexNowKeyFile } : {}),
   };
 }

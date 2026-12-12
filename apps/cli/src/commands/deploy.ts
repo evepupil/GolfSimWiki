@@ -5,10 +5,13 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import {
   exportCatalogSiteAssets,
+  fetchSitemapEntries,
   generateOpenDataAndSeoFiles,
   isValidIndexNowKey,
+  selectChangedSitemapUrls,
   submitIndexNowUrls,
   verifyStaticExportDir,
+  type SitemapEntry,
 } from "@golfsim/build";
 import { openCatalogDatabase } from "@golfsim/storage";
 import type { CliContext, ParsedCliArgs } from "../types.js";
@@ -150,7 +153,7 @@ function executeNextStaticBuild(projectRoot: string, projectEnv: Readonly<Record
 }
 
 /**
- * `pnpm wiki deploy [--dry-run] [--preview] [--confirm]`：
+ * `pnpm wiki deploy [--dry-run] [--preview] [--confirm] [--indexnow-new-only]`：
  * 串联静态导出、站点构建、开放数据包生成与死链体积门禁体检。
  * 未传正式授权（`--confirm` 或环境变量 `GOLFSIM_ALLOW_DEPLOY=1`）时绝不擅自触发线上发布！
  */
@@ -250,6 +253,12 @@ export async function runDeployCommand(ctx: CliContext, args: ParsedCliArgs): Pr
     return 1;
   }
 
+  // 上传前先读线上旧 sitemap，发布后只向 IndexNow 推送新增或更新日期变化的网址
+  const shouldNotifyIndexNow = !args.preview && isValidIndexNowKey(indexNowKey);
+  const liveSitemap: SitemapEntry[] | null = shouldNotifyIndexNow
+    ? await fetchSitemapEntries(`${ctx.siteUrl.replace(/\/+$/, "")}/sitemap.xml`)
+    : null;
+
   const wranglerArgs = args.preview
     ? ["versions", "upload", "--config", wranglerConfigPath, "--preview-alias", "preview"]
     : ["deploy", "--config", wranglerConfigPath];
@@ -268,13 +277,23 @@ export async function runDeployCommand(ctx: CliContext, args: ParsedCliArgs): Pr
 
   ctx.writeOut("Cloudflare Workers upload completed.");
 
-  if (!args.preview && isValidIndexNowKey(indexNowKey)) {
+  if (shouldNotifyIndexNow && isValidIndexNowKey(indexNowKey)) {
+    let urls: readonly string[] = openData.sitemapUrls;
+    if (liveSitemap === null) {
+      ctx.writeOut("[IndexNow] Live sitemap unavailable; submitting every sitemap URL.");
+    } else {
+      const changed = selectChangedSitemapUrls(liveSitemap, openData.sitemapEntries);
+      urls = args.indexNowNewOnly ? changed.added : [...changed.added, ...changed.updated];
+      ctx.writeOut(
+        `[IndexNow] ${String(changed.added.length)} new and ${String(changed.updated.length)} updated URL(s) since the live sitemap${args.indexNowNewOnly ? "; submitting new URLs only" : ""}.`,
+      );
+    }
     try {
-      const indexNowRes = await submitIndexNowUrls({
-        siteUrl: ctx.siteUrl,
-        indexNowKey,
-        urls: openData.sitemapUrls,
-      });
+      if (urls.length === 0) {
+        ctx.writeOut("[IndexNow] Nothing changed; notification skipped.");
+        return 0;
+      }
+      const indexNowRes = await submitIndexNowUrls({ siteUrl: ctx.siteUrl, indexNowKey, urls });
       ctx.writeOut(`[IndexNow] ${indexNowRes.message}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);

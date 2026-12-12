@@ -45,3 +45,11 @@ export {
   type ContentQualityPage,
   type ContentQualityReport,
 } from "./content-quality.js";
+export {
+  fetchSitemapEntries,
+  parseSitemapEntries,
+  selectChangedSitemapUrls,
+  type ChangedSitemapUrls,
+  type FetchSitemapOptions,
+  type SitemapEntry,
+} from "./indexnow-diff.js";
