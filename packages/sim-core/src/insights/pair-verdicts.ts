@@ -1,11 +1,26 @@
 import { STANDARD_PARAM_KEYS, type CatalogProduct, type SoftwareCompatibilityRule } from "@golfsim/catalog";
-import { formatUsd, getBooleanParam, getNumberParam, getParamRecord } from "../param-helpers";
+import { formatUsd, getBooleanParam, getNumberParam, getParamRecord, getStringParam } from "../param-helpers";
 import { calculateThreeYearTco } from "../tco";
-import { formatDualLength, formatShortModelName } from "./format";
+import { formatDualLength, formatDualSmallLength, formatShortModelName, withIndefiniteArticle } from "./format";
 import { buildLaunchMonitorSpaceProfile, type SpaceRequirement } from "./space-profile";
 import { REFERENCE_SCREENS, calculateThrowDistanceRange } from "./throw-table";
 
 /** One "who should pick which" line on a head-to-head page. */
+
+export type SpinMethod = "measured" | "calculated" | "none";
+
+/** How a launch monitor gets spin: read directly, derived from other data, or not at all (null when unknown). */
+export function resolveSpinMethod(product: CatalogProduct): SpinMethod | null {
+  const record = getParamRecord(product, STANDARD_PARAM_KEYS.launchMonitor.spinRate);
+  if (record?.status !== "present") {
+    return null;
+  }
+  if (record.value === false || record.method === "unsupported") {
+    return "none";
+  }
+  return record.method === "measured" ? "measured" : "calculated";
+}
+
 export interface PairVerdict {
   readonly id: string;
   readonly scenario: string;
@@ -212,18 +227,8 @@ function launchMonitorVerdicts(a: CatalogProduct, b: CatalogProduct, ctx: PairVe
   }
 
   // 5. Spin measurement method
-  const spinMethod = (product: CatalogProduct): "measured" | "calculated" | "none" | null => {
-    const record = getParamRecord(product, keys.spinRate);
-    if (record?.status !== "present") {
-      return null;
-    }
-    if (record.value === false || record.method === "unsupported") {
-      return "none";
-    }
-    return record.method === "measured" ? "measured" : "calculated";
-  };
-  const spinA = spinMethod(a);
-  const spinB = spinMethod(b);
+  const spinA = resolveSpinMethod(a);
+  const spinB = resolveSpinMethod(b);
   if (spinA !== null && spinB !== null && spinA !== spinB) {
     const rank = { measured: 2, calculated: 1, none: 0 } as const;
     const winner = rank[spinA] > rank[spinB] ? a : b;
@@ -256,6 +261,14 @@ function launchMonitorVerdicts(a: CatalogProduct, b: CatalogProduct, ctx: PairVe
   return verdicts;
 }
 
+/** Higher is sharper; unknown labels are left out of the verdict. */
+const RESOLUTION_RANK: Readonly<Record<string, number>> = {
+  WXGA: 1,
+  "1080p": 2,
+  WUXGA: 3,
+  "4K UHD": 4,
+};
+
 function projectorVerdicts(a: CatalogProduct, b: CatalogProduct): PairVerdict[] {
   const verdicts: PairVerdict[] = [];
   const keys = STANDARD_PARAM_KEYS.projector;
@@ -282,7 +295,7 @@ function projectorVerdicts(a: CatalogProduct, b: CatalogProduct): PairVerdict[] 
       id: "mount-distance",
       scenario: "Mounting closer to the screen",
       winnerSlug: closer.slug,
-      summary: `On a ${screen.label} screen, ${shortName(closer)} can sit ${formatDualLength(closer === a ? distA : distB)} from the screen vs ${formatDualLength(closer === a ? distB : distA)} for ${shortName(loser)}.`,
+      summary: `On ${withIndefiniteArticle(screen.label)} screen, ${shortName(closer)} can sit ${formatDualLength(closer === a ? distA : distB)} from the screen vs ${formatDualLength(closer === a ? distB : distA)} for ${shortName(loser)}.`,
     });
   }
 
@@ -296,6 +309,36 @@ function projectorVerdicts(a: CatalogProduct, b: CatalogProduct): PairVerdict[] 
       scenario: "Rooms with ambient light",
       winnerSlug: winner.slug,
       summary: `${shortName(winner)} is rated ${Math.round(Math.max(lumensA, lumensB)).toLocaleString("en-US")} lumens vs ${Math.round(Math.min(lumensA, lumensB)).toLocaleString("en-US")} for ${shortName(loser)}.`,
+    });
+  }
+
+  const resolutionA = getStringParam(a, keys.nativeResolution);
+  const resolutionB = getStringParam(b, keys.nativeResolution);
+  const rankA = resolutionA !== null ? (RESOLUTION_RANK[resolutionA] ?? null) : null;
+  const rankB = resolutionB !== null ? (RESOLUTION_RANK[resolutionB] ?? null) : null;
+  if (rankA !== null && rankB !== null && rankA !== rankB && resolutionA !== null && resolutionB !== null) {
+    const winner = rankA > rankB ? a : b;
+    const loser = winner === a ? b : a;
+    verdicts.push({
+      id: "resolution",
+      scenario: "Sharpest image on a large screen",
+      winnerSlug: winner.slug,
+      summary: `${shortName(winner)} projects native ${winner === a ? resolutionA : resolutionB} vs ${loser === a ? resolutionA : resolutionB} for ${shortName(loser)}, which shows as finer detail on wide impact screens.`,
+    });
+  }
+
+  const lightA = getStringParam(a, keys.lightSource);
+  const lightB = getStringParam(b, keys.lightSource);
+  const laserA = lightA !== null ? lightA.toLowerCase().includes("laser") : null;
+  const laserB = lightB !== null ? lightB.toLowerCase().includes("laser") : null;
+  if (laserA !== null && laserB !== null && laserA !== laserB) {
+    const winner = laserA ? a : b;
+    const loser = winner === a ? b : a;
+    verdicts.push({
+      id: "light-source",
+      scenario: "Long sessions without lamp swaps",
+      winnerSlug: winner.slug,
+      summary: `${shortName(winner)} uses a laser light source; ${shortName(loser)} uses a lamp, which dims over time and needs replacing.`,
     });
   }
 
@@ -383,7 +426,7 @@ function matVerdicts(a: CatalogProduct, b: CatalogProduct): PairVerdict[] {
       id: "thickness",
       scenario: "Low ceilings",
       winnerSlug: thinner.slug,
-      summary: `${shortName(thinner)} is ${String(Math.round(Math.min(thickA, thickB)))} mm thick vs ${String(Math.round(Math.max(thickA, thickB)))} mm for ${shortName(loser)}, leaving more headroom for the swing.`,
+      summary: `${shortName(thinner)} is ${formatDualSmallLength(Math.min(thickA, thickB))} thick vs ${formatDualSmallLength(Math.max(thickA, thickB))} for ${shortName(loser)}, leaving more headroom for the swing.`,
     });
   }
   const price = priceVerdict(a, b);
@@ -417,7 +460,7 @@ function enclosureVerdicts(a: CatalogProduct, b: CatalogProduct): PairVerdict[] 
       id: "screen-width",
       scenario: "Biggest picture",
       winnerSlug: wider.slug,
-      summary: `${shortName(wider)} has a ${formatDualLength(Math.max(widthA, widthB))} wide screen vs ${formatDualLength(Math.min(widthA, widthB))} for ${shortName(loser)}.`,
+      summary: `${shortName(wider)} has ${withIndefiniteArticle(formatDualLength(Math.max(widthA, widthB)))} wide screen vs ${formatDualLength(Math.min(widthA, widthB))} for ${shortName(loser)}.`,
     });
   }
   const price = priceVerdict(a, b);

@@ -1,3 +1,6 @@
+import { STANDARD_PARAM_KEYS, type CatalogProduct } from "@golfsim/catalog";
+import { isOverheadPlacedMonitor } from "../optics";
+import { getNumberParam } from "../param-helpers";
 import {
   BASE_DRIVER_COMFORT_CEILING_MM,
   BASE_DRIVER_MIN_CEILING_MM,
@@ -56,4 +59,20 @@ export function maxGolferHeightForCeiling(ceilingMm: number, matThicknessMm: num
   const baseMm =
     club === "driver" ? BASE_DRIVER_MIN_CEILING_MM : BASE_DRIVER_MIN_CEILING_MM - IRON_CEILING_REDUCTION_MM;
   return Math.round(REFERENCE_GOLFER_HEIGHT_MM + (netCeilingMm - baseMm) / GOLFER_HEIGHT_CEILING_SLOPE);
+}
+
+/**
+ * Whether a launch monitor itself can go under a ceiling of the given height, ignoring the golfer's swing.
+ * A published minimum ceiling is respected as-is; ceiling-mounted units without one need at least the
+ * reference driver clearance, since they hang above the swing. Floor units impose no ceiling limit of their own.
+ */
+export function launchMonitorAllowsCeiling(product: CatalogProduct, ceilingMm: number): boolean {
+  const publishedMinMm = getNumberParam(product, STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm);
+  if (publishedMinMm !== null) {
+    return publishedMinMm <= ceilingMm;
+  }
+  if (isOverheadPlacedMonitor(product)) {
+    return ceilingMm >= BASE_DRIVER_MIN_CEILING_MM;
+  }
+  return true;
 }

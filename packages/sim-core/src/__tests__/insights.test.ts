@@ -14,9 +14,18 @@ import {
   buildLaunchMonitorSpaceProfile,
   buildPairVerdicts,
   buildProjectorThrowProfile,
+  buildLaunchMonitorSetupFacts,
+  buildSpaceAnswer,
+  buildSpaceFaq,
   calculateThrowDistanceRange,
   formatDualLength,
+  formatDualSmallLength,
+  formatShortModelName,
+  withIndefiniteArticle,
+  launchMonitorAllowsCeiling,
+  listEditorialTokens,
   maxGolferHeightForCeiling,
+  resolveEditorialTokens,
 } from "../index.js";
 import { createTestCatalogBundle, missingParam, presentParam } from "./fixtures.js";
 
@@ -186,11 +195,159 @@ describe("buildPairVerdicts", () => {
   it("compares projector mounting distance and brightness", () => {
     const verdicts = buildPairVerdicts(product("benq-th671st"), product("benq-ak700st"), ctx);
     expect(verdicts.find((item) => item.id === "brightness")?.winnerSlug).toBe("benq-ak700st");
+    expect(verdicts.find((item) => item.id === "resolution")?.winnerSlug).toBe("benq-ak700st");
     expect(verdicts.find((item) => item.id === "mount-distance")).toBeUndefined();
     expect(verdicts.find((item) => item.id === "price")?.winnerSlug).toBe("benq-th671st");
   });
 
   it("returns nothing for cross-category pairs", () => {
     expect(buildPairVerdicts(product("gspro"), product("square-golf"), ctx)).toEqual([]);
+  });
+});
+
+describe("launchMonitorAllowsCeiling", () => {
+  it("respects a published minimum ceiling", () => {
+    expect(launchMonitorAllowsCeiling(product("uneekor-eye-xo2"), 2896)).toBe(true);
+    expect(launchMonitorAllowsCeiling(product("uneekor-eye-xo2"), 2743)).toBe(false);
+  });
+
+  it("keeps ceiling-mounted units without a published figure out of rooms below driver clearance", () => {
+    const unpublishedOverhead: CatalogProduct = {
+      ...product("uneekor-eye-xo2"),
+      parameters: {
+        [STANDARD_PARAM_KEYS.launchMonitor.placement]: presentParam("overhead"),
+      },
+    };
+    expect(launchMonitorAllowsCeiling(unpublishedOverhead, 2438)).toBe(false);
+    expect(launchMonitorAllowsCeiling(unpublishedOverhead, 3048)).toBe(true);
+  });
+
+  it("puts no ceiling limit on floor units that publish none", () => {
+    expect(launchMonitorAllowsCeiling(bareSideCamera(), 2438)).toBe(true);
+  });
+});
+
+describe("editorial tokens", () => {
+  it("renders lengths in both units by default and imperial with :ft", () => {
+    expect(resolveEditorialTokens("Plan {minBallToScreen} or {minBallToScreen:ft}.")).toBe(
+      `Plan 8'0" (2.44 m) or 8'0".`,
+    );
+  });
+
+  it("fails loudly on unknown tokens", () => {
+    expect(() => resolveEditorialTokens("{notAFact}")).toThrow(/notAFact/);
+  });
+
+  it("lists tokens used by a string", () => {
+    expect(listEditorialTokens("{a} and {b:ft}")).toEqual(["a", "b"]);
+  });
+});
+
+describe("formatDualSmallLength", () => {
+  it("renders short lengths as decimal inches plus millimeters", () => {
+    expect(formatDualSmallLength(60)).toBe("2.4 in (60 mm)");
+    expect(formatDualSmallLength(38.1)).toBe("1.5 in (38 mm)");
+  });
+});
+
+describe("withIndefiniteArticle", () => {
+  it("uses 'an' for lengths read as eight, eleven, eighteen or eighty", () => {
+    expect(withIndefiniteArticle(`8'0" (2.44 m)`)).toBe(`an 8'0" (2.44 m)`);
+    expect(withIndefiniteArticle("11 ft basement")).toBe("an 11 ft basement");
+    expect(withIndefiniteArticle("18'0\" W")).toBe("an 18'0\" W");
+    expect(withIndefiniteArticle("80 in screen")).toBe("an 80 in screen");
+  });
+
+  it("uses 'a' for other numbers and consonant words", () => {
+    expect(withIndefiniteArticle(`9'0" (2.74 m)`)).toBe(`a 9'0" (2.74 m)`);
+    expect(withIndefiniteArticle("110 in screen")).toBe("a 110 in screen");
+    expect(withIndefiniteArticle("2-car garage")).toBe("a 2-car garage");
+    expect(withIndefiniteArticle("large bonus room")).toBe("a large bonus room");
+  });
+
+  it("uses 'an' for words starting with a vowel letter", () => {
+    expect(withIndefiniteArticle("open basement")).toBe("an open basement");
+  });
+});
+
+describe("formatShortModelName", () => {
+  it("drops edition notes and software suffixes", () => {
+    expect(
+      formatShortModelName({
+        brandName: "Square Golf",
+        modelName: "Square Golf OE (Omni Edition)",
+        category: "launch-monitor",
+      }),
+    ).toBe("Square Golf OE");
+    expect(
+      formatShortModelName({
+        brandName: "GSPro",
+        modelName: "GSPro Golf Simulator Software (v3)",
+        category: "software",
+      }),
+    ).toBe("GSPro");
+    expect(
+      formatShortModelName({
+        brandName: "BenQ",
+        modelName: "AK700ST 4K Golf Simulator Laser Projector",
+        category: "projector",
+      }),
+    ).toBe("BenQ AK700ST");
+  });
+});
+
+describe("space answer and FAQ", () => {
+  const subject = { name: "Uneekor EYE XO2", brandName: "Uneekor" };
+
+  it("leads with planning dimensions and credits fully published figures", () => {
+    const xo2 = product("uneekor-eye-xo2");
+    const answer = buildSpaceAnswer(buildLaunchMonitorSpaceProfile(xo2), buildLaunchMonitorRoomFitMatrix(xo2), subject);
+    expect(answer.startsWith("The Uneekor EYE XO2 needs a room about")).toBe(true);
+    expect(answer).toContain("All five key figures come from Uneekor.");
+    expect(answer).toContain("the smallest that takes a full driver swing");
+  });
+
+  it("labels unpublished setups as estimates and explains the side position", () => {
+    const camera = bareSideCamera();
+    const profile = buildLaunchMonitorSpaceProfile(camera);
+    const matrix = buildLaunchMonitorRoomFitMatrix(camera);
+    const answer = buildSpaceAnswer(profile, matrix, { name: "Test Cam", brandName: "Square Golf" });
+    expect(answer).toContain("Square Golf does not publish room dimensions");
+    const faq = buildSpaceFaq(profile, matrix, { name: "Test Cam", brandName: "Square Golf" });
+    expect(faq.map((item) => item.question)).toContain("Does the Test Cam fit in a one-car garage?");
+    expect(faq.find((item) => item.question.startsWith("Where"))?.answer).toContain("beside the ball");
+  });
+
+  it("tells readers to plan on the higher of a published ceiling and the swing clearance", () => {
+    const xo2 = product("uneekor-eye-xo2");
+    const lowCeiling: CatalogProduct = {
+      ...xo2,
+      parameters: {
+        ...xo2.parameters,
+        [STANDARD_PARAM_KEYS.launchMonitor.minCeilingHeightMm]: presentParam(2743),
+      },
+    };
+    const faq = buildSpaceFaq(
+      buildLaunchMonitorSpaceProfile(lowCeiling),
+      buildLaunchMonitorRoomFitMatrix(lowCeiling),
+      subject,
+    );
+    expect(faq.find((item) => item.question.startsWith("What ceiling"))?.answer).toContain("plan on the higher figure");
+  });
+});
+
+describe("buildLaunchMonitorSetupFacts", () => {
+  it("lists connected simulator software and which ones aim from an off-center ball", () => {
+    const software = bundle.products.filter((item) => item.category === "software");
+    const facts = buildLaunchMonitorSetupFacts(product("bushnell-launch-pro"), bundle.softwareCompatibility, software);
+    const connected = facts.find((fact) => fact.id === "software");
+    expect(connected?.value).toContain("GSPro");
+    expect(facts.find((fact) => fact.id === "offset-aim")?.value).toContain("GSPro");
+  });
+
+  it("skips facts the catalog does not know", () => {
+    const facts = buildLaunchMonitorSetupFacts(bareSideCamera(), [], []);
+    expect(facts.map((fact) => fact.id)).toEqual(["tracking"]);
+    expect(facts[0]?.value).toBe("Camera");
   });
 });

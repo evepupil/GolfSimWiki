@@ -12,9 +12,8 @@ import {
   isOverheadPlacedMonitor,
   isRearPlacedMonitor,
 } from "../optics";
-import { getBooleanParam, getNumberParam, getParamRecord } from "../param-helpers";
+import { formatFeetInches, getBooleanParam, getNumberParam, getParamRecord } from "../param-helpers";
 import { BASE_DRIVER_MIN_CEILING_MM, MIN_OFFSET_VIABLE_WIDTH_MM, SINGLE_HAND_CENTER_MIN_WIDTH_MM } from "../swing";
-import { formatDualLength } from "./format";
 
 /** Whether a figure comes straight from the manufacturer or from GolfSimWiki's space model. */
 export type RequirementBasis = "official" | "estimated";
@@ -127,15 +126,12 @@ export function buildLaunchMonitorSpaceProfile(product: CatalogProduct): LaunchM
     officialRequirement(product, keys.ballToScreenMinMm, "Manufacturer minimum distance from ball to screen.") ??
     estimated(
       MIN_BALL_TO_SCREEN_MM,
-      `Not published. ${formatDualLength(MIN_BALL_TO_SCREEN_MM)} is the general minimum ball flight before an impact screen.`,
+      `Not published; ${formatFeetInches(MIN_BALL_TO_SCREEN_MM)} is the usual minimum ball flight.`,
     );
 
   const unitToBall =
     officialRequirement(product, keys.unitToBallMinMm, "Manufacturer distance between the unit and the ball.") ??
-    estimated(
-      defaultUnitToBallMm(placement),
-      "Not published. Typical setback for this mounting style, used by the GolfSimWiki calculator.",
-    );
+    estimated(defaultUnitToBallMm(placement), "Not published; typical setback for this mounting style.");
 
   const behindBallMm =
     placement === "behind_ball"
@@ -143,9 +139,7 @@ export function buildLaunchMonitorSpaceProfile(product: CatalogProduct): LaunchM
       : MIN_REAR_BACKSWING_DEPTH_MM;
   const behindBall = estimated(
     behindBallMm,
-    placement === "behind_ball"
-      ? "The unit sits behind the golfer, so its setback plus housing sets the floor depth behind the ball."
-      : `Backswing room behind the ball (${formatDualLength(MIN_REAR_BACKSWING_DEPTH_MM)} minimum).`,
+    placement === "behind_ball" ? "Unit setback plus its housing." : "Backswing room.",
   );
 
   const computedDepthMm = DEFAULT_REAR_WALL_BUFFER_MM + Math.max(MIN_BALL_TO_SCREEN_MM, ballToScreen.mm) + behindBallMm;
@@ -153,20 +147,20 @@ export function buildLaunchMonitorSpaceProfile(product: CatalogProduct): LaunchM
     officialRequirement(product, keys.minRoomDepthMm, "Manufacturer minimum room depth.") ??
     estimated(
       computedDepthMm,
-      `Not published. Sum of a 12" screen buffer, ${formatDualLength(Math.max(MIN_BALL_TO_SCREEN_MM, ballToScreen.mm))} ball flight and ${formatDualLength(behindBallMm)} behind the ball.`,
+      `Not published; 12 in screen buffer + ${formatFeetInches(Math.max(MIN_BALL_TO_SCREEN_MM, ballToScreen.mm))} ball flight + ${formatFeetInches(behindBallMm)} behind the ball.`,
     );
 
   const roomWidth =
     officialRequirement(product, keys.minRoomWidthMm, "Manufacturer minimum room width.") ??
     estimated(
       SINGLE_HAND_CENTER_MIN_WIDTH_MM,
-      `Not published. Width for a full driver swing from a centered ball; ${formatDualLength(MIN_OFFSET_VIABLE_WIDTH_MM)} works with an off-center ball.`,
+      `Not published; centered driver swing (${formatFeetInches(MIN_OFFSET_VIABLE_WIDTH_MM)} with the ball off-center).`,
     );
 
   const swingCeilingMm = BASE_DRIVER_MIN_CEILING_MM + REFERENCE_MAT_THICKNESS_MM;
   const ceiling =
     officialRequirement(product, keys.minCeilingHeightMm, "Manufacturer minimum ceiling height.") ??
-    estimated(swingCeilingMm, `Not published. Driver swing clearance for a 5'11" golfer standing on a 1.5" mat.`);
+    estimated(swingCeilingMm, `Not published; driver clearance for a 5'11" golfer on a 1.5 in mat.`);
 
   const zoneWidthMm = getNumberParam(product, keys.hittingZoneWidthMm);
   const zoneLengthMm = getNumberParam(product, keys.hittingZoneLengthMm);

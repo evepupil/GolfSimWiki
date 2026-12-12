@@ -5,3 +5,6 @@ export * from "./room-fit-matrix";
 export * from "./ceiling-table";
 export * from "./throw-table";
 export * from "./pair-verdicts";
+export * from "./editorial-facts";
+export * from "./space-answer";
+export * from "./setup-facts";

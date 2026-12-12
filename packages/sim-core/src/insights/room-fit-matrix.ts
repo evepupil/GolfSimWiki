@@ -13,6 +13,8 @@ export interface RoomFitCell {
   readonly roomLabel: string;
   readonly status: SafetyStatus;
   readonly verdict: RoomFitVerdict;
+  /** Whether the reference golfer can make a full driver swing under this ceiling. */
+  readonly driverClears: boolean;
   /** Plain-English reasons, most severe first; empty when everything clears comfortably. */
   readonly reasons: readonly string[];
 }
@@ -20,7 +22,7 @@ export interface RoomFitCell {
 export interface LaunchMonitorRoomFitMatrix {
   readonly productSlug: string;
   readonly cells: readonly RoomFitCell[];
-  /** Smallest reference room (by floor area) that fits without hard conflicts, or null when none does. */
+  /** Smallest reference room (by floor area) with no hard conflicts where the driver clears, or null. */
   readonly smallestFittingRoomId: ReferenceRoomId | null;
 }
 
@@ -62,18 +64,18 @@ function describeSwing(evaluation: RoomEvaluationResult): { status: SafetyStatus
   } else if (!swing.canSwingDriver) {
     ceilingStatus = "warn";
     reasons.push(
-      `Irons only: driver needs ${formatDualLength(swing.driverMinCeilingMm)} above the mat for a 5'11" golfer; this room leaves ${formatDualLength(swing.effectiveCeilingMm)}.`,
+      `Irons only: ${formatFeetInches(swing.effectiveCeilingMm)} above the mat, driver needs ${formatFeetInches(swing.driverMinCeilingMm)}.`,
     );
   } else if (swing.ceilingStatus === "warn") {
     reasons.push(
-      `Driver clears, with ${formatOffset(swing.effectiveCeilingMm - swing.driverMinCeilingMm)} to spare (comfort height is ${formatFeetInches(swing.driverComfortCeilingMm)}).`,
+      `Driver clears by ${formatOffset(swing.effectiveCeilingMm - swing.driverMinCeilingMm)}; comfortable at ${formatFeetInches(swing.driverComfortCeilingMm)}.`,
     );
   }
   if (swing.lateralStatus === "danger") {
     reasons.push("Too narrow for a full swing even with the ball moved off-center.");
   } else if (swing.recommendedOffsetMm > 0) {
     reasons.push(
-      `Move the ball ${formatOffset(swing.recommendedOffsetMm)} ${swing.offsetDirection} of center to protect the side wall.`,
+      `Ball ${formatOffset(swing.recommendedOffsetMm)} ${swing.offsetDirection} of center for wall clearance.`,
     );
   }
   return { status: worstSafetyStatus([ceilingStatus, swing.lateralStatus]), reasons };
@@ -101,12 +103,13 @@ export function buildLaunchMonitorRoomFitMatrix(
       roomLabel: reference.label,
       status,
       verdict: safetyStatusToVerdict(status),
+      driverClears: evaluation.swing.canSwingDriver,
       reasons: [...monitorReasons, ...obstacleReasons, ...swing.reasons],
     };
   });
 
   const fitting = rooms
-    .filter((reference, idx) => cells[idx]?.verdict !== "no")
+    .filter((_reference, idx) => cells[idx]?.verdict !== "no" && cells[idx]?.driverClears === true)
     .sort((a, b) => a.room.widthMm * a.room.depthMm - b.room.widthMm * b.room.depthMm);
 
   return {
