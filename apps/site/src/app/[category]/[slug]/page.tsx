@@ -14,7 +14,9 @@ import {
   getProductsByCategory,
   getRetailers,
   getSoftwareCompatibility,
+  hasSpaceRequirementPage,
 } from "@/lib/catalog-data";
+import { formatShortFullName, getSpaceRequirementsHref } from "@/lib/content-links";
 import { AvailabilityBadge } from "@/components/catalog/availability-badge";
 import { ProductThumbnail } from "@/components/catalog/category-wireframe-svg";
 import { formatFullModelName, getCategoryHref } from "@/components/catalog/catalog-links";
@@ -22,6 +24,7 @@ import { GenerationDiffCard } from "@/components/catalog/generation-diff-card";
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductJsonLd } from "@/components/catalog/product-json-ld";
 import { ProductSpecTable } from "@/components/catalog/product-spec-table";
+import { buildSpecPercentileMap } from "@/components/catalog/spec-percentiles";
 import { TcoAffiliateCard } from "@/components/catalog/tco-affiliate-card";
 import { Button } from "@/components/ui/button";
 import { buildPageMetadata, formatProductSeoTitle } from "@/lib/seo";
@@ -206,11 +209,32 @@ export default async function ProductDetailPage({
             </div>
           </div>
 
+          {hasSpaceRequirementPage(product.slug) && (
+            <Link
+              href={getSpaceRequirementsHref(product, getAllCategories())}
+              className="group flex items-center justify-between gap-3 rounded-xl border border-border bg-card px-5 py-4 transition-colors hover:border-foreground/40"
+            >
+              <span className="min-w-0">
+                <span className="block text-[15px] leading-[22px] font-semibold text-foreground group-hover:underline">
+                  {formatShortFullName(product)} space requirements
+                </span>
+                <span className="block text-sm text-muted-foreground">
+                  Room depth, width, ceiling and common rooms checked
+                </span>
+              </span>
+              <ArrowRightIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+            </Link>
+          )}
+
           {/* Generation Upgrade Diff Table (when predecessor or successor exists) */}
           <GenerationDiffCard product={product} predecessor={predecessor} successor={successor} category={category} />
 
           {/* Grouped Specification Tables */}
-          <ProductSpecTable product={product} category={category} categoryProducts={categoryProducts} />
+          <ProductSpecTable
+            product={product}
+            category={category}
+            percentileByKey={buildSpecPercentileMap(product, category, categoryProducts)}
+          />
 
           {/* Lightweight Spec Correction Link */}
           <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-card px-4 py-3 text-sm text-muted-foreground">

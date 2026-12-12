@@ -1,12 +1,13 @@
 import Link from "next/link";
 import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
-import { getAllCategories, getGuides } from "@/lib/catalog-data";
+import { getAllCategories, getGuides, getHubs } from "@/lib/catalog-data";
+import { getHubHref } from "@/lib/content-links";
 import { CategoryIcon } from "@/components/catalog/category-wireframe-svg";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
 
 const GUIDES_INDEX_DESCRIPTION =
-  "Data-filtered hardware guides for 9-foot low ceilings, 10-foot narrow single-car garages, zero-subscription launch monitors, 4K short-throw projectors, and elbow-friendly mats.";
+  "Golf simulator room planning: ceiling height, room size, garage fit and projector distance, plus data-filtered guides for low ceilings, narrow garages and no-subscription launch monitors.";
 
 export const metadata = buildPageMetadata({
   title: "Golf Simulator Room & Buying Guides",
@@ -16,6 +17,7 @@ export const metadata = buildPageMetadata({
 
 export default function GuidesIndexPage() {
   const guides = getGuides();
+  const hubs = getHubs();
   const categories = getAllCategories();
   const catById = new Map(categories.map((c) => [c.id, c]));
 
@@ -27,10 +29,10 @@ export default function GuidesIndexPage() {
     buildItemListJsonLd({
       name: "Golf Simulator Room & Ownership Buying Guides",
       description: GUIDES_INDEX_DESCRIPTION,
-      items: guides.map((guide) => ({
-        name: guide.title,
-        path: `/guides/${guide.slug}/`,
-      })),
+      items: [
+        ...hubs.map((hub) => ({ name: hub.title, path: getHubHref(hub) })),
+        ...guides.map((guide) => ({ name: guide.title, path: `/guides/${guide.slug}/` })),
+      ],
     }),
   ];
 
@@ -55,6 +57,29 @@ export default function GuidesIndexPage() {
         </p>
       </header>
 
+      {hubs.length > 0 && (
+        <section aria-labelledby="room-planning-heading" className="mb-8 flex flex-col gap-3">
+          <h2 id="room-planning-heading" className="font-heading text-xl leading-7 font-semibold text-foreground">
+            Room planning
+          </h2>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {hubs.map((hub) => (
+              <Link
+                key={hub.slug}
+                href={getHubHref(hub)}
+                className="group flex flex-col gap-2 rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/40"
+              >
+                <h3 className="font-heading text-base leading-6 font-semibold text-foreground group-hover:underline">
+                  {hub.title}
+                </h3>
+                <p className="line-clamp-3 text-sm leading-5 text-muted-foreground">{hub.description}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <h2 className="mb-3 font-heading text-xl leading-7 font-semibold text-foreground">Buying guides</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {guides.map((guide) => {
           const cat = catById.get(guide.category);
@@ -69,9 +94,9 @@ export default function GuidesIndexPage() {
                   <CategoryIcon category={guide.category} className="size-3.5 text-brand" />
                   <span>{cat?.pluralName ?? guide.category}</span>
                 </div>
-                <h2 className="font-heading text-lg leading-6 font-semibold text-foreground group-hover:underline">
+                <h3 className="font-heading text-lg leading-6 font-semibold text-foreground group-hover:underline">
                   {guide.title}
-                </h2>
+                </h3>
                 <p className="text-sm leading-5 text-muted-foreground">{guide.description}</p>
               </div>
 

@@ -7,12 +7,24 @@ import {
   getCategoryById,
   getCuratedVsPairs,
   getProductBySlug,
+  getSoftwareCompatibility,
+  hasSpaceRequirementPage,
 } from "@/lib/catalog-data";
 import { formatFullModelName, getCategoryHref, getProductHref } from "@/components/catalog/catalog-links";
+import { resolveProductSummaryFact } from "@golfsim/catalog";
+import { buildPairVerdicts } from "@golfsim/sim-core";
 import { CompareMatrix } from "@/features/compare/compare-matrix";
+import { VsExtraBlock } from "@/features/compare/vs-extra-block";
+import { ContentSection } from "@/components/insights/content-section";
+import { LinkChips, type LinkChip } from "@/components/insights/link-chips";
+import { PairVerdictList } from "@/components/insights/pair-verdict-list";
+import { formatShortFullName, getSpaceRequirementsHref } from "@/lib/content-links";
 import { Button } from "@/components/ui/button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { buildBreadcrumbJsonLd, buildItemListJsonLd, buildPageMetadata } from "@/lib/seo";
+
+/** Third-party simulator software used for launch monitor 3-year cost verdicts. */
+const REFERENCE_SOFTWARE_SLUG = "gspro";
 
 export function generateStaticParams(): { pair: string }[] {
   const pairs = getCuratedVsPairs();
@@ -97,6 +109,28 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
     );
   }
 
+  const verdicts = buildPairVerdicts(productA, productB, {
+    softwareCompatibility: getSoftwareCompatibility(),
+    referenceSoftware: getProductBySlug(REFERENCE_SOFTWARE_SLUG) ?? null,
+  });
+  const nameBySlug = new Map([
+    [productA.slug, formatShortFullName(productA)],
+    [productB.slug, formatShortFullName(productB)],
+  ]);
+  const compatibilityRules = getSoftwareCompatibility();
+  const modelSummaries = [productA, productB].map((product) => ({
+    product,
+    name: formatShortFullName(product),
+    fact: resolveProductSummaryFact(product, category, compatibilityRules),
+    href: getProductHref(product, allCategories),
+  }));
+  const spaceLinks: LinkChip[] = [productA, productB]
+    .filter((product) => hasSpaceRequirementPage(product.slug))
+    .map((product) => ({
+      href: getSpaceRequirementsHref(product, allCategories),
+      label: `${formatShortFullName(product)} space requirements`,
+    }));
+
   const otherPairs = curatedPairs
     .filter((item) => item.slug !== matchedPair.slug && item.category === matchedPair.category)
     .slice(0, 4);
@@ -118,7 +152,7 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
   ];
 
   return (
-    <main className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
+    <main data-page-template="vs" className="mx-auto w-full max-w-[1280px] px-5 py-6 sm:px-6 sm:py-8">
       <JsonLd data={structuredData} />
       <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
         <Link href="/" className="hover:text-foreground">
@@ -143,6 +177,42 @@ export default async function CuratedVsPairPage({ params }: { readonly params: P
             <span>+ Add 3rd or 4th Model</span>
           </Link>
         </Button>
+      </div>
+
+      {verdicts.length > 0 && (
+        <div className="mb-8">
+          <ContentSection id="verdicts" heading="Which one to pick">
+            <PairVerdictList verdicts={verdicts} nameBySlug={nameBySlug} />
+            <LinkChips links={spaceLinks} />
+          </ContentSection>
+        </div>
+      )}
+
+      <div className="mb-8">
+        <ContentSection id="about-models" heading="About each model">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            {modelSummaries.map((item) => (
+              <div key={item.product.slug} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-4">
+                <Link
+                  href={item.href}
+                  className="text-[15px] leading-[22px] font-semibold text-foreground hover:underline"
+                >
+                  {item.name}
+                </Link>
+                <p className="text-sm leading-6 break-words text-muted-foreground">{item.fact}</p>
+              </div>
+            ))}
+          </div>
+        </ContentSection>
+      </div>
+
+      <div className="mb-8 empty:hidden">
+        <VsExtraBlock
+          products={[productA, productB]}
+          categories={allCategories}
+          allProducts={getAllProducts()}
+          compatibilityRules={compatibilityRules}
+        />
       </div>
 
       <CompareMatrix products={[productA, productB]} category={category} />

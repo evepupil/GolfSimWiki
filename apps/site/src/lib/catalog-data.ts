@@ -8,6 +8,7 @@ import type {
   GuideTopic,
   RetailerConfig,
   SoftwareCompatibilityRule,
+  TopicHub,
 } from "@golfsim/catalog";
 import rawCatalogJson from "@/data/catalog.json";
 
@@ -95,4 +96,23 @@ export function getGuides(): readonly GuideTopic[] {
 
 export function getGuideBySlug(slug: string): GuideTopic | undefined {
   return catalogBundle.guides.find((guide) => guide.slug === slug);
+}
+
+export function getHubs(): readonly TopicHub[] {
+  return catalogBundle.hubs;
+}
+
+export function getHubBySlug(slug: string): TopicHub | undefined {
+  return catalogBundle.hubs.find((hub) => hub.slug === slug);
+}
+
+/** Launch monitors that have a dedicated space requirements page, in whitelist order. */
+export function getSpaceRequirementProducts(): readonly CatalogProduct[] {
+  return catalogBundle.spaceRequirementPages
+    .map((page) => getProductBySlug(page.productSlug))
+    .filter((product): product is CatalogProduct => product?.category === "launch-monitor");
+}
+
+export function hasSpaceRequirementPage(productSlug: string): boolean {
+  return catalogBundle.spaceRequirementPages.some((page) => page.productSlug === productSlug);
 }

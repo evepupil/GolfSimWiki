@@ -281,7 +281,35 @@ function buildScenes(fixtures) {
     "data-mobile": { context: mobile, path: "/data/", fullPage: true },
     "data-dark": { context: dark, path: "/data/" },
 
-    // 8. Contact & Spec Corrections Page
+    // 8. Content growth pages: topic hubs, model space requirements, scenario guides, head-to-heads
+    "hub-ceiling-desktop": { context: desktop, path: "/guides/golf-simulator-ceiling-height/", fullPage: true },
+    "hub-garage-desktop": { context: desktop, path: "/guides/garage-golf-simulator/", fullPage: true },
+    "hub-projector-desktop": { context: desktop, path: "/guides/golf-simulator-projector-distance/", fullPage: true },
+    "hub-room-mobile": { context: mobile, path: "/guides/golf-simulator-room-size/", fullPage: true },
+    "hub-ceiling-dark": { context: dark, path: "/guides/golf-simulator-ceiling-height/" },
+    "space-desktop": {
+      context: desktop,
+      path: "/launch-monitors/garmin-approach-r10/space-requirements/",
+      fullPage: true,
+    },
+    "space-mobile": {
+      context: mobile,
+      path: "/launch-monitors/uneekor-eye-xo2/space-requirements/",
+      fullPage: true,
+    },
+    "space-dark": { context: dark, path: "/launch-monitors/square-golf-omni/space-requirements/", fullPage: true },
+    "guide-8ft-desktop": { context: desktop, path: "/guides/8ft-ceiling-golf-simulator/", fullPage: true },
+    "guide-projector-mobile": { context: mobile, path: "/guides/4k-short-throw-golf-sim-projectors/", fullPage: true },
+    "guides-index-desktop": { context: desktop, path: "/guides/", fullPage: true },
+    "vs-lm-desktop": { context: desktop, path: "/vs/foresight-gcquad-vs-trackman-io/", fullPage: true },
+    "vs-software-mobile": { context: mobile, path: "/vs/gspro-vs-awesome-golf/", fullPage: true },
+    "vs-mat-dark": {
+      context: dark,
+      path: "/vs/sigpro-softy-vs-fiberbuilt-grass-series-hourglass-pro/",
+      fullPage: true,
+    },
+
+    // 9. Contact & Spec Corrections Page
     "contact-desktop": {
       context: desktop,
       path: "/contact/?reason=spec-correction&model=garmin-approach-r50",

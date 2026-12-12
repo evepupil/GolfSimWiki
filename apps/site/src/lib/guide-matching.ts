@@ -1,4 +1,5 @@
 import type { CatalogProduct, CategoryDefinition, GuideTopic, SoftwareCompatibilityRule } from "@golfsim/catalog";
+import { launchMonitorAllowsCeiling } from "@golfsim/sim-core";
 import { analyzeVendorAnnualFee } from "@/components/catalog/vendor-fee-summary";
 
 const ENUM_SYNONYM_GROUPS: readonly (readonly string[])[] = [
@@ -16,6 +17,19 @@ function areEnumValuesEquivalent(expectedRaw: string, actualRaw: string): boolea
     return true;
   }
   return ENUM_SYNONYM_GROUPS.some((group) => group.includes(exp) && group.includes(act));
+}
+
+/** filterPreset key for "works under a room ceiling of N mm" scenario guides. */
+export const GUIDE_ROOM_CEILING_KEY = "roomCeilingMm";
+
+/** Ceiling height a guide is about, from its scenario rule or its published-minimum filter. */
+export function getGuideCeilingMm(guide: GuideTopic): number | null {
+  const scenario = guide.filterPreset[GUIDE_ROOM_CEILING_KEY];
+  if (typeof scenario === "number") {
+    return scenario;
+  }
+  const published = guide.filterPreset.min_ceiling_height_mm;
+  return typeof published === "number" ? published : null;
 }
 
 export function matchesGuidePreset(
@@ -48,6 +62,13 @@ export function matchesGuidePreset(
 
   for (const [key, expected] of Object.entries(preset)) {
     if (key === "compatibleSoftware" || key === "supportLevel") {
+      continue;
+    }
+    // Scenario rule: the unit itself must install under a room ceiling of this height.
+    if (key === GUIDE_ROOM_CEILING_KEY && typeof expected === "number") {
+      if (!launchMonitorAllowsCeiling(product, expected)) {
+        return false;
+      }
       continue;
     }
     if (key === "baseVendorAnnualUsd" && typeof expected === "number") {

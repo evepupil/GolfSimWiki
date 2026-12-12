@@ -9,12 +9,10 @@ import {
   type CatalogProduct,
   type CategoryDefinition,
   type GuideTopic,
-  type SoftwareCompatibilityRule,
   type UnitSystem,
 } from "@golfsim/catalog";
-import { checkProductRoomFit } from "@golfsim/sim-core";
-import { getAllProducts } from "@/lib/catalog-data";
-import { matchesGuidePreset } from "@/lib/guide-matching";
+import { checkProductRoomFit, withIndefiniteArticle } from "@golfsim/sim-core";
+import { GUIDE_ROOM_CEILING_KEY } from "@/lib/guide-matching";
 import { useUnitSystem } from "@/lib/unit-context";
 import { getCategoryHref } from "@/components/catalog/catalog-links";
 import { ProductCard } from "@/components/catalog/product-card";
@@ -22,8 +20,6 @@ import { MyRoomFilterPopover } from "@/features/filter-list/my-room-filter-popov
 import { useMyRoomFilter } from "@/features/filter-list/room-filter-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-
-export { matchesGuidePreset };
 
 function formatRuleChip(
   key: string,
@@ -33,6 +29,9 @@ function formatRuleChip(
 ): string | null {
   if (key === "supportLevel") {
     return null;
+  }
+  if (key === GUIDE_ROOM_CEILING_KEY && typeof val === "number") {
+    return `Installs under ${withIndefiniteArticle(formatLength(val, unitSystem))} ceiling`;
   }
   if (key === "compatibleSoftware" && typeof val === "string") {
     return `Direct ${val.toUpperCase()} Integration`;
@@ -67,22 +66,13 @@ function formatRuleChip(
 export interface GuideDetailClientProps {
   readonly guide: GuideTopic;
   readonly category: CategoryDefinition;
-  readonly categoryProducts: readonly CatalogProduct[];
-  readonly compatibilityRules: readonly SoftwareCompatibilityRule[];
+  /** Models that match the guide's preset, computed on the server so the page ships only these. */
+  readonly matchedProducts: readonly CatalogProduct[];
 }
 
-export function GuideDetailClient({ guide, category, categoryProducts, compatibilityRules }: GuideDetailClientProps) {
+export function GuideDetailClient({ guide, category, matchedProducts }: GuideDetailClientProps) {
   const { unitSystem } = useUnitSystem();
   const { state: roomFilterState, roomSpec } = useMyRoomFilter();
-  const allProducts = getAllProducts();
-
-  const matchedProducts = React.useMemo(
-    () =>
-      categoryProducts.filter((product) =>
-        matchesGuidePreset(product, category, guide, compatibilityRules, allProducts),
-      ),
-    [categoryProducts, category, guide, compatibilityRules, allProducts],
-  );
 
   const { visibleProducts, roomFitBySlug, fittingCount } = React.useMemo(() => {
     const fitMap = new Map<string, ReturnType<typeof checkProductRoomFit>>();

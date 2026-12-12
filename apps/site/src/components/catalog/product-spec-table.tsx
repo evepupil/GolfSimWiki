@@ -3,7 +3,6 @@
 import * as React from "react";
 import { InfoIcon } from "lucide-react";
 import {
-  computeParameterPercentile,
   formatMissingReason,
   formatParameterValue,
   type CatalogProduct,
@@ -12,6 +11,7 @@ import {
   type ParameterValueRecord,
 } from "@golfsim/catalog";
 import { useUnitSystem } from "@/lib/unit-context";
+import type { SpecPercentileMap } from "@/components/catalog/spec-percentiles";
 import { SourceCitationPopover } from "@/components/catalog/source-citation-popover";
 import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -19,7 +19,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 export interface ProductSpecTableProps {
   readonly product: CatalogProduct;
   readonly category: CategoryDefinition;
-  readonly categoryProducts: readonly CatalogProduct[];
+  /** Category percentile per numeric spec, computed on the server (see buildSpecPercentileMap). */
+  readonly percentileByKey: SpecPercentileMap;
 }
 
 function formatValueWithoutDuplicateMethod(
@@ -39,7 +40,7 @@ function formatValueWithoutDuplicateMethod(
   return formatParameterValue(paramDef, record, unitSystem);
 }
 
-export function ProductSpecTable({ product, category, categoryProducts }: ProductSpecTableProps) {
+export function ProductSpecTable({ product, category, percentileByKey }: ProductSpecTableProps) {
   const { unitSystem } = useUnitSystem();
 
   // Assign deterministic sequential citation numbers across all present parameter sources on the page
@@ -88,15 +89,7 @@ export function ProductSpecTable({ product, category, categoryProducts }: Produc
               {groupParams.map((paramDef) => {
                 const record = product.parameters[paramDef.key];
                 const citationNum = citationIndexByParamKey.get(paramDef.key);
-                const percentile =
-                  paramDef.type === "number"
-                    ? computeParameterPercentile(
-                        categoryProducts,
-                        product.slug,
-                        paramDef.key,
-                        paramDef.preferredDirection ?? "higher",
-                      )
-                    : null;
+                const percentile = percentileByKey[paramDef.key] ?? null;
 
                 return (
                   <div
